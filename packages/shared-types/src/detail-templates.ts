@@ -167,6 +167,22 @@ export function unknownEmptyTitleTokenMessage(): string {
   return "Only {query} works in this title.";
 }
 
+export const UPLOADING_MESSAGE_TOKENS = ["percent"] as const;
+
+export const UPLOADING_MESSAGE_PATH = "form.messages.uploading";
+
+export function unknownUploadingTokenMessage(): string {
+  return "Only {percent} works in this message.";
+}
+
+const FORM_MESSAGE_RULES: readonly ScopedTokenRule[] = [
+  {
+    path: UPLOADING_MESSAGE_PATH,
+    allowed: UPLOADING_MESSAGE_TOKENS,
+    message: unknownUploadingTokenMessage,
+  },
+];
+
 export const SCOPED_TOKEN_RULES: Readonly<
   Record<string, readonly ScopedTokenRule[]>
 > = {
@@ -182,6 +198,8 @@ export const SCOPED_TOKEN_RULES: Readonly<
       message: unknownEmptyTitleTokenMessage,
     },
   ],
+  contactInquiry: FORM_MESSAGE_RULES,
+  jobDetail: FORM_MESSAGE_RULES,
 };
 
 function scopedRules(blockType: unknown): readonly ScopedTokenRule[] {

@@ -4,16 +4,27 @@ import {
   LinkFeature,
   ParagraphFeature,
 } from "@payloadcms/richtext-lexical";
+import {
+  scopedTokenProblem,
+  UPLOADING_MESSAGE_TOKENS,
+  unknownUploadingTokenMessage,
+} from "@dilm/shared-types";
 import type {
   CollectionSlug,
   Field,
   NamedGroupField,
   RichTextField,
   RichTextFieldValidation,
+  TextFieldSingleValidation,
 } from "payload";
 
 import { withSameAsEnTag } from "../fields/layoutEditor";
 import { attachPrivacyPolicyVersion } from "../consent/privacyPolicyVersion";
+import {
+  FORM_MESSAGE_KEYS,
+  formMessageDefault,
+  type FormMessageKey,
+} from "./formMessages";
 import { localization } from "../localization";
 
 export const consentEditor = () =>
@@ -132,6 +143,46 @@ export const consentText: RichTextField = {
   },
 };
 
+const FORM_MESSAGE_LABELS: Record<FormMessageKey, string> = {
+  required: "Required field",
+  invalidEmail: "Invalid email",
+  invalidPhone: "Invalid phone number",
+  consentRequired: "Consent required",
+  fileTypeNotAllowed: "File type not allowed",
+  fileTooLarge: "File too large",
+  uploading: "Uploading",
+  sending: "Sending",
+};
+
+export const messagesGroup: NamedGroupField = {
+  name: "messages",
+  label: "Validation and upload messages",
+  type: "group",
+  admin: {
+    description:
+      "Shown to visitors beside the form fields and while a file uploads or the form sends. Use {percent} in the uploading message for the progress number.",
+  },
+  fields: FORM_MESSAGE_KEYS.map((name) =>
+    withSameAsEnTag({
+      name,
+      label: FORM_MESSAGE_LABELS[name],
+      type: "text",
+      localized: true,
+      ...(name === "uploading"
+        ? {
+            validate: ((value: unknown) =>
+              scopedTokenProblem(value, {
+                allowed: UPLOADING_MESSAGE_TOKENS,
+                message: unknownUploadingTokenMessage,
+              }) ?? true) as TextFieldSingleValidation,
+          }
+        : {}),
+      defaultValue: ({ locale }: { locale?: string }) =>
+        formMessageDefault(name, locale),
+    }),
+  ),
+};
+
 export function applicationFormFields<Name extends string>(
   names: readonly Name[],
   labels: Record<Name, string>,
@@ -181,5 +232,6 @@ export function applicationFormFields<Name extends string>(
       type: "textarea",
       localized: true,
     }),
+    messagesGroup,
   ];
 }

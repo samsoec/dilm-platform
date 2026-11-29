@@ -309,6 +309,46 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
+    w640?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w960?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1280?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1920?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w2560?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
   };
 }
 
@@ -2996,6 +3036,9 @@ export interface EntityMapBlock {
           id?: string | null;
         }[]
       | null;
+    /**
+     * Where the info card sits relative to the highlighted area.
+     */
     position: "left" | "right" | "bottom";
     /**
      * Provinces highlighted on the map. Leave empty for the Other areas case: nothing highlighted and the map stays zoomed out.
@@ -3321,6 +3364,19 @@ export interface ContactInquiryBlock {
     submitLabel?: string | null;
     successMessage?: string | null;
     errorMessage?: string | null;
+    /**
+     * Shown to visitors beside the form fields and while a file uploads or the form sends. Use {percent} in the uploading message for the progress number.
+     */
+    messages?: {
+      required?: string | null;
+      invalidEmail?: string | null;
+      invalidPhone?: string | null;
+      consentRequired?: string | null;
+      fileTypeNotAllowed?: string | null;
+      fileTooLarge?: string | null;
+      uploading?: string | null;
+      sending?: string | null;
+    };
   };
   id?: string | null;
   blockName?: string | null;
@@ -3738,6 +3794,19 @@ export interface JobDetailBlock {
     submitLabel?: string | null;
     successMessage?: string | null;
     errorMessage?: string | null;
+    /**
+     * Shown to visitors beside the form fields and while a file uploads or the form sends. Use {percent} in the uploading message for the progress number.
+     */
+    messages?: {
+      required?: string | null;
+      invalidEmail?: string | null;
+      invalidPhone?: string | null;
+      consentRequired?: string | null;
+      fileTypeNotAllowed?: string | null;
+      fileTooLarge?: string | null;
+      uploading?: string | null;
+      sending?: string | null;
+    };
   };
   id?: string | null;
   blockName?: string | null;

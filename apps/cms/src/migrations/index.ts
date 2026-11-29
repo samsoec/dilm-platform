@@ -49,6 +49,7 @@ import * as migration_20261123_081451_footer_brand_contact_buttons from './20261
 import * as migration_20261123_085151_button_style_picker from './20261123_085151_button_style_picker';
 import * as migration_20261123_091911_company_map_cards from './20261123_091911_company_map_cards';
 import * as migration_20261124_213356_media_width_ladder from './20261124_213356_media_width_ladder';
+import * as migration_20261129_132619_form_messages from './20261129_132619_form_messages';
 
 export const migrations = [
   {
@@ -304,6 +305,11 @@ export const migrations = [
   {
     up: migration_20261124_213356_media_width_ladder.up,
     down: migration_20261124_213356_media_width_ladder.down,
-    name: '20261124_213356_media_width_ladder'
+    name: '20261124_213356_media_width_ladder',
+  },
+  {
+    up: migration_20261129_132619_form_messages.up,
+    down: migration_20261129_132619_form_messages.down,
+    name: '20261129_132619_form_messages'
   },
 ];

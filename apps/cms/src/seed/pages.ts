@@ -3,6 +3,7 @@ import {
   TENANT_SLUGS,
   type TenantSlug,
 } from "@dilm/shared-types";
+import { FORM_MESSAGE_DEFAULTS } from "../blocks/formMessages";
 import { PRIVACY_POLICY_VERSION_START } from "../consent/privacyPolicyVersion";
 import type { CollectionSlug, Payload, Where } from "payload";
 import sharp from "sharp";
@@ -61,6 +62,18 @@ type Outcomes = Record<string, SeedOutcome>;
 const EN = "en";
 
 const ID = "id";
+
+function indonesianFormMessages(layout: unknown): never {
+  if (!Array.isArray(layout)) return layout as never;
+  return layout.map((block) => {
+    const form = (block as { form?: unknown }).form;
+    if (!form || typeof form !== "object") return block;
+    return {
+      ...block,
+      form: { ...form, messages: { ...FORM_MESSAGE_DEFAULTS.id } },
+    };
+  }) as never;
+}
 
 async function placeholderImage(
   payload: Payload,
@@ -229,7 +242,7 @@ async function createPage(
     data: {
       title: created.title,
       slug: created.slug,
-      layout: created.layout,
+      layout: indonesianFormMessages(created.layout),
     } as never,
   });
   if (publish) await publishDraft(payload, collection, created.id);
@@ -595,7 +608,7 @@ async function ensureTemplate(
     locale: ID,
     depth: 0,
     draft: true,
-    data: { layout: created.layout } as never,
+    data: { layout: indonesianFormMessages(created.layout) } as never,
   });
   await publishDraft(payload, collection as CollectionSlug, created.id);
   outcomes[label] = "created";

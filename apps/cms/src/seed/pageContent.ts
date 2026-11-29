@@ -4,6 +4,7 @@ import {
   type TenantSlug,
 } from "@dilm/shared-types";
 
+import { FORM_MESSAGE_DEFAULTS } from "../blocks/formMessages";
 import { MAX_CAROUSEL_ITEMS } from "../blocks/imageCarousel";
 import type {
   DetailTemplate,
@@ -1423,6 +1424,7 @@ export function contactLayout(ctx: SeedContext): PageBlock[] {
           "Thank you. Your inquiry has been sent and our team will be in touch soon.",
         errorMessage:
           "Something went wrong and your inquiry was not sent. Please try again.",
+        messages: FORM_MESSAGE_DEFAULTS.en,
       },
     },
     { blockType: "locationMap", linkLabel: "Open Google Map" },
@@ -1868,6 +1870,7 @@ export function jobTemplate(): TemplateBlock[] {
           "Thank you. Your application has been received and our team will review it.",
         errorMessage:
           "Something went wrong and your application was not sent. Please try again.",
+        messages: FORM_MESSAGE_DEFAULTS.en,
       },
     },
     {

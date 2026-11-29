@@ -10,10 +10,6 @@ export const en = {
     genericTitle: "Something went wrong",
     retry: "Try again",
   },
-  form: {
-    submit: "Submit",
-    required: "This field is required",
-  },
 } as const;
 
 export type DictionaryShape<T> = {

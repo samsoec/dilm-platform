@@ -3753,6 +3753,19 @@ export interface ContactInquiryBlock {
     submitLabel?: string | null;
     successMessage?: string | null;
     errorMessage?: string | null;
+    /**
+     * Shown to visitors beside the form fields and while a file uploads or the form sends. Use {percent} in the uploading message for the progress number.
+     */
+    messages?: {
+      required?: string | null;
+      invalidEmail?: string | null;
+      invalidPhone?: string | null;
+      consentRequired?: string | null;
+      fileTypeNotAllowed?: string | null;
+      fileTooLarge?: string | null;
+      uploading?: string | null;
+      sending?: string | null;
+    };
   };
   id?: string | null;
   blockName?: string | null;
@@ -4194,6 +4207,19 @@ export interface JobDetailBlock {
     submitLabel?: string | null;
     successMessage?: string | null;
     errorMessage?: string | null;
+    /**
+     * Shown to visitors beside the form fields and while a file uploads or the form sends. Use {percent} in the uploading message for the progress number.
+     */
+    messages?: {
+      required?: string | null;
+      invalidEmail?: string | null;
+      invalidPhone?: string | null;
+      consentRequired?: string | null;
+      fileTypeNotAllowed?: string | null;
+      fileTooLarge?: string | null;
+      uploading?: string | null;
+      sending?: string | null;
+    };
   };
   id?: string | null;
   blockName?: string | null;
@@ -7282,6 +7308,18 @@ export interface ContactInquiryBlockSelect<T extends boolean = true> {
         submitLabel?: T;
         successMessage?: T;
         errorMessage?: T;
+        messages?:
+          | T
+          | {
+              required?: T;
+              invalidEmail?: T;
+              invalidPhone?: T;
+              consentRequired?: T;
+              fileTypeNotAllowed?: T;
+              fileTooLarge?: T;
+              uploading?: T;
+              sending?: T;
+            };
       };
   id?: T;
   blockName?: T;
@@ -7526,6 +7564,18 @@ export interface JobDetailBlockSelect<T extends boolean = true> {
         submitLabel?: T;
         successMessage?: T;
         errorMessage?: T;
+        messages?:
+          | T
+          | {
+              required?: T;
+              invalidEmail?: T;
+              invalidPhone?: T;
+              consentRequired?: T;
+              fileTypeNotAllowed?: T;
+              fileTooLarge?: T;
+              uploading?: T;
+              sending?: T;
+            };
       };
   id?: T;
   blockName?: T;

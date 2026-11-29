@@ -12,8 +12,4 @@ export const id = {
     genericTitle: "Terjadi kesalahan",
     retry: "Coba lagi",
   },
-  form: {
-    submit: "Kirim",
-    required: "Kolom ini wajib diisi",
-  },
 } satisfies Dictionary;
