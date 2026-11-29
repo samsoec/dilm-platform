@@ -294,6 +294,7 @@
   --motion-hover-duration: 180ms;
   --motion-reveal-duration: 450ms;
   --motion-reveal-rise: 1rem;
+  --motion-reveal-stagger: 70ms;
   --motion-crossfade-duration: 300ms;
 }
 
@@ -407,6 +408,7 @@
     --motion-hover-duration: 0ms;
     --motion-reveal-duration: 0ms;
     --motion-reveal-rise: 0px;
+    --motion-reveal-stagger: 0ms;
     --motion-crossfade-duration: 0ms;
   }
 }

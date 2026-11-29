@@ -1,0 +1,25 @@
+@utility transition-interactive {
+  transition-property:
+    color, background-color, border-color, outline-color, fill, stroke,
+    box-shadow, opacity, transform, translate, scale;
+  transition-duration: var(--motion-hover-duration);
+  transition-timing-function: var(--ease-standard);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-state="pending"] {
+    opacity: 0;
+  }
+
+  [data-reveal-state="shown"] {
+    animation: reveal var(--motion-reveal-duration) var(--ease-standard)
+      calc(var(--reveal-order, 0) * var(--motion-reveal-stagger)) backwards;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-reveal-rise);
+  }
+}
