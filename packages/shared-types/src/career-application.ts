@@ -1,4 +1,5 @@
 import type { CvSubmissionFields, QueueConsent } from "./cv-queue";
+import { isSiteLocale, type SiteLocale } from "./site-api";
 
 export const PUBLIC_FORM_PATH_PREFIX = "/api/forms/";
 export const CAREER_PRESIGN_PATH = `${PUBLIC_FORM_PATH_PREFIX}career/presign`;
@@ -17,12 +18,15 @@ export const CV_UPLOAD_TYPES = {
 
 export type CvContentType = keyof typeof CV_UPLOAD_TYPES;
 
+export type CareerApplicantFields = Omit<CvSubmissionFields, "position">;
+
 export const CV_FIELD_LIMITS = {
   applicantName: 120,
   email: 254,
   phone: 32,
-  position: 200,
-} as const satisfies Record<keyof CvSubmissionFields, number>;
+} as const satisfies Record<keyof CareerApplicantFields, number>;
+
+export const JOB_ID_MAX = 2_147_483_647;
 
 export const POLICY_VERSION_LIMIT = 64;
 export const HONEYPOT_FIELD = "homepage";
@@ -31,6 +35,18 @@ export const CV_EMAIL_PATTERN =
   /^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
 
 const CONTROL_CHARACTER = /\p{Cc}/u;
+const NAME_CHARACTERS =
+  /^[\p{L}\p{M} .,'\u2018\u2019\u02bc`\u00b4()/\u2010-\u2015-]+$/u;
+const LINK_MARKERS = /:\/\/|@|(?<![\p{L}\p{N}])www\./u;
+const DOTTED_WORDS = /[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)+/gu;
+const LINK_ENDINGS = new Set(
+  "app biz cc cf click club co com dev gd gg gl gq icu id info io link live ly me ml mov net online org page ru sh shop site store tech tk to top vip ws xyz zip cn ga".split(
+    " ",
+  ),
+);
+const NAME_ABBREVIATIONS = new Set(
+  "amd apt bpk bsc capt drg drs hjh ibu mrs msc prof tgk".split(" "),
+);
 const PHONE_PATTERN = /^\+?[\d\s().-]+$/;
 const PHONE_MIN_DIGITS = 6;
 
@@ -40,7 +56,9 @@ export interface CvFileInfo {
 }
 
 export interface CareerApplication {
-  fields: CvSubmissionFields;
+  fields: CareerApplicantFields;
+  jobId: number;
+  locale: SiteLocale;
   consent: boolean;
   policyVersion: string;
   [HONEYPOT_FIELD]?: string;
@@ -53,10 +71,12 @@ export interface CareerPresignRequest extends CareerApplication {
 export interface CareerApplyRequest extends CareerApplication {
   submissionId: string;
   contentType: CvContentType;
+  token: string;
 }
 
 export interface CvUploadTicket {
   submissionId: string;
+  token: string;
   url: string;
   headers: Record<string, string>;
 }
@@ -68,10 +88,16 @@ export interface CareerApplyResponse {
   status: "received";
 }
 
+export interface CareerUploadExpired {
+  status: "expired";
+}
+
 export type CareerProblemCode =
   | "required"
   | "tooLong"
   | "invalidCharacters"
+  | "linkNotAllowed"
+  | "unknownJob"
   | "invalidEmail"
   | "invalidPhone"
   | "consentRequired"
@@ -79,7 +105,12 @@ export type CareerProblemCode =
   | "fileTooLarge";
 
 export type CareerField =
-  keyof CvSubmissionFields | "consent" | "policyVersion" | "file";
+  | keyof CareerApplicantFields
+  | "job"
+  | "locale"
+  | "consent"
+  | "policyVersion"
+  | "file";
 
 export type CareerProblems = Partial<Record<CareerField, CareerProblemCode>>;
 
@@ -89,7 +120,9 @@ export interface CareerRejection {
 }
 
 export type CheckedCareerApplication = {
-  fields: CvSubmissionFields;
+  fields: CareerApplicantFields;
+  jobId: number;
+  locale: SiteLocale;
   consent: QueueConsent;
 };
 
@@ -131,6 +164,32 @@ export function cvFileProblem(value: unknown): CareerProblemCode | undefined {
   return size > CV_UPLOAD_MAX_BYTES ? "fileTooLarge" : undefined;
 }
 
+function looksLikeLink(words: string): boolean {
+  const labels = words.split(".");
+  if (LINK_ENDINGS.has(labels.at(-1)!)) return true;
+  return labels.slice(1).some((after, index) => {
+    const before = labels[index]!.replace(/\p{M}/gu, "");
+    return (
+      before.length >= 3 && after.length >= 2 && !NAME_ABBREVIATIONS.has(before)
+    );
+  });
+}
+
+export function applicantNameProblem(
+  name: string,
+): CareerProblemCode | undefined {
+  const plain = name.normalize("NFKC").toLowerCase();
+  if (
+    LINK_MARKERS.test(plain) ||
+    (plain.match(DOTTED_WORDS) ?? []).some(looksLikeLink)
+  ) {
+    return "linkNotAllowed";
+  }
+  return NAME_CHARACTERS.test(name.normalize("NFC"))
+    ? undefined
+    : "invalidCharacters";
+}
+
 export function checkCareerApplication(
   value: unknown,
 ):
@@ -139,10 +198,10 @@ export function checkCareerApplication(
   const input = record(value);
   const raw = record(input.fields);
   const problems: CareerProblems = {};
-  const fields = {} as CvSubmissionFields;
+  const fields = {} as CareerApplicantFields;
   for (const name of Object.keys(
     CV_FIELD_LIMITS,
-  ) as (keyof CvSubmissionFields)[]) {
+  ) as (keyof CareerApplicantFields)[]) {
     const entry = text(raw[name]);
     fields[name] = entry;
     if (entry === "") problems[name] = "required";
@@ -161,6 +220,18 @@ export function checkCareerApplication(
   ) {
     problems.phone = "invalidPhone";
   }
+  if (!problems.applicantName) {
+    const problem = applicantNameProblem(fields.applicantName);
+    if (problem) problems.applicantName = problem;
+  }
+  const { jobId, locale } = input;
+  const knownJobId =
+    typeof jobId === "number" &&
+    Number.isInteger(jobId) &&
+    jobId > 0 &&
+    jobId <= JOB_ID_MAX;
+  if (!knownJobId) problems.job = "required";
+  if (!isSiteLocale(locale)) problems.locale = "required";
   if (input.consent !== true) problems.consent = "consentRequired";
   const policyVersion = text(input.policyVersion);
   if (policyVersion === "") problems.policyVersion = "required";
@@ -170,7 +241,15 @@ export function checkCareerApplication(
     problems.policyVersion = "invalidCharacters";
   }
   if (Object.keys(problems).length > 0) return { ok: false, problems };
-  return { ok: true, application: { fields, consent: { policyVersion } } };
+  return {
+    ok: true,
+    application: {
+      fields,
+      jobId: jobId as number,
+      locale: locale as SiteLocale,
+      consent: { policyVersion },
+    },
+  };
 }
 
 export function cvUploadKey(

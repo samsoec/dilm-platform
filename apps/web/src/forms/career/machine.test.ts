@@ -3,6 +3,7 @@ import { createActor, waitFor } from "xstate";
 
 import {
   CareerRejectedError,
+  CareerUploadExpiredError,
   createCareerMachine,
   type CareerForm,
   type CareerServices,
@@ -10,6 +11,7 @@ import {
 
 const ticket = {
   submissionId: "0b6a3c1e-8f0a-4c52-9d55-1f2c9f6f7a10",
+  token: "token-1",
   url: "https://bucket.invalid/signed",
   headers: { "content-type": "application/pdf" },
 };
@@ -19,8 +21,9 @@ const form: CareerForm = {
     applicantName: "Sari Wijaya",
     email: "sari@example.test",
     phone: "081234567890",
-    position: "Process Engineer",
   },
+  jobId: 42,
+  locale: "en",
   consent: true,
   policyVersion: "2026-03",
   file: Object.assign(new Blob(["pdf"], { type: "application/pdf" }), {
@@ -66,6 +69,9 @@ describe("career application machine", () => {
     expect(s.upload.mock.calls[0]![0]).toEqual({ ticket, file: form.file });
     expect(s.enqueue.mock.calls[0]![0]).toMatchObject({
       submissionId: ticket.submissionId,
+      token: "token-1",
+      jobId: 42,
+      locale: "en",
       contentType: "application/pdf",
       consent: true,
       policyVersion: "2026-03",
@@ -138,6 +144,60 @@ describe("career application machine", () => {
     expect(s.presign).toHaveBeenCalledTimes(1);
     expect(s.upload).toHaveBeenCalledTimes(1);
     expect(s.enqueue.mock.calls[1]![0]).toEqual(s.enqueue.mock.calls[0]![0]);
+  });
+
+  const renewing = () => {
+    const s = services();
+    s.presign
+      .mockResolvedValueOnce({ status: "upload", upload: ticket })
+      .mockResolvedValue({
+        status: "upload",
+        upload: { ...ticket, submissionId: "second", token: "token-2" },
+      });
+    return s;
+  };
+
+  it("uploads again on its own when the token has expired", async () => {
+    const s = renewing();
+    s.enqueue.mockRejectedValueOnce(new CareerUploadExpiredError());
+    const actor = start(s);
+    actor.send({ type: "SUBMIT", form });
+    await waitFor(actor, (snapshot) => snapshot.matches("received"));
+    expect(s.presign).toHaveBeenCalledTimes(2);
+    expect(s.upload).toHaveBeenCalledTimes(2);
+    expect(s.enqueue.mock.calls[1]![0]).toMatchObject({
+      submissionId: "second",
+      token: "token-2",
+    });
+  });
+
+  it("renews a token that expired while the visitor waited to retry", async () => {
+    const s = renewing();
+    s.enqueue
+      .mockRejectedValueOnce(new Error("down"))
+      .mockRejectedValueOnce(new CareerUploadExpiredError());
+    const actor = start(s);
+    actor.send({ type: "SUBMIT", form });
+    await waitFor(actor, (snapshot) => snapshot.matches("failed"));
+    actor.send({ type: "RETRY" });
+    await waitFor(actor, (snapshot) => snapshot.matches("received"));
+    expect(s.presign).toHaveBeenCalledTimes(2);
+    expect(s.enqueue).toHaveBeenCalledTimes(3);
+    expect(s.enqueue.mock.calls[2]![0].token).toBe("token-2");
+  });
+
+  it("stops after one renewal, and a retry allows one more", async () => {
+    const s = services();
+    s.enqueue.mockRejectedValue(new CareerUploadExpiredError());
+    const actor = start(s);
+    actor.send({ type: "SUBMIT", form });
+    await waitFor(actor, (snapshot) => snapshot.matches("failed"));
+    expect(actor.getSnapshot().context.failedStep).toBe("presign");
+    expect(s.enqueue).toHaveBeenCalledTimes(2);
+    actor.send({ type: "RETRY" });
+    await waitFor(actor, (snapshot) => snapshot.matches("failed"));
+    expect(s.enqueue).toHaveBeenCalledTimes(4);
+    expect(s.presign).toHaveBeenCalledTimes(4);
   });
 
   it.each(["presign", "upload"] as const)(

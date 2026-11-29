@@ -5,9 +5,13 @@ import {
   type CareerRejection,
 } from "@dilm/shared-types";
 
-import { CareerRejectedError, type CareerServices } from "./machine";
+import {
+  CareerRejectedError,
+  CareerUploadExpiredError,
+  type CareerServices,
+} from "./machine";
 
-export const REQUEST_TIMEOUT_MS = 15_000;
+export const REQUEST_TIMEOUT_MS = 25_000;
 export const UPLOAD_TIMEOUT_MS = 120_000;
 
 export interface ServiceDeps {
@@ -43,6 +47,9 @@ export function careerServices(deps: ServiceDeps = {}): CareerServices {
     } finally {
       clearTimeout(timer);
       signal.removeEventListener("abort", abort);
+    }
+    if ((answer as { status?: string } | null)?.status === "expired") {
+      throw new CareerUploadExpiredError();
     }
     const rejection = answer as Partial<CareerRejection> | null;
     if (rejection?.status === "invalid" && rejection.problems) {

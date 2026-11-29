@@ -43,6 +43,13 @@ export class CareerRejectedError extends Error {
   }
 }
 
+export class CareerUploadExpiredError extends Error {
+  constructor() {
+    super("The upload is no longer valid.");
+    this.name = "CareerUploadExpiredError";
+  }
+}
+
 export type CareerStep = "presign" | "upload" | "enqueue";
 
 export type CareerEvent =
@@ -60,6 +67,7 @@ export interface CareerContext {
   ticket?: CvUploadTicket;
   progress: number;
   failedStep?: CareerStep;
+  renewed: boolean;
 }
 
 function contentTypeOf(file: CvFile): CvContentType | undefined {
@@ -83,6 +91,8 @@ export function careerFormProblems(form: CareerForm): CareerProblems {
 function application(form: CareerForm): CareerApplication {
   return {
     fields: form.fields,
+    jobId: form.jobId,
+    locale: form.locale,
     consent: form.consent,
     policyVersion: form.policyVersion,
     [HONEYPOT_FIELD]: form[HONEYPOT_FIELD],
@@ -95,6 +105,7 @@ const fresh = (): CareerContext => ({
   ticket: undefined,
   progress: 0,
   failedStep: undefined,
+  renewed: false,
 });
 
 export function createCareerMachine(services: CareerServices) {
@@ -134,6 +145,7 @@ export function createCareerMachine(services: CareerServices) {
             {
               ...application(input.form),
               submissionId: input.ticket.submissionId,
+              token: input.ticket.token,
               contentType: contentTypeOf(input.form.file!)!,
             },
             signal,
@@ -241,6 +253,19 @@ export function createCareerMachine(services: CareerServices) {
           onDone: { target: "received" },
           onError: [
             {
+              guard: ({ context, event }) =>
+                event.error instanceof CareerUploadExpiredError &&
+                !context.renewed,
+              target: "presigning",
+              actions: assign({ renewed: true, ticket: undefined }),
+            },
+            {
+              guard: ({ event }) =>
+                event.error instanceof CareerUploadExpiredError,
+              target: "failed",
+              actions: assign({ failedStep: "presign" }),
+            },
+            {
               guard: ({ event }) => event.error instanceof CareerRejectedError,
               target: "idle",
               actions: assign({
@@ -261,11 +286,15 @@ export function createCareerMachine(services: CareerServices) {
             {
               guard: ({ context }) => context.failedStep === "enqueue",
               target: "enqueuing",
-              actions: assign({ failedStep: undefined }),
+              actions: assign({ failedStep: undefined, renewed: false }),
             },
             {
               target: "presigning",
-              actions: assign({ failedStep: undefined, ticket: undefined }),
+              actions: assign({
+                failedStep: undefined,
+                ticket: undefined,
+                renewed: false,
+              }),
             },
           ],
           SUBMIT: { target: "validating", actions: "take" },

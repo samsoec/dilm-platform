@@ -234,6 +234,30 @@ export async function loadEdgeConfig(
   return edgeConfigFrom(found);
 }
 
+export const CV_UPLOAD_SECRET_NAME = "CV_UPLOAD_SECRET";
+
+export async function loadCvUploadSecret(
+  env: Env,
+  providers: AwsConfigProviders = awsConfigProviders,
+): Promise<string> {
+  const name = CV_UPLOAD_SECRET_NAME;
+  let secret: string | undefined;
+  if (env.RUNTIME_CONFIG_SOURCE === "env") {
+    secret = env[name];
+  } else {
+    const prefix = env.RUNTIME_CONFIG_SSM_PREFIX?.trim().replace(/\/+$/, "");
+    if (!prefix) throw new Error("RUNTIME_CONFIG_SSM_PREFIX is not set.");
+    const found = await providers.ssmParameters(
+      prefix,
+      [name],
+      env.AWS_REGION?.trim() || AWS_REGION,
+    );
+    secret = found[name];
+  }
+  if (!secret?.trim()) throw new Error(`${name} is not configured.`);
+  return secret.trim();
+}
+
 export async function readRuntimeConfigFromAws(
   env: Env,
   providers: AwsConfigProviders = awsConfigProviders,

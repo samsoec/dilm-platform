@@ -8,6 +8,8 @@ export const RUNTIME_PARAMETER_NAMES = [
   "REVALIDATE_SECRET",
 ] as const;
 
+export const WEB_ONLY_PARAMETER_NAMES = ["CV_UPLOAD_SECRET"] as const;
+
 export const EDGE_PARAMETER_NAMES = [
   "CLOUDFLARE_API_TOKEN",
   "CLOUDFLARE_ZONE_IDS",
@@ -41,6 +43,18 @@ export function edgeParameterArns({
   stage,
 }: AwsScope & { stage: string }): string[] {
   return EDGE_PARAMETER_NAMES.map(
+    (name) =>
+      `arn:${partition}:ssm:${region}:${accountId}:parameter${parameterPrefix(stage)}/${name}`,
+  );
+}
+
+export function webOnlyParameterArns({
+  partition,
+  region,
+  accountId,
+  stage,
+}: AwsScope & { stage: string }): string[] {
+  return WEB_ONLY_PARAMETER_NAMES.map(
     (name) =>
       `arn:${partition}:ssm:${region}:${accountId}:parameter${parameterPrefix(stage)}/${name}`,
   );

@@ -13,17 +13,22 @@ import {
   handlePresign,
   type ApplyDeps,
 } from "./handle";
+import { signUploadToken, verifyUploadToken } from "./token";
 
 const ID = "0b6a3c1e-8f0a-4c52-9d55-1f2c9f6f7a10";
 const HOST = "indoacid.localhost:3001";
+
+const SECRET = "test-secret";
+const KEY = `cv/indoacid/${ID}.pdf`;
 
 const application = {
   fields: {
     applicantName: "  Sari Wijaya ",
     email: "sari@example.test",
     phone: "+62 812 3456 7890",
-    position: "Process Engineer",
   },
+  jobId: 42,
+  locale: "id",
   consent: true,
   policyVersion: "2026-03",
 };
@@ -31,10 +36,17 @@ const presignBody = {
   ...application,
   file: { contentType: "application/pdf", size: 1234 },
 };
+const claim = {
+  tenant: "indoacid",
+  submissionId: ID,
+  contentType: "application/pdf",
+  key: KEY,
+} as const;
 const applyBody = {
   ...application,
   submissionId: ID,
   contentType: "application/pdf",
+  token: signUploadToken(claim, SECRET),
 };
 
 function request(body: unknown, headers: Record<string, string> = {}): Request {
@@ -49,6 +61,8 @@ function deps() {
   return {
     tenant: (host: string | null) => resolveTenant(host, parseAliases("")),
     newId: () => ID,
+    secret: vi.fn(async () => SECRET),
+    jobTitle: vi.fn<ApplyDeps["jobTitle"]>(async () => "Process Engineer"),
     presign: vi.fn(async () => "https://bucket.invalid/signed"),
     send: vi.fn<ApplyDeps["send"]>(async () => {}),
     logError: vi.fn(),
@@ -69,14 +83,26 @@ describe("handlePresign", () => {
       contentType: "application/pdf",
       size: 1234,
     });
-    expect(await response.json()).toEqual({
+    const body = (await response.json()) as { upload: { token: string } };
+    expect(body).toEqual({
       status: "upload",
       upload: {
         submissionId: ID,
+        token: expect.any(String),
         url: "https://bucket.invalid/signed",
         headers: { "content-type": "application/pdf" },
       },
     });
+    expect(verifyUploadToken(body.upload.token, claim, SECRET)).toBe(true);
+  });
+
+  it("signs nothing without the upload secret", async () => {
+    const d = deps();
+    d.secret.mockRejectedValue(
+      new Error("CV_UPLOAD_SECRET is not configured."),
+    );
+    expect((await handlePresign(request(presignBody), d)).status).toBe(503);
+    expect(d.presign).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -130,18 +156,28 @@ describe("handleApply", () => {
         ...applyBody,
         tenant: "likutelaga",
         resumeFileKey: "cv/likutelaga/other.pdf",
+        position: "Win a prize",
+        fields: { ...application.fields, position: "Win a prize" },
       }),
       d,
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "received" });
     const message = d.send.mock.calls[0]![0];
+    expect(d.jobTitle).toHaveBeenCalledWith(
+      { tenant: "indoacid", locale: "id" },
+      42,
+    );
     expect(message).toEqual({
       kind: "cv",
       submissionId: ID,
       tenant: "indoacid",
-      fields: { ...application.fields, applicantName: "Sari Wijaya" },
-      resumeFileKey: `cv/indoacid/${ID}.pdf`,
+      fields: {
+        ...application.fields,
+        applicantName: "Sari Wijaya",
+        position: "Process Engineer",
+      },
+      resumeFileKey: KEY,
       consent: { policyVersion: "2026-03" },
     });
     expect(parseQueueMessage(JSON.stringify(message))).toEqual(message);
@@ -154,6 +190,8 @@ describe("handleApply", () => {
       { fields: { ...application.fields, phone: "call me" } },
       { submissionId: "../../etc" },
       { contentType: "text/html" },
+      { jobId: "42" },
+      { fields: { ...application.fields, applicantName: "see evil.com" } },
     ]) {
       const d = deps();
       const response = await handleApply(
@@ -163,6 +201,48 @@ describe("handleApply", () => {
       expect(response.status).toBe(400);
       expect(d.send).not.toHaveBeenCalled();
     }
+  });
+
+  it.each([
+    ["no token", { token: undefined }],
+    ["a made-up token", { token: `9999999999999.${"0".repeat(64)}` }],
+    ["another submission", { submissionId: ID.replace("0b", "1c") }],
+    ["another file type", { contentType: "application/msword" }],
+    [
+      "an expired token",
+      { token: signUploadToken(claim, SECRET, Date.now() - 31 * 60_000) },
+    ],
+    ["another secret", { token: signUploadToken(claim, "other") }],
+    [
+      "another tenant",
+      { token: signUploadToken({ ...claim, tenant: "likutelaga" }, SECRET) },
+    ],
+  ])("queues nothing for %s", async (_name, change) => {
+    const d = deps();
+    const response = await handleApply(request({ ...applyBody, ...change }), d);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ status: "expired" });
+    expect(d.jobTitle).not.toHaveBeenCalled();
+    expect(d.send).not.toHaveBeenCalled();
+  });
+
+  it("refuses an unknown job and queues nothing", async () => {
+    const d = deps();
+    d.jobTitle.mockResolvedValue(null);
+    const response = await handleApply(request(applyBody), d);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      status: "invalid",
+      problems: { job: "unknownJob" },
+    });
+    expect(d.send).not.toHaveBeenCalled();
+  });
+
+  it("answers 503 while the job cannot be read", async () => {
+    const d = deps();
+    d.jobTitle.mockRejectedValue(new Error("The CMS could not be reached."));
+    expect((await handleApply(request(applyBody), d)).status).toBe(503);
+    expect(d.send).not.toHaveBeenCalled();
   });
 
   it("answers a filled honeypot with success and queues nothing", async () => {
@@ -204,6 +284,7 @@ describe("handleApply", () => {
       ...spies.map((spy) => spy.mock.calls),
     ]);
     for (const value of [
+      applyBody.token,
       ...Object.values(application.fields),
       application.policyVersion,
       ID,

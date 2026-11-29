@@ -2,6 +2,7 @@ import type { CvQueueMessage } from "@dilm/shared-types";
 import type { Payload } from "payload";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { ResumeStorage } from "../cv-resume/resume";
 import type { CvSubmission } from "../payload-types";
 import { CvIntakeError, processCvMessage } from "./intake";
 import { IDEMPOTENCY_HEADER, SIGNATURE_HEADER } from "./webhook";
@@ -90,6 +91,12 @@ const jobPlatform = {
 
 let payload: ReturnType<typeof fakePayload>;
 let fetchMock: ReturnType<typeof vi.fn>;
+let headMock: ReturnType<typeof vi.fn<ResumeStorage["head"]>>;
+const resumeStorage = () => ({
+  head: headMock,
+  presign: vi.fn(),
+  remove: vi.fn(),
+});
 
 function run(overrides: Partial<Parameters<typeof processCvMessage>[0]> = {}) {
   return processCvMessage(
@@ -97,6 +104,7 @@ function run(overrides: Partial<Parameters<typeof processCvMessage>[0]> = {}) {
       payload: payload as unknown as Payload,
       jobPlatform,
       fetch: fetchMock as unknown as typeof fetch,
+      resumeStorage,
       now: () => new Date("2026-09-27T03:00:05Z"),
       ...overrides,
     },
@@ -112,6 +120,9 @@ function stored(): CvSubmission[] {
 beforeEach(() => {
   payload = fakePayload();
   fetchMock = vi.fn(async () => new Response(null, { status: 202 }));
+  headMock = vi.fn<ResumeStorage["head"]>(async () => ({
+    contentType: "application/pdf",
+  }));
 });
 
 describe("processCvMessage", () => {
@@ -141,6 +152,37 @@ describe("processCvMessage", () => {
       subject: expect.stringContaining("Lamaran Anda"),
     });
     expect(payload.sent[1]).toMatchObject({ replyTo: "siti@example.com" });
+  });
+
+  it("keeps the record but sends nothing while the CV file is missing", async () => {
+    headMock.mockResolvedValue(undefined);
+
+    for (let delivery = 0; delivery < 2; delivery += 1) {
+      await expect(run()).rejects.toThrow(/CV file is not in storage/);
+    }
+
+    expect(headMock).toHaveBeenCalledWith("cv/duniakimia/sub-1.pdf");
+    expect(stored()).toHaveLength(1);
+    expect(payload.tables["consent-logs"]).toHaveLength(1);
+    expect(stored()[0]!.applicantNotifiedAt).toBeFalsy();
+    expect(payload.sendEmail).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    headMock.mockResolvedValue({});
+    await run();
+
+    expect(payload.sent).toHaveLength(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing when storage cannot be asked", async () => {
+    headMock.mockRejectedValue(new Error("AccessDenied"));
+
+    await expect(run()).rejects.toThrow("AccessDenied");
+
+    expect(stored()).toHaveLength(1);
+    expect(payload.sendEmail).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("sends the webhook with the idempotency key and an HMAC signature", async () => {
@@ -221,6 +263,7 @@ describe("processCvMessage", () => {
           payload: payload as unknown as Payload,
           jobPlatform,
           fetch: fetchMock as unknown as typeof fetch,
+          resumeStorage,
         },
         { ...message, tenant: "likutelaga" },
         sentAt,

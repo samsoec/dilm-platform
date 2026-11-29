@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CAREER_APPLY_PATH } from "@dilm/shared-types";
 
-import { CareerRejectedError } from "./machine";
+import { CareerRejectedError, CareerUploadExpiredError } from "./machine";
 import { REQUEST_TIMEOUT_MS, careerServices } from "./services";
 
 class FakeUpload {
@@ -44,6 +44,7 @@ function uploading() {
       file,
       ticket: {
         submissionId: "id",
+        token: "token",
         url: "https://bucket.invalid/signed",
         headers: { "content-type": "application/pdf" },
       },
@@ -114,6 +115,15 @@ describe("career requests", () => {
     await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
     await done;
     vi.useRealTimers();
+  });
+
+  it("tells an expired upload apart", async () => {
+    await expect(
+      answering(409, { status: "expired" }).services.enqueue(
+        {} as never,
+        signal,
+      ),
+    ).rejects.toBeInstanceOf(CareerUploadExpiredError);
   });
 
   it("turns a rejection into field problems and other errors into failures", async () => {

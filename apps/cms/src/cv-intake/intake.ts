@@ -7,6 +7,8 @@ import {
 import type { Payload } from "payload";
 
 import { recordConsent } from "../consent/recordConsent";
+import type { ResumeStorageFor } from "../cv-resume/resume";
+import { configuredResumeStorage } from "../cv-resume/s3";
 import { tenantSender } from "../email";
 import { SYSTEM_WRITE } from "../fields/systemWrite";
 import type { CvSubmission, Tenant } from "../payload-types";
@@ -18,6 +20,7 @@ export interface CvIntakeContext {
   jobPlatform?: JobPlatformConfig;
   fetch?: typeof fetch;
   now?: () => Date;
+  resumeStorage?: ResumeStorageFor;
 }
 
 export class CvIntakeError extends AggregateError {
@@ -194,6 +197,13 @@ export async function processCvMessage(
     await stamp({ externalSyncStatus: "synced", ...tried() });
     log.info("sent to the job platform");
   };
+
+  const storage = (context.resumeStorage ?? configuredResumeStorage)(payload);
+  if (!(await storage.head(submission.resumeFileKey))) {
+    throw new CvIntakeError(submission.submissionId, [
+      new Error("the CV file is not in storage; nothing was sent"),
+    ]);
+  }
 
   const errors: unknown[] = [];
   for (const step of [notifyApplicant, notifyRecruiter, syncJobPlatform]) {

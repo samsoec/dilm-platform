@@ -34,8 +34,9 @@ describe("checkCareerApplication", () => {
       applicantName: "Sári Wijaya",
       email: "sari.w+cv@mail.example.co.id",
       phone: "+62 812 3456 7890",
-      position: "Process Engineer",
     },
+    jobId: 42,
+    locale: "en",
     consent: true,
     policyVersion: "2026-03",
   };
@@ -63,7 +64,7 @@ describe("checkCareerApplication", () => {
     });
   });
 
-  it.each(["applicantName", "email", "phone", "position"])(
+  it.each(["applicantName", "email", "phone"])(
     "refuses a control character in %s",
     (name) => {
       const value = valid.fields[name as keyof typeof valid.fields];
@@ -76,6 +77,76 @@ describe("checkCareerApplication", () => {
       }
     },
   );
+
+  it.each([
+    "M. Rizal",
+    "M.Rizal",
+    "St. John",
+    "St.John",
+    "H.M. Soeharto",
+    "Drs.H.Ahmad Fauzi",
+    "Prof.Dr.Ir.Budi Santoso, M.Sc.",
+    "Budi Santoso, S.Kom., M.T.",
+    "Siti Rahma, A.Md.Keb.",
+    "Dewi Lestari, S.Farm., Apt.",
+    "Nur'aini O\u2019Brien-Putri",
+    "Raju a/l Muthu",
+    "Siti (Titi) Rahma",
+    "Nguy\u1ec5n V\u0103n An",
+    "\u738b\u5c0f\u660e",
+  ])("accepts the name %s", (applicantName) => {
+    expect(check({ applicantName })).toMatchObject({ ok: true });
+  });
+
+  it.each([
+    "https://evil.example",
+    "Visit www.evil.example",
+    "evil.com",
+    "Claim at EVIL.Com now",
+    "prize.evil.co.id",
+    "bit.ly/abc",
+    "t.me/abc",
+    "s.id/abc",
+    "claim-prize.click",
+    "evil.unlisted",
+    "win\uff0ecom",
+    "\uff45\uff56\uff49\uff4c.com",
+    "mail me@evil.com",
+    "mailto://x",
+    "\u0441\u0430\u0439\u0442.\u0440\u0444",
+  ])("refuses the link in %s", (applicantName) => {
+    expect(check({ applicantName })).toEqual({
+      ok: false,
+      problems: { applicantName: "linkNotAllowed" },
+    });
+  });
+
+  it.each([
+    "Call 0812345678",
+    "mailto:me",
+    "Sari <b>",
+    "Win now!",
+    "evil\u3002com",
+    "a_b",
+  ])("refuses the characters in %s", (applicantName) => {
+    expect(check({ applicantName })).toEqual({
+      ok: false,
+      problems: { applicantName: "invalidCharacters" },
+    });
+  });
+
+  it("needs a job id and a site language", () => {
+    for (const jobId of [0, -1, 1.5, "42", 2_147_483_648]) {
+      expect(checkCareerApplication({ ...valid, jobId })).toEqual({
+        ok: false,
+        problems: { job: "required" },
+      });
+    }
+    expect(checkCareerApplication({ ...valid, locale: "fr" })).toEqual({
+      ok: false,
+      problems: { locale: "required" },
+    });
+  });
 
   it("refuses a control character in the policy version", () => {
     expect(
@@ -99,7 +170,8 @@ describe("checkCareerApplication", () => {
         applicantName: "tooLong",
         email: "required",
         phone: "required",
-        position: "required",
+        job: "required",
+        locale: "required",
         consent: "consentRequired",
         policyVersion: "required",
       },

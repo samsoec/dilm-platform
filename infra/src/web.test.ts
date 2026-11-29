@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { edgeParameterArns, parameterArns } from "./parameters";
+import {
+  RUNTIME_PARAMETER_NAMES,
+  WEB_ONLY_PARAMETER_NAMES,
+  edgeParameterArns,
+  parameterArns,
+  webOnlyParameterArns,
+} from "./parameters";
 import {
   WEB_PAYLOAD_INVOKE_ACTIONS,
   assertWebAssetsBuilt,
@@ -122,13 +128,25 @@ describe("web role grants", () => {
     };
     const prefix = "arn:aws:ssm:ap-southeast-3:1:parameter/dilm/staging";
     expect(
-      webParameterArns([...parameterArns(scope), ...edgeParameterArns(scope)]),
+      webParameterArns([
+        ...parameterArns(scope),
+        ...edgeParameterArns(scope),
+        ...webOnlyParameterArns(scope),
+      ]),
     ).toEqual([
       `${prefix}/PREVIEW_SECRET`,
       `${prefix}/REVALIDATE_SECRET`,
       `${prefix}/CLOUDFLARE_API_TOKEN`,
       `${prefix}/CLOUDFLARE_ZONE_IDS`,
+      `${prefix}/CV_UPLOAD_SECRET`,
     ]);
+  });
+});
+
+describe("CV upload secret", () => {
+  it("is outside the parameters the CMS and the consumer may read", () => {
+    expect([...WEB_ONLY_PARAMETER_NAMES]).toEqual(["CV_UPLOAD_SECRET"]);
+    expect(RUNTIME_PARAMETER_NAMES).not.toContain("CV_UPLOAD_SECRET");
   });
 });
 

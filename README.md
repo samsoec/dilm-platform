@@ -1004,22 +1004,48 @@ the normal success answer and nothing is signed or queued.
 
 - Files: PDF, DOC or DOCX up to 5 MB. The URL expires after 5 minutes and is
   bound to the declared type and exact size.
+- Upload token: presign returns an HMAC over the tenant, submission id,
+  content type, object key and a 30-minute expiry. Apply requires it and
+  answers `expired` otherwise; the browser then uploads again by itself,
+  once. The secret is the `CV_UPLOAD_SECRET` parameter under
+  `/dilm/<stage>/`, which only the web function may read.
+- Job: the browser sends the job's id and the page's language. Apply reads the
+  title from `/api/site/jobs/<id>`, uncached, and refuses a job that is not
+  published for that tenant. So apply waits on the CMS, and answers 503 if it
+  cannot.
+- Visitor text in emails: `applicantName` takes letters, spaces and name
+  punctuation only, and nothing that reads as a link. A few spellings such as
+  `B.Com` without a space are refused too.
 - `createCareerMachine(careerServices())` drives validate, presign, upload,
   enqueue and received, with retry, and cancel up to the moment the
   application is queued.
+- The consumer sends no email and calls no webhook until the CV object
+  exists. A message without one still saves the record and its consent, then
+  fails: SQS redelivers it, it ends in the CV DLQ and the DLQ alarm fires. If
+  the file is restored, redriving the message sends what is outstanding.
 - The web function has `s3:PutObject` on the `cv/` prefix and
-  `sqs:SendMessage` on the CV queue. It cannot read the bucket, so the apply
-  step does not check that the file arrived.
+  `sqs:SendMessage` on the CV queue. It cannot read the bucket.
 - The bucket's CORS rule allows `PUT` from the tenant domains and the
   `TENANT_HOST_ALIASES` hosts over HTTPS.
 - Settings: `S3_PRIVATE_BUCKET` and `CV_QUEUE_URL` (set by SST; for local
-  runs take them and the `S3_*` / `SQS_*` values from `.env.example` and
-  start the queue with `docker compose --profile queue up -d`).
-  `S3_PRIVATE_BUCKET` is also needed when the web app is built, for the
-  Content-Security-Policy.
-- Every path under `/api/forms/` is meant to sit behind the single
-  Cloudflare rate-limiting rule.
-  TODO(DILM-9): create that rule once Cloudflare is set up.
+  runs take them, `CV_UPLOAD_SECRET` and the `S3_*` / `SQS_*` values from
+  `.env.example` and start the queue with
+  `docker compose --profile queue up -d`). `S3_PRIVATE_BUCKET` is also needed
+  when the web app is built, for the Content-Security-Policy.
+
+**What abuse is still possible.** Nothing limits the request rate yet, and the
+honeypot stops only naive bots. A script that walks all three steps with a
+tiny file can make the site send one confirmation to any address, and one
+notification to the recruiter, per run: the text is the fixed template, a real
+job title and a name of up to 120 characters that cannot hold a link or a
+number but can hold words. That costs SES reputation and storage. Skipping the
+upload sends no email but leaves a record and a DLQ message. Replaying one
+token cannot create a second record, though replays that arrive together may
+repeat an email.
+
+Every path under `/api/forms/` is meant to sit behind the single Cloudflare
+rate-limiting rule.
+TODO(DILM-9): create that rule once Cloudflare is set up.
 
 ## Page model plugins
 

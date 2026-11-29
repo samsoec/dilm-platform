@@ -5,7 +5,7 @@ import type { Payload } from "payload";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PRIVACY_POLICY_VERSION_START } from "./consent/privacyPolicyVersion";
-import { findPublished, readSiteTenant } from "./siteApi";
+import { findPublished, readSiteJob, readSiteTenant } from "./siteApi";
 import { seedTenants } from "./seed/tenants";
 
 const PDF = Buffer.from(
@@ -130,6 +130,43 @@ describe.skipIf(!database)(
       expect(
         await readSiteTenant(payload, { tenant: "indoacid", locale: "en" }),
       ).toBeNull();
+    });
+
+    it("returns the title of a published job of that tenant only", async () => {
+      const job = (title: string, status: "draft" | "published") =>
+        payload.create({
+          collection: "jobs",
+          data: {
+            tenant: tenantId.likutelaga,
+            title,
+            slug: title.toLowerCase().replaceAll(" ", "-"),
+            _status: status,
+          } as never,
+          draft: status === "draft",
+          overrideAccess: true,
+        });
+      const published = await job("Process Engineer", "published");
+      const draft = await job("Secret Role", "draft");
+      const read = (id: number, tenant = "likutelaga", locale = "en") =>
+        readSiteJob(payload, { tenant, locale } as never, id);
+
+      expect(await read(published.id)).toMatchObject({
+        id: published.id,
+        title: "Process Engineer",
+      });
+      expect(await read(published.id, "likutelaga", "id")).toMatchObject({
+        title: "Process Engineer",
+      });
+      expect(await read(published.id, "duniakimia")).toBeNull();
+      expect(await read(draft.id)).toBeNull();
+      expect(await read(2_000_000_000)).toBeNull();
+      await payload.update({
+        collection: "jobs",
+        id: published.id,
+        data: { _status: "draft" } as never,
+        overrideAccess: true,
+      });
+      expect(await read(published.id)).toBeNull();
     });
 
     it("lists only published, non-trashed IR documents of the tenant and locale", async () => {

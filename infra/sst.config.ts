@@ -398,6 +398,20 @@ export default $config({
         { ignoreChanges: ["value"] },
       );
     });
+    parameters.WEB_ONLY_PARAMETER_NAMES.map(
+      (name) =>
+        new aws.ssm.Parameter(
+          `RuntimeParameter${name}`,
+          {
+            name: `${parameters.parameterPrefix($app.stage)}/${name}`,
+            type: "SecureString",
+            tier: "Standard",
+            description: `Web-only secret ${name} for the ${$app.stage} stage, readable by the web function alone. Created with a generated value; replace it with aws ssm put-parameter --overwrite, Pulumi never reverts it.`,
+            value: randomBytes(32).toString("hex"),
+          },
+          { ignoreChanges: ["value"] },
+        ),
+    );
     parameters.EDGE_PARAMETER_NAMES.map(
       (name) =>
         new aws.ssm.Parameter(
@@ -850,6 +864,12 @@ export default $config({
                   stage: $app.stage,
                 }),
                 ...parameters.edgeParameterArns({
+                  partition: partitionName,
+                  region: REGION,
+                  accountId,
+                  stage: $app.stage,
+                }),
+                ...parameters.webOnlyParameterArns({
                   partition: partitionName,
                   region: REGION,
                   accountId,

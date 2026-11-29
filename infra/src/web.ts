@@ -25,6 +25,7 @@ export const WEB_RUNTIME_PARAMETERS = [
   "REVALIDATE_SECRET",
   "CLOUDFLARE_API_TOKEN",
   "CLOUDFLARE_ZONE_IDS",
+  "CV_UPLOAD_SECRET",
 ] as const;
 
 export function webTagCacheTableName(stage: string): string {

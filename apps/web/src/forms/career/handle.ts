@@ -7,10 +7,14 @@ import {
   type CareerApplyResponse,
   type CareerPresignResponse,
   type CareerProblems,
+  type CareerUploadExpired,
+  type SiteScope,
   type CvContentType,
   type CvQueueMessage,
   type TenantSlug,
 } from "@dilm/shared-types";
+
+import { signUploadToken, verifyUploadToken } from "./token";
 
 export const FORM_BODY_LIMIT_BYTES = 16 * 1024;
 
@@ -20,6 +24,7 @@ const UUID_PATTERN =
 export interface PresignDeps {
   tenant(host: string | null): TenantSlug | null;
   newId(): string;
+  secret(): Promise<string>;
   presign(upload: {
     key: string;
     contentType: CvContentType;
@@ -30,6 +35,8 @@ export interface PresignDeps {
 
 export interface ApplyDeps {
   tenant(host: string | null): TenantSlug | null;
+  secret(): Promise<string>;
+  jobTitle(scope: SiteScope, jobId: number): Promise<string | null>;
   send(message: CvQueueMessage): Promise<void>;
   logError(message: string, detail: { error: string }): void;
 }
@@ -108,9 +115,14 @@ export async function handlePresign(
   }
   const file = body.file as { contentType: CvContentType; size: number };
   const submissionId = deps.newId();
+  const key = cvUploadKey(tenant, submissionId, file.contentType);
   try {
+    const token = signUploadToken(
+      { tenant, submissionId, contentType: file.contentType, key },
+      await deps.secret(),
+    );
     const url = await deps.presign({
-      key: cvUploadKey(tenant, submissionId, file.contentType),
+      key,
       contentType: file.contentType,
       size: file.size,
     });
@@ -118,6 +130,7 @@ export async function handlePresign(
       status: "upload",
       upload: {
         submissionId,
+        token,
         url,
         headers: { "content-type": file.contentType },
       },
@@ -146,14 +159,22 @@ export async function handleApply(
   if (!isCvContentType(contentType)) {
     return invalid({ file: "fileTypeNotAllowed" });
   }
+  const { fields, jobId, locale, consent } = checked.application;
+  const resumeFileKey = cvUploadKey(tenant, submissionId, contentType);
   try {
+    const claim = { tenant, submissionId, contentType, key: resumeFileKey };
+    if (!verifyUploadToken(body.token, claim, await deps.secret())) {
+      return answer(409, { status: "expired" } satisfies CareerUploadExpired);
+    }
+    const position = await deps.jobTitle({ tenant, locale }, jobId);
+    if (position === null) return invalid({ job: "unknownJob" });
     await deps.send({
       kind: "cv",
       submissionId,
       tenant,
-      fields: checked.application.fields,
-      resumeFileKey: cvUploadKey(tenant, submissionId, contentType),
-      consent: checked.application.consent,
+      fields: { ...fields, position },
+      resumeFileKey,
+      consent,
     });
   } catch (error) {
     deps.logError("CV application could not be queued", {
