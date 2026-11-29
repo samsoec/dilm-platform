@@ -1049,6 +1049,35 @@ Every path under `/api/forms/` is meant to sit behind the single Cloudflare
 rate-limiting rule.
 TODO(DILM-9): create that rule once Cloudflare is set up.
 
+## Contact inquiry submit
+
+The website half of the contact form is `apps/web/src/forms/contact`. The
+browser posts JSON (`fields`, `locale`, `consent`, `policyVersion`) to
+`/api/forms/contact`. The handler takes the tenant from the request host,
+creates the `submissionId`, puts the `contact` message on the CV queue and
+answers as soon as the queue accepts it. It waits on neither the CMS nor the
+database. It shares the honeypot, body limit and logging rules of the career
+submit, and needs only `CV_QUEUE_URL` and the `SQS_*` values locally.
+
+- Validation is `checkContactInquiry` in `packages/shared-types`: all five
+  fields required, the `CONTACT_FIELD_LIMITS` lengths, the CMS email rule, and
+  no control characters (`message` keeps tabs and line breaks), so the
+  consumer can save whatever the website accepted.
+- Visitor text in emails: the sender confirmation carries `fullName` only,
+  which follows the same no-link, no-number rule as the applicant name. The
+  message is not repeated back. All five fields go to the tenant's
+  `contactEmail`, with Reply-To set to `workEmail`.
+
+**What abuse is still possible.** Nothing limits the request rate yet, and the
+honeypot stops only naive bots. One request can send the fixed confirmation,
+with a name of up to 120 characters, to any address, and one notification to
+the tenant's contact inbox. That notification holds free text, including
+links, so treat it as untrusted mail. A script can flood the inbox, the
+database and the SES quota. `policyVersion` is taken from the request and is
+not checked against the CMS.
+
+TODO(DILM-9): cover `/api/forms/` with the Cloudflare rate-limiting rule.
+
 ## Page model plugins
 
 `apps/cms/src/pageModel.ts` registers the nested-docs, SEO and redirects

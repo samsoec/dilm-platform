@@ -34,7 +34,7 @@ export const HONEYPOT_FIELD = "homepage";
 export const CV_EMAIL_PATTERN =
   /^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
 
-const CONTROL_CHARACTER = /\p{Cc}/u;
+export const CONTROL_CHARACTER = /\p{Cc}/u;
 const NAME_CHARACTERS =
   /^[\p{L}\p{M} .,'\u2018\u2019\u02bc`\u00b4()/\u2010-\u2015-]+$/u;
 const LINK_MARKERS = /:\/\/|@|(?<![\p{L}\p{N}])www\./u;
@@ -130,13 +130,13 @@ export type CheckedCareerApplication = {
   consent: QueueConsent;
 };
 
-function record(value: unknown): Record<string, unknown> {
+export function formRecord(value: unknown): Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
 }
 
-function text(value: unknown): string {
+export function formText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
@@ -159,7 +159,7 @@ export function cvContentType(file: {
 }
 
 export function cvFileProblem(value: unknown): CareerProblemCode | undefined {
-  const file = record(value);
+  const file = formRecord(value);
   const size = file.size;
   if (typeof size !== "number" || !Number.isInteger(size) || size <= 0) {
     return "required";
@@ -189,19 +189,36 @@ export function applicantNameProblem(
     : "invalidCharacters";
 }
 
+export function isPhoneNumber(value: string): boolean {
+  return (
+    PHONE_PATTERN.test(value) &&
+    value.replace(/\D/g, "").length >= PHONE_MIN_DIGITS
+  );
+}
+
+export function policyVersionProblem(
+  policyVersion: string,
+): CareerProblemCode | undefined {
+  if (policyVersion === "") return "required";
+  if (policyVersion.length > POLICY_VERSION_LIMIT) return "tooLong";
+  return CONTROL_CHARACTER.test(policyVersion)
+    ? "invalidCharacters"
+    : undefined;
+}
+
 export function checkCareerApplication(
   value: unknown,
 ):
   | { ok: true; application: CheckedCareerApplication }
   | { ok: false; problems: CareerProblems } {
-  const input = record(value);
-  const raw = record(input.fields);
+  const input = formRecord(value);
+  const raw = formRecord(input.fields);
   const problems: CareerProblems = {};
   const fields = {} as CareerApplicantFields;
   for (const name of Object.keys(
     CV_FIELD_LIMITS,
   ) as (keyof CareerApplicantFields)[]) {
-    const entry = text(raw[name]);
+    const entry = formText(raw[name]);
     fields[name] = entry;
     if (entry === "") problems[name] = "required";
     else if (entry.length > CV_FIELD_LIMITS[name]) problems[name] = "tooLong";
@@ -212,11 +229,7 @@ export function checkCareerApplication(
   if (!problems.email && !CV_EMAIL_PATTERN.test(fields.email)) {
     problems.email = "invalidEmail";
   }
-  if (
-    !problems.phone &&
-    (!PHONE_PATTERN.test(fields.phone) ||
-      fields.phone.replace(/\D/g, "").length < PHONE_MIN_DIGITS)
-  ) {
+  if (!problems.phone && !isPhoneNumber(fields.phone)) {
     problems.phone = "invalidPhone";
   }
   if (!problems.applicantName) {
@@ -232,13 +245,9 @@ export function checkCareerApplication(
   if (!knownJobId) problems.job = "required";
   if (!isSiteLocale(locale)) problems.locale = "required";
   if (input.consent !== true) problems.consent = "consentRequired";
-  const policyVersion = text(input.policyVersion);
-  if (policyVersion === "") problems.policyVersion = "required";
-  else if (policyVersion.length > POLICY_VERSION_LIMIT) {
-    problems.policyVersion = "tooLong";
-  } else if (CONTROL_CHARACTER.test(policyVersion)) {
-    problems.policyVersion = "invalidCharacters";
-  }
+  const policyVersion = formText(input.policyVersion);
+  const versionProblem = policyVersionProblem(policyVersion);
+  if (versionProblem) problems.policyVersion = versionProblem;
   if (Object.keys(problems).length > 0) return { ok: false, problems };
   return {
     ok: true,

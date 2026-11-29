@@ -1,12 +1,10 @@
 import {
-  HONEYPOT_FIELD,
   checkCareerApplication,
   cvFileProblem,
   cvUploadKey,
   isCvContentType,
   type CareerApplyResponse,
   type CareerPresignResponse,
-  type CareerProblems,
   type CareerUploadExpired,
   type SiteScope,
   type CvContentType,
@@ -14,9 +12,8 @@ import {
   type TenantSlug,
 } from "@dilm/shared-types";
 
+import { answer, failure, invalid, readSubmission, reason } from "../http";
 import { signUploadToken, verifyUploadToken } from "./token";
-
-export const FORM_BODY_LIMIT_BYTES = 16 * 1024;
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -39,60 +36,6 @@ export interface ApplyDeps {
   jobTitle(scope: SiteScope, jobId: number): Promise<string | null>;
   send(message: CvQueueMessage): Promise<void>;
   logError(message: string, detail: { error: string }): void;
-}
-
-function answer(status: number, body: object): Response {
-  return Response.json(body, {
-    status,
-    headers: { "cache-control": "no-store" },
-  });
-}
-
-function failure(status: number, error: string): Response {
-  return answer(status, { status: "error", error });
-}
-
-function invalid(problems: CareerProblems): Response {
-  return answer(400, { status: "invalid", problems });
-}
-
-function reason(error: unknown): string {
-  return error instanceof Error ? error.message : "unknown error";
-}
-
-async function readSubmission(
-  request: Request,
-  tenant: (host: string | null) => TenantSlug | null,
-): Promise<
-  Response | { tenant: TenantSlug; body: Record<string, unknown> | "trapped" }
-> {
-  const slug = tenant(request.headers.get("host"));
-  if (slug === null) return failure(404, "Unknown site.");
-  const type = request.headers.get("content-type") ?? "";
-  if (!type.toLowerCase().startsWith("application/json")) {
-    return failure(415, "Send JSON.");
-  }
-  const declared = Number(request.headers.get("content-length") ?? 0);
-  if (declared > FORM_BODY_LIMIT_BYTES) return failure(413, "Too large.");
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).length > FORM_BODY_LIMIT_BYTES) {
-    return failure(413, "Too large.");
-  }
-  let body: unknown;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return failure(400, "The body is not JSON.");
-  }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    return failure(400, "The body must be an object.");
-  }
-  const trap = (body as Record<string, unknown>)[HONEYPOT_FIELD];
-  const trapped = trap !== undefined && trap !== null && trap !== "";
-  return {
-    tenant: slug,
-    body: trapped ? "trapped" : (body as Record<string, unknown>),
-  };
 }
 
 export async function handlePresign(

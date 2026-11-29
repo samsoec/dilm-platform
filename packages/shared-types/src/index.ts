@@ -1,5 +1,6 @@
 export * from "./cv-queue";
 export * from "./career-application";
+export * from "./contact-inquiry";
 export * from "./tenant";
 export * from "./page-blocks";
 export * from "./blocks.generated";

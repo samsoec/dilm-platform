@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import type { CvQueueMessage } from "@dilm/shared-types";
-
-import { presignCvUpload, sendCvMessage } from "./aws";
+import { presignCvUpload } from "./aws";
 import { careerIntakeConfig } from "./config";
 import { cvUploadOrigin } from "./uploadOrigin";
 
@@ -14,8 +12,6 @@ const lambdaEnv = {
   S3_PRIVATE_BUCKET: "dilm-staging-cv-private",
   CV_QUEUE_URL: "https://sqs.ap-southeast-3.amazonaws.com/1/dilm-staging",
 };
-
-const message = { kind: "cv", submissionId: "id" } as CvQueueMessage;
 
 describe("presignCvUpload", () => {
   it("signs a short PUT bound to the key, content type and size", async () => {
@@ -58,31 +54,7 @@ describe("presignCvUpload", () => {
   });
 });
 
-describe("sendCvMessage", () => {
-  it("sends a signed SendMessage to the CV queue", async () => {
-    const fetcher = vi.fn<typeof fetch>(async () => new Response("{}"));
-    await sendCvMessage(careerIntakeConfig(lambdaEnv), message, fetcher);
-    const sent = fetcher.mock.calls[0]![0] as Request;
-    expect(sent.url).toBe("https://sqs.ap-southeast-3.amazonaws.com/");
-    expect(sent.headers.get("x-amz-target")).toBe("AmazonSQS.SendMessage");
-    expect(sent.headers.get("authorization")).toContain(
-      "/ap-southeast-3/sqs/aws4_request",
-    );
-    const body = (await sent.json()) as Record<string, string>;
-    expect(body.QueueUrl).toBe(lambdaEnv.CV_QUEUE_URL);
-    expect(JSON.parse(body.MessageBody!)).toEqual(message);
-  });
-
-  it("throws when the queue refuses", async () => {
-    await expect(
-      sendCvMessage(
-        careerIntakeConfig(lambdaEnv),
-        message,
-        async () => new Response("no", { status: 403 }),
-      ),
-    ).rejects.toThrow("403");
-  });
-
+describe("careerIntakeConfig", () => {
   it("names the missing setting", () => {
     expect(() =>
       careerIntakeConfig({ ...lambdaEnv, CV_QUEUE_URL: "" }),

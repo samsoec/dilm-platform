@@ -7,12 +7,8 @@ import {
 } from "@dilm/shared-types";
 
 import { parseAliases, resolveTenant } from "../../tenant/resolveTenant";
-import {
-  FORM_BODY_LIMIT_BYTES,
-  handleApply,
-  handlePresign,
-  type ApplyDeps,
-} from "./handle";
+import { FORM_BODY_LIMIT_BYTES } from "../http";
+import { handleApply, handlePresign, type ApplyDeps } from "./handle";
 import { signUploadToken, verifyUploadToken } from "./token";
 
 const ID = "0b6a3c1e-8f0a-4c52-9d55-1f2c9f6f7a10";
