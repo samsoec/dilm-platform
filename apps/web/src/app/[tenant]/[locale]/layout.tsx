@@ -11,6 +11,8 @@ import { organizationJsonLd } from "@/seo/organization";
 import { readSeoDefaults } from "@/seo/defaults";
 import { isLocale } from "@/tenant/locales";
 
+import { ibmPlexSans, plusJakartaSans } from "@/styles/fonts";
+
 import "@/styles/base.css";
 
 export default async function LocaleLayout({
@@ -27,7 +29,11 @@ export default async function LocaleLayout({
   const measurementId = await readMeasurementId(slug, locale);
   const dictionary = getDictionary(locale);
   return (
-    <html lang={locale} data-tenant={slug}>
+    <html
+      lang={locale}
+      data-tenant={slug}
+      className={`${plusJakartaSans.variable} ${ibmPlexSans.variable}`}
+    >
       <body>
         <a href={`#${MAIN_ID}`}>{dictionary.nav.skipToContent}</a>
         <JsonLd data={organizationJsonLd(slug, seo)} />
