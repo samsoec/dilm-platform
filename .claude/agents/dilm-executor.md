@@ -38,6 +38,10 @@ chatty run costs far more than a short one.
   `pnpm --filter cms qa:shots` and open at most one screenshot per state you
   must judge. Otherwise do not start a browser at all; say in the report what
   a person should look at.
+- Design tickets: build from the reference pack you were given (node ids,
+  boxes, text styles), never from Figma. Run
+  `pnpm --filter @dilm/web design:check -- --targets <ids>` once before
+  committing and fix what fails; put its result line in the report.
 - If after about 120 tool calls the ticket is not nearly done, commit what
   works to the branch, push it, and report what is done, what is left and
   what you learned, so a fresh agent can finish. Do not push on with a
@@ -45,7 +49,8 @@ chatty run costs far more than a short one.
 
 ## Finishing
 
-1. Check every acceptance criterion of the ticket one by one.
+1. Check every acceptance criterion of the ticket one by one. For a design
+   ticket, the design check passes.
 2. Commit: imperative sentence case, `DILM-<n>:` prefix, a body that explains
    the problem and the fix, wrapped near 72 columns, ending with the
    attribution line you were given (or the one in the repo's recent commits).
