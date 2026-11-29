@@ -2,19 +2,12 @@ import "server-only";
 
 import { loadCvUploadSecret } from "@dilm/runtime-config";
 
-import { parseAliases, resolveTenant } from "../../tenant/resolveTenant";
-import { presignCvUpload, sendCvMessage } from "./aws";
+import { sendQueueMessage } from "../queue";
+import { logError, tenant } from "../server";
+import { presignCvUpload } from "./aws";
 import { careerIntakeConfig } from "./config";
 import type { ApplyDeps, PresignDeps } from "./handle";
 import { readJobTitle } from "./job";
-
-function tenant(host: string | null) {
-  return resolveTenant(host, parseAliases(process.env.TENANT_HOST_ALIASES));
-}
-
-function logError(message: string, detail: { error: string }) {
-  console.error(message, detail);
-}
 
 let cachedSecret: Promise<string> | undefined;
 
@@ -39,5 +32,5 @@ export const applyDeps: ApplyDeps = {
   jobTitle: (scope, jobId) => readJobTitle(scope, jobId),
   tenant,
   logError,
-  send: async (message) => sendCvMessage(careerIntakeConfig(), message),
+  send: async (message) => sendQueueMessage(careerIntakeConfig(), message),
 };

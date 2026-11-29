@@ -46,15 +46,29 @@ describe("senderConfirmation", () => {
     ).toBe("Pesan Anda telah kami terima");
   });
 
-  it("repeats only the sender's own message, not company or phone", () => {
-    const { text } = senderConfirmation(inquiry, "duniakimia");
-    expect(text).toContain("Quote <script>");
-    expect(text).not.toContain("+62 811");
-    expect(text).not.toContain("PT <b>Maju");
-  });
+  it.each(["en", "id"] as const)(
+    "repeats no visitor text but the name (%s)",
+    (locale) => {
+      const { subject, text, html } = senderConfirmation(
+        { ...inquiry, fullName: "Budi", locale },
+        "duniakimia",
+      );
+      expect(text).toContain("Budi");
+      for (const sent of [subject, text, html]) {
+        expect(sent).not.toContain("Quote");
+        expect(sent).not.toContain("+62 811");
+        expect(sent).not.toContain("Maju");
+        expect(sent).not.toContain("budi@maju.example");
+        expect(sent).not.toContain("sub-9");
+      }
+    },
+  );
 
-  it("escapes user text in the HTML body", () => {
-    const { html } = senderConfirmation(inquiry, "duniakimia");
+  it("escapes the name in the HTML body", () => {
+    const { html } = senderConfirmation(
+      { ...inquiry, fullName: "<script>" },
+      "duniakimia",
+    );
     expect(html).not.toContain("<script>");
   });
 });

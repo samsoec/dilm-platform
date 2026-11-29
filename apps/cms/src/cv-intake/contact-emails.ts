@@ -87,8 +87,6 @@ export function senderConfirmation(
       "",
       `Terima kasih telah menghubungi ${company}. Pesan Anda telah kami terima dan tim kami akan segera menanggapinya.`,
       "",
-      `Pesan Anda:\n${inquiry.message}`,
-      "",
       "Email ini dikirim otomatis, mohon tidak membalas.",
       company,
     ]);
@@ -98,8 +96,6 @@ export function senderConfirmation(
     `Hello ${name},`,
     "",
     `Thank you for contacting ${company}. We have received your message and our team will respond shortly.`,
-    "",
-    `Your message:\n${inquiry.message}`,
     "",
     "This email was sent automatically; please do not reply.",
     company,

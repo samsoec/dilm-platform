@@ -1,4 +1,4 @@
-import { JAKARTA_REGION } from "./config";
+import { JAKARTA_REGION } from "../awsEnv";
 
 type Env = Record<string, string | undefined>;
 
