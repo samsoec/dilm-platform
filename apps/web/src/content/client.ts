@@ -1,12 +1,20 @@
 import "server-only";
 
+import { signPreviewToken } from "@dilm/runtime-config/preview";
 import {
   SITE_LAYOUT_ENDPOINT,
+  SITE_PREVIEW_HEADER,
+  SITE_ROUTE_ENDPOINT,
+  layoutTag,
+  parentSitePath,
+  routeTag,
   siteEndpointPath,
+  sitePreviewSubject,
   type SiteEnvelope,
   type SiteLayout,
   type SiteLayoutContent,
   type SiteLocale,
+  type SiteRoute,
   type SiteScope,
   type SiteTenant,
   type TenantSlug,
@@ -25,9 +33,16 @@ export type ReadOptions = {
   timeoutMs?: number;
 };
 
+type Request = {
+  params?: Record<string, string>;
+  key?: string[];
+  tags?: string[];
+  headers?: Record<string, string>;
+};
+
 export function contentTags(endpoint: string, scope: SiteScope): string[] {
   return [
-    `layout:${scope.tenant}`,
+    layoutTag(scope.tenant),
     `site:${scope.tenant}:${scope.locale}:${endpoint}`,
   ];
 }
@@ -42,11 +57,15 @@ async function attempt(
   transport: Transport,
   path: string,
   timeoutMs: number,
+  headers?: Record<string, string>,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await transport(path, { signal: controller.signal });
+    return await transport(path, {
+      signal: controller.signal,
+      ...(headers ? { headers } : {}),
+    });
   } catch (error) {
     if (controller.signal.aborted) {
       throw new ContentError(
@@ -69,10 +88,11 @@ async function fetchEnvelope(
   transport: Transport,
   path: string,
   timeoutMs: number,
+  headers?: Record<string, string>,
 ): Promise<unknown> {
   let response: Response;
   try {
-    response = await attempt(transport, path, timeoutMs);
+    response = await attempt(transport, path, timeoutMs, headers);
     if (response.status >= 500) {
       throw new ContentError(
         "unavailable",
@@ -83,7 +103,7 @@ async function fetchEnvelope(
     if (!(error instanceof ContentError) || error.kind !== "unavailable") {
       throw error;
     }
-    response = await attempt(transport, path, timeoutMs);
+    response = await attempt(transport, path, timeoutMs, headers);
     if (response.status >= 500) {
       throw new ContentError(
         "unavailable",
@@ -117,14 +137,21 @@ export async function readSite<T extends SiteScope>(
   endpoint: string,
   scope: SiteScope,
   options: ReadOptions = {},
+  request: Request = {},
 ): Promise<T> {
   assertScope(scope);
-  const path = siteEndpointPath(endpoint, scope);
+  const path = siteEndpointPath(endpoint, scope, request.params);
   const draft = options.draft === true || options.cache === false;
   return cachedRead(
     {
-      key: ["site", scope.tenant, scope.locale, endpoint],
-      tags: contentTags(endpoint, scope),
+      key: [
+        "site",
+        scope.tenant,
+        scope.locale,
+        endpoint,
+        ...(request.key ?? []),
+      ],
+      tags: request.tags ?? contentTags(endpoint, scope),
       draft,
     },
     async () => {
@@ -132,6 +159,7 @@ export async function readSite<T extends SiteScope>(
         options.transport ?? selectTransport(),
         path,
         options.timeoutMs ?? CONTENT_TIMEOUT_MS,
+        request.headers,
       );
       const row = data as Partial<SiteScope> | null;
       if (row?.tenant !== scope.tenant || row?.locale !== scope.locale) {
@@ -163,4 +191,54 @@ export async function getLayout(
     options,
   );
   return { header, footer, brand };
+}
+
+export type RouteReadOptions = ReadOptions & { previewSecret?: string };
+
+export function routeReadTags(scope: SiteScope, path: string): string[] {
+  const paths = [...new Set([path, parentSitePath(path)])];
+  return [
+    layoutTag(scope.tenant),
+    ...paths.flatMap((candidate) =>
+      [scope.tenant, null].map((owner) =>
+        routeTag(owner, scope.locale, candidate),
+      ),
+    ),
+  ];
+}
+
+export async function getRoute(
+  tenant: TenantSlug,
+  locale: SiteLocale,
+  path: string,
+  options: RouteReadOptions = {},
+): Promise<SiteRoute | null> {
+  const scope: SiteScope = { tenant, locale };
+  const request: Request = {
+    params: { path },
+    key: [path],
+    tags: routeReadTags(scope, path),
+  };
+  if (options.draft) {
+    request.params = { path, draft: "1" };
+    request.headers = {
+      [SITE_PREVIEW_HEADER]: signPreviewToken(
+        sitePreviewSubject(scope, path),
+        options.previewSecret ?? process.env.PREVIEW_SECRET ?? "",
+      ),
+    };
+  }
+  try {
+    return await readSite<SiteRoute>(
+      SITE_ROUTE_ENDPOINT,
+      scope,
+      options,
+      request,
+    );
+  } catch (error) {
+    if (error instanceof ContentError && error.kind === "not-found") {
+      return null;
+    }
+    throw error;
+  }
 }

@@ -23,7 +23,7 @@ import {
 } from "../admin/components/publication/publication";
 import { withSameAsEnTag } from "../fields/layoutEditor";
 import { buttonStyleField } from "../fields/buttonStyle";
-import { link } from "../fields/link";
+import { CARD_DEPTH, link } from "../fields/link";
 import { pickerScope, validateOnePick } from "../fields/recordPicks";
 import { unscopedRelationship } from "../tenancy";
 import { SOURCE_FIELD_COMPONENT, whenBlock } from "./factories";
@@ -129,7 +129,7 @@ export const postListing = sectionBlock({
       label: "Featured story",
       type: "relationship",
       relationTo: "posts",
-      maxDepth: 1,
+      maxDepth: CARD_DEPTH,
       filterOptions: pickerScope,
       validate: validateOnePick,
       admin: {

@@ -1089,6 +1089,22 @@ inherits the draft status and unpublishes the document (Payload 3.90). The
 admin always sends `_status`, so editors are not affected; scripts and
 integrations must send it themselves.
 
+## Reading a content URL
+
+`getRoute(tenant, locale, path)` in `apps/web` reads
+`GET /api/site/route?tenant&locale&path` and answers `null` when nothing lives
+at the path, or when a record has no published detail template (the CMS logs
+that one). The answer holds the document, the blocks to render, the tags to
+revalidate it by, and a context: `links` maps `collection:id` to the address of
+every page and record the blocks may show. A hand-picked record with no
+address is left out of its list. Blocks that fill themselves (`latest`, `all`
+and listings) carry no records in this answer, and a post's breadcrumbs don't
+yet start at the Publication page.
+
+A draft read (`draft: true`) is never cached and needs `PREVIEW_SECRET` set to
+the same value in both apps: the web client signs each request and the CMS
+refuses one it can't verify.
+
 ## Component gallery and design check
 
 `apps/web` has a development-only gallery at `/_ui` and a command that compares

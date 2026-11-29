@@ -27,7 +27,7 @@ import {
 
 import { italicHeadingField } from "../fields/italicHeading";
 import { withSameAsEnTag } from "../fields/layoutEditor";
-import { link } from "../fields/link";
+import { CARD_DEPTH, link } from "../fields/link";
 import { withMediaPicker } from "../fields/mediaPicker";
 import { unscopedRelationship } from "../tenancy";
 
@@ -317,7 +317,7 @@ export function recordPickerFields({
       hasMany: true,
       ...(minItems ? { required: true, minRows: minItems } : {}),
       ...(maxItems ? { maxRows: maxItems } : {}),
-      ...(filterOptions ? { maxDepth: 1, filterOptions } : {}),
+      ...(filterOptions ? { maxDepth: CARD_DEPTH, filterOptions } : {}),
       ...(validate ? { validate } : {}),
       hooks: { beforeChange: [clearUnlessSource("manual")] },
       admin: {

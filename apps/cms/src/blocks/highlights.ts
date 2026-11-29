@@ -2,6 +2,7 @@ import type { GroupField } from "payload";
 import { MAX_HIGHLIGHTS } from "@dilm/shared-types";
 
 import { withSameAsEnTag } from "../fields/layoutEditor";
+import { CARD_DEPTH } from "../fields/link";
 import { pickerScope, validateManyPicks } from "../fields/recordPicks";
 import { unscopedRelationship } from "../tenancy";
 import { LIMIT_REACHED_NOTE } from "../admin/components/publication/publication";
@@ -23,7 +24,7 @@ export function highlightsField(description: string): GroupField {
         hasMany: true,
         minRows: 0,
         maxRows: MAX_HIGHLIGHTS,
-        maxDepth: 1,
+        maxDepth: CARD_DEPTH,
         filterOptions: pickerScope,
         validate: validateManyPicks,
         admin: {

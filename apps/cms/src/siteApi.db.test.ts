@@ -2,11 +2,12 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import type { Payload } from "payload";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PRIVACY_POLICY_VERSION_START } from "./consent/privacyPolicyVersion";
 import { findPublished, readSiteJob, readSiteTenant } from "./siteApi";
 import { readSiteLayout } from "./siteLayout";
+import { readSiteRoute } from "./siteRoute";
 import { seedTenants } from "./seed/tenants";
 
 const PDF = Buffer.from(
@@ -246,6 +247,243 @@ describe.skipIf(!database)(
       });
       expect(other.header.navItems).toEqual([]);
       expect(other.brand.logoOnLight).toBeNull();
+    });
+
+    it("resolves routes with populated cards in at most three reads", async () => {
+      const scope = { tenant: "likutelaga", locale: "en" } as const;
+      const create = (collection: string, data: object, draft = false) =>
+        payload.create({
+          collection,
+          data: { _status: draft ? "draft" : "published", ...data },
+          draft,
+          overrideAccess: true,
+        } as never) as unknown as Promise<{ id: number }>;
+      const image = await payload.create({
+        collection: "media",
+        data: { tenant: tenantId.likutelaga, alt: "Card" } as never,
+        file: {
+          data: PNG,
+          mimetype: "image/png",
+          name: "card.png",
+          size: PNG.length,
+        },
+        overrideAccess: true,
+      });
+      const sheet = await payload.create({
+        collection: "documents",
+        data: { tenant: tenantId.likutelaga, title: "Sheet" } as never,
+        file: {
+          data: PDF,
+          mimetype: "application/pdf",
+          name: "sheet.pdf",
+          size: PDF.length,
+        },
+        overrideAccess: true,
+      });
+      const base = await create("shared-pages", {
+        title: "Our Products",
+        slug: "our-products",
+      });
+      const homeless = await create("products", {
+        tenant: tenantId.likutelaga,
+        name: "Early",
+        slug: "early",
+      });
+      await create("shared-pages", {
+        title: "Early group",
+        slug: "early-group",
+        layout: [
+          {
+            blockType: "productShowcase",
+            heading: { align: "center" },
+            source: "manual",
+            items: [homeless.id],
+            cardStyle: "imageCard",
+          },
+        ],
+      });
+      const early = await readSiteRoute(payload, scope, "/early-group");
+      expect(early!.layout[0]).toMatchObject({ items: [] });
+      expect(early!.context.links).toEqual({});
+      await payload.updateGlobal({
+        slug: "site-routing",
+        data: { productsPage: base.id } as never,
+        overrideAccess: true,
+      });
+      const product = await create("products", {
+        tenant: tenantId.likutelaga,
+        name: "Alum",
+        slug: "alum",
+        image: image.id,
+        pdsFile: sheet.id,
+      });
+      const hidden = await create(
+        "products",
+        { tenant: tenantId.likutelaga, name: "Secret", slug: "secret" },
+        true,
+      );
+      const category = await create("categories", {
+        name: "News",
+        slug: "news",
+      });
+      const post = await create("posts", {
+        tenant: tenantId.likutelaga,
+        title: "Hello",
+        slug: "hello",
+        primaryCategory: category.id,
+        coverImage: image.id,
+      });
+      const job = await create("jobs", {
+        tenant: tenantId.duniakimia,
+        title: "Chemist",
+        slug: "chemist",
+      });
+      const career = await create("pages", {
+        tenant: tenantId.duniakimia,
+        title: "Career",
+        slug: "career",
+      });
+      const settings = await payload.find({
+        collection: "tenant-settings",
+        where: { tenant: { equals: tenantId.duniakimia } },
+        overrideAccess: true,
+      });
+      await payload.update({
+        collection: "tenant-settings",
+        id: settings.docs[0]!.id,
+        data: { routing: { careerPage: career.id } } as never,
+        overrideAccess: true,
+      });
+      await create("shared-pages", {
+        title: "Group",
+        slug: "group",
+        layout: [
+          {
+            blockType: "productShowcase",
+            heading: { align: "center" },
+            source: "manual",
+            items: [product.id],
+            cardStyle: "imageCard",
+            buttons: [
+              {
+                style: "primary",
+                link: {
+                  type: "reference",
+                  label: "Job",
+                  reference: { relationTo: "jobs", value: job.id },
+                },
+              },
+            ],
+          },
+          {
+            blockType: "postShowcase",
+            heading: { align: "center" },
+            source: "manual",
+            layout: "carousel",
+            items: [{ doc: { relationTo: "posts", value: post.id } }],
+          },
+        ],
+      });
+      await create("shared-detail-templates", {
+        recordType: "product",
+        layout: [{ blockType: "recordHero", blockName: "{title} hero" }],
+      });
+
+      const find = vi.spyOn(payload, "find");
+      const reads = () =>
+        find.mock.calls.filter(
+          ([args]) => !(args as { currentDepth?: number }).currentDepth,
+        ).length;
+
+      const shared = await readSiteRoute(payload, scope, "/group");
+      expect(reads()).toBe(2);
+      const [products, posts] = shared!.layout as unknown as Record<
+        string,
+        never
+      >[];
+      expect(products!.items).toMatchObject([
+        { id: product.id, name: "Alum", image: { alt: "Card" } },
+      ]);
+      expect((products!.items as unknown[]).length).toBe(1);
+      expect(posts!.items).toMatchObject([
+        {
+          doc: {
+            value: {
+              title: "Hello",
+              coverImage: { alt: "Card" },
+              primaryCategory: { name: "News" },
+            },
+          },
+        },
+      ]);
+      expect(shared!.context.links).toMatchObject({
+        [`products:${product.id}`]: "/our-products/alum",
+        [`posts:${post.id}`]: "/category/news/hello",
+        [`jobs:${job.id}`]: expect.stringMatching(
+          /^https:\/\/.+\/career\/chemist$/,
+        ),
+      });
+      expect(JSON.stringify(shared)).not.toContain("Secret");
+
+      find.mockClear();
+      const record = await readSiteRoute(payload, scope, "/our-products/alum");
+      expect(reads()).toBe(3);
+      expect(record).toMatchObject({
+        kind: "product",
+        doc: {
+          name: "Alum",
+          image: { alt: "Card" },
+          pdsFile: { title: "Sheet" },
+          tenant: { slug: "likutelaga" },
+        },
+        context: {
+          breadcrumbs: [
+            { label: "Our Products", href: "/our-products" },
+            { label: "Alum" },
+          ],
+        },
+      });
+      expect(record!.layout[0]).toMatchObject({ blockName: "Alum hero" });
+      find.mockRestore();
+
+      expect(
+        await readSiteRoute(payload, scope, "/our-products/secret"),
+      ).toBeNull();
+      expect(
+        await readSiteRoute(payload, scope, "/our-products/secret", {
+          draft: true,
+        }),
+      ).toMatchObject({ kind: "product", doc: { id: hidden.id } });
+      expect(
+        await readSiteRoute(payload, scope, "/category/news/hello"),
+      ).toBeNull();
+      await create("detail-templates", {
+        tenant: tenantId.likutelaga,
+        recordType: "post",
+        layout: [{ blockType: "postArticle" }],
+      });
+      expect(
+        await readSiteRoute(payload, scope, "/category/news/hello"),
+      ).toMatchObject({ kind: "post" });
+      expect(
+        await readSiteRoute(
+          payload,
+          { tenant: "duniakimia", locale: "en" },
+          "/category/news/hello",
+        ),
+      ).toBeNull();
+
+      await payload.update({
+        collection: "products",
+        id: product.id,
+        data: { name: "Alum next" } as never,
+        draft: true,
+        overrideAccess: true,
+      });
+      const preview = await readSiteRoute(payload, scope, "/group", {
+        draft: true,
+      });
+      expect(preview!.context.links).toHaveProperty(`products:${product.id}`);
     });
 
     it("lists only published, non-trashed IR documents of the tenant and locale", async () => {

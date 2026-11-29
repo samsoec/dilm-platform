@@ -16,7 +16,7 @@ import { fixtureModeEnabled } from "./fixtureMode";
 
 export type Transport = (
   path: string,
-  init: { signal: AbortSignal },
+  init: { signal: AbortSignal; headers?: Record<string, string> },
 ) => Promise<Response>;
 
 export type Fixtures = Record<string, unknown>;

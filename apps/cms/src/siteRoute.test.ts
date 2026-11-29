@@ -1,0 +1,307 @@
+import type { Field, Payload } from "payload";
+import { describe, expect, it, vi } from "vitest";
+
+import { signPreviewToken } from "@dilm/runtime-config/preview";
+import { SITE_PREVIEW_HEADER, sitePreviewSubject } from "@dilm/shared-types";
+
+import { readSiteRoute } from "./siteRoute";
+import { handleSiteRoute } from "./siteRouteRequest";
+
+type Doc = Record<string, unknown>;
+
+const liku = { id: 1, slug: "likutelaga", domain: "likutelaga.com" };
+const dku = { id: 2, slug: "duniakimia", domain: "duniakimiautama.com" };
+
+const items: Field = {
+  name: "items",
+  type: "relationship",
+  relationTo: "products",
+  hasMany: true,
+};
+
+const reference: Field = {
+  name: "link",
+  type: "group",
+  fields: [
+    {
+      name: "reference",
+      type: "relationship",
+      relationTo: ["pages", "jobs"],
+    },
+  ],
+};
+
+const layout: Field = {
+  name: "layout",
+  type: "blocks",
+  blocks: [{ slug: "showcase", fields: [items, reference] }],
+};
+
+const fieldsOf: Record<string, Field[]> = {
+  pages: [layout],
+  "shared-pages": [layout],
+  "detail-templates": [layout],
+  "shared-detail-templates": [layout],
+};
+
+function valueAt(doc: unknown, path: string): unknown {
+  return path
+    .split(".")
+    .reduce<unknown>((node, key) => (node as Doc | undefined)?.[key], doc);
+}
+
+function matches(doc: Doc, where: Doc): boolean {
+  return Object.entries(where).every(([key, clause]) => {
+    if (key === "and") return (clause as Doc[]).every((c) => matches(doc, c));
+    if (key === "or") return (clause as Doc[]).some((c) => matches(doc, c));
+    const value = valueAt(doc, key);
+    const rule = clause as Doc;
+    if ("exists" in rule) return Boolean(value) === rule.exists;
+    if ("in" in rule) return (rule.in as unknown[]).includes(value);
+    return String(value) === String(rule.equals);
+  });
+}
+
+const product = (id: number, over: Doc = {}) => ({
+  id,
+  name: `Product ${id}`,
+  path: `/our-products/p${id}`,
+  _status: "published",
+  ...over,
+});
+
+const route = (
+  relationTo: string,
+  doc: Doc,
+  path: string,
+  tenant: Doc | null = null,
+) => ({ locale: "en", path, tenant, doc: { relationTo, value: doc } });
+
+const block = (more: Doc = {}) => ({
+  blockType: "showcase",
+  id: "b1",
+  ...more,
+});
+
+function world(over: Record<string, Doc[]> = {}) {
+  const home = {
+    id: 10,
+    title: "Home",
+    path: "/",
+    _status: "published",
+    tenant: liku,
+    updatedBy: 7,
+    layout: [
+      block({
+        items: [
+          product(1),
+          product(2, { path: "" }),
+          product(3, { _status: "draft" }),
+          4,
+        ],
+        link: {
+          reference: {
+            relationTo: "jobs",
+            value: {
+              id: 40,
+              path: "/career/x",
+              _status: "published",
+              tenant: dku,
+            },
+          },
+        },
+      }),
+    ],
+  };
+  const products = { id: 20, title: "Our Products", path: "/our-products" };
+  const record = product(1);
+  const job = {
+    id: 30,
+    title: "Engineer",
+    path: "/career/engineer",
+    _status: "published",
+    tenant: liku,
+  };
+  const post = {
+    id: 50,
+    title: "News",
+    path: "/category/news/hello",
+    _status: "published",
+    tenant: liku,
+  };
+  const category = { id: 60, name: "News", path: "/category/news" };
+  const template = (id: number, recordType: string, tenant?: Doc) => ({
+    id,
+    recordType,
+    tenant,
+    _status: "published",
+    layout: [block({ blockName: "About {title}" })],
+  });
+  const data: Record<string, Doc[]> = {
+    routes: [
+      route("pages", home, "/", liku),
+      route("shared-pages", products, "/our-products"),
+      route("products", record, "/our-products/p1"),
+      route("solutions", { id: 25 }, "/our-solutions/s"),
+      route("jobs", job, "/career/engineer", liku),
+      route("posts", post, "/category/news/hello", liku),
+      route("categories", category, "/category/news"),
+    ],
+    pages: [home],
+    "shared-pages": [{ ...products, _status: "published", layout: [] }],
+    products: [record],
+    solutions: [
+      { id: 25, name: "S", path: "/our-solutions/s", _status: "published" },
+    ],
+    jobs: [job],
+    posts: [post],
+    categories: [category],
+    "shared-detail-templates": [
+      template(1, "product"),
+      template(2, "solution"),
+    ],
+    "detail-templates": [
+      template(3, "job", liku),
+      template(4, "post", liku),
+      template(5, "category", liku),
+    ],
+    ...over,
+  };
+  const find = vi.fn(async (args: { collection: string; where: Doc }) => ({
+    docs: structuredClone(
+      (data[args.collection] ?? []).filter((doc) => matches(doc, args.where)),
+    ),
+  }));
+  const logger = { error: vi.fn(), warn: vi.fn() };
+  const collections = new Proxy(
+    {},
+    {
+      get: (_, slug: string) => ({
+        config: { fields: fieldsOf[slug] ?? [] },
+      }),
+    },
+  );
+  const payload = { find, logger, collections } as unknown as Payload;
+  return { payload, find, logger };
+}
+
+const scope = { tenant: "likutelaga", locale: "en" } as const;
+
+describe("readSiteRoute", () => {
+  it.each([
+    ["/", "page", 2],
+    ["/our-products", "shared-page", 2],
+    ["/our-products/p1", "product", 3],
+    ["/our-solutions/s", "solution", 3],
+    ["/career/engineer", "job", 3],
+    ["/category/news/hello", "post", 3],
+    ["/category/news", "category", 3],
+  ])("resolves %s as a %s in %i reads", async (path, kind, reads) => {
+    const { payload, find } = world();
+    const found = await readSiteRoute(payload, scope, path);
+    expect(found).toMatchObject({ ...scope, path, kind });
+    expect(find).toHaveBeenCalledTimes(reads);
+    expect(find.mock.calls[0]?.[0].collection).toBe("routes");
+  });
+
+  it("keeps only usable cards and links, and hides authoring fields", async () => {
+    const { payload } = world();
+    const found = await readSiteRoute(payload, scope, "/");
+    const shown = found!.layout[0] as unknown as { items: Doc[] };
+    expect(shown.items.map((item) => item.id)).toEqual([1]);
+    expect(found!.context.links).toEqual({
+      "products:1": "/our-products/p1",
+      "jobs:40": "https://duniakimiautama.com/career/x",
+    });
+    expect(found!.doc).not.toHaveProperty("updatedBy");
+    expect(found!.doc).not.toHaveProperty("layout");
+    expect(found!.tags).toEqual(["layout:likutelaga", "route:likutelaga:en:/"]);
+  });
+
+  it("renders a record in its template with the title and base page", async () => {
+    const { payload } = world();
+    const found = await readSiteRoute(payload, scope, "/our-products/p1");
+    expect(found!.layout[0]).toMatchObject({ blockName: "About Product 1" });
+    expect(found!.context.recordType).toBe("product");
+    expect(found!.context.breadcrumbs).toEqual([
+      { label: "Our Products", href: "/our-products" },
+      { label: "Product 1" },
+    ]);
+    expect(found!.tags).toContain("route:shared:en:/our-products/p1");
+  });
+
+  it("does not show another company's post", async () => {
+    const { payload } = world();
+    expect(
+      await readSiteRoute(
+        payload,
+        { tenant: "duniakimia", locale: "en" },
+        "/category/news/hello",
+      ),
+    ).toBeNull();
+  });
+
+  it("answers null and logs when no template is published", async () => {
+    const { payload, logger } = world({ "detail-templates": [] });
+    expect(await readSiteRoute(payload, scope, "/career/engineer")).toBeNull();
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.stringContaining("job template for likutelaga"),
+    );
+  });
+
+  it("answers null for a record with no address because its base page is missing", async () => {
+    const { payload, find } = world({ routes: [] });
+    expect(await readSiteRoute(payload, scope, "/our-products/p1")).toBeNull();
+    expect(find).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads drafts through the same reads with access overridden", async () => {
+    const { payload, find } = world();
+    await readSiteRoute(payload, scope, "/", { draft: true });
+    expect(find.mock.calls[1]?.[0]).toMatchObject({
+      draft: true,
+      overrideAccess: true,
+    });
+  });
+
+  it("finds a never published page by path in draft mode only", async () => {
+    const { payload } = world({
+      pages: [{ id: 11, path: "/new", tenant: liku, layout: [] }],
+    });
+    expect(await readSiteRoute(payload, scope, "/new")).toBeNull();
+    expect(
+      await readSiteRoute(payload, scope, "/new", { draft: true }),
+    ).toMatchObject({ kind: "page" });
+  });
+});
+
+describe("handleSiteRoute", () => {
+  const secret = "test-secret";
+  const call = (query: string, token?: string) =>
+    handleSiteRoute(
+      new Request(`http://cms/api/site/route?${query}`, {
+        headers: token ? { [SITE_PREVIEW_HEADER]: token } : {},
+      }),
+      async () => world().payload,
+      secret,
+    );
+  const base = "tenant=likutelaga&locale=en";
+
+  it("answers 200, 404 and 400", async () => {
+    expect((await call(`${base}&path=/`)).status).toBe(200);
+    expect((await call(`${base}&path=/nothing`)).status).toBe(404);
+    expect((await call(`${base}&path=nothing`)).status).toBe(400);
+    expect((await call(base)).status).toBe(400);
+  });
+
+  it("serves a draft only with a token for that read", async () => {
+    const token = signPreviewToken(sitePreviewSubject(scope, "/"), secret);
+    expect((await call(`${base}&path=/&draft=1`)).status).toBe(400);
+    expect(
+      (await call(`${base}&path=/our-products&draft=1`, token)).status,
+    ).toBe(400);
+    const ok = await call(`${base}&path=/&draft=1`, token);
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("cache-control")).toBe("no-store");
+  });
+});

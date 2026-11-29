@@ -1,4 +1,17 @@
-import type { Footer, Header, Media, TenantSetting } from "./blocks.generated";
+import type {
+  Category,
+  Footer,
+  Header,
+  Job,
+  Media,
+  Page,
+  Post,
+  Product,
+  SharedPage,
+  Solution,
+  TenantSetting,
+} from "./blocks.generated";
+import type { DetailRecordType } from "./detail-templates";
 import { LOCALES, type Locale } from "./locales";
 import type { TenantSlug } from "./tenant";
 
@@ -140,10 +153,90 @@ export function emptySiteLayout(): SiteLayoutContent {
   };
 }
 
-export function siteEndpointPath(endpoint: string, scope: SiteScope): string {
+export const SITE_ROUTE_ENDPOINT = "route";
+
+export const SITE_PATH_MAX_LENGTH = 512;
+
+export const SITE_PREVIEW_HEADER = "x-dilm-preview-token";
+
+export type SiteRouteDocs = {
+  page: SiteRouteDoc<Page>;
+  "shared-page": SiteRouteDoc<SharedPage>;
+  product: SiteRouteDoc<Product>;
+  solution: SiteRouteDoc<Solution>;
+  job: SiteRouteDoc<Job>;
+  post: SiteRouteDoc<Post>;
+  category: SiteRouteDoc<Category>;
+};
+
+export type SiteRouteKind = keyof SiteRouteDocs;
+
+type SiteRouteDoc<T> = Omit<T, "layout" | "updatedBy" | "trashedBy">;
+
+export type SiteBlocks = NonNullable<Page["layout"]>;
+
+export type SiteCrumb = { label: string; href?: string };
+
+export type SiteRouteContext = {
+  recordType: DetailRecordType | null;
+  links: Record<string, string>;
+  breadcrumbs: SiteCrumb[];
+  redirectTo: string | null;
+};
+
+export type SiteRouteContent = {
+  [K in SiteRouteKind]: {
+    kind: K;
+    doc: SiteRouteDocs[K];
+    layout: SiteBlocks;
+    context: SiteRouteContext;
+    tags: string[];
+  };
+}[SiteRouteKind];
+
+export type SiteRoute = SiteScope & { path: string } & SiteRouteContent;
+
+export function siteLinkKey(collection: string, id: number | string): string {
+  return `${collection}:${id}`;
+}
+
+export function layoutTag(tenant: string): string {
+  return `layout:${tenant}`;
+}
+
+export function routeTag(
+  tenant: string | null,
+  locale: string,
+  path: string,
+): string {
+  return `route:${tenant ?? "shared"}:${locale}:${path}`;
+}
+
+export function parentSitePath(path: string): string {
+  return path.slice(0, path.lastIndexOf("/")) || "/";
+}
+
+export function isSitePath(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= SITE_PATH_MAX_LENGTH &&
+    (value === "/" || /^(\/[^/?#\s]+)+$/.test(value))
+  );
+}
+
+export function sitePreviewSubject(scope: SiteScope, path: string): string {
+  return `${SITE_ROUTE_ENDPOINT}:${scope.tenant}:${scope.locale}:${path}`;
+}
+
+export function siteEndpointPath(
+  endpoint: string,
+  scope: SiteScope,
+  extra: Record<string, string> = {},
+): string {
   const params = new URLSearchParams({
     tenant: scope.tenant,
     locale: scope.locale,
+    ...extra,
   });
   return `${SITE_API_BASE}/${endpoint}?${params.toString()}`;
 }

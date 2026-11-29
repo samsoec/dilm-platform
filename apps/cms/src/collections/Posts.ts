@@ -7,6 +7,7 @@ import { collectionLabels } from "../admin/labels";
 import { navGroup } from "../admin/navGroups";
 import { redirectMovedPath } from "../categories";
 import { withTrashedBy } from "../fields/authoring";
+import { CARD_DEPTH } from "../fields/link";
 import { withEditorShell } from "../fields/pageEditor";
 import { withMediaPicker } from "../fields/mediaPicker";
 import { postBodyField } from "../fields/postBody";
@@ -93,7 +94,7 @@ export const Posts = withTenantAccess(
               type: "relationship",
               relationTo: "categories",
               required: true,
-              maxDepth: 0,
+              maxDepth: CARD_DEPTH,
               admin: {
                 components: {
                   Description: `${SERVER}#CategoryDescriptionField`,

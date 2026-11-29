@@ -2,6 +2,7 @@ import { RECORD_TABS, MAX_TAB_ITEMS } from "@dilm/shared-types";
 import type { GroupField } from "payload";
 
 import { withSameAsEnTag } from "../fields/layoutEditor";
+import { CARD_DEPTH } from "../fields/link";
 import {
   ctaCardField,
   pickerScope,
@@ -35,7 +36,7 @@ function tabField(tab: (typeof RECORD_TABS)[number]): GroupField {
         required: true,
         minRows: 1,
         maxRows: MAX_TAB_ITEMS,
-        maxDepth: 1,
+        maxDepth: CARD_DEPTH,
         filterOptions: pickerScope,
         validate: validateManyPicks,
         admin: {
