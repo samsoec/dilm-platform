@@ -38,14 +38,18 @@ const CONTROL_CHARACTER = /\p{Cc}/u;
 const NAME_CHARACTERS =
   /^[\p{L}\p{M} .,'\u2018\u2019\u02bc`\u00b4()/\u2010-\u2015-]+$/u;
 const LINK_MARKERS = /:\/\/|@|(?<![\p{L}\p{N}])www\./u;
-const DOTTED_WORDS = /[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)+/gu;
+const DOTTED_WORDS = /[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)+\/?/gu;
 const LINK_ENDINGS = new Set(
-  "app biz cc cf click club co com dev gd gg gl gq icu id info io link live ly me ml mov net online org page ru sh shop site store tech tk to top vip ws xyz zip cn ga".split(
-    " ",
-  ),
-);
-const NAME_ABBREVIATIONS = new Set(
-  "amd apt bpk bsc capt drg drs hjh ibu mrs msc prof tgk".split(" "),
+  [
+    "ae ai app asia au best bid biz br buzz cc cf cfd cfm click club cn co com",
+    "cyou de dev digital email eu fr fun ga gd gg gift gl gle gq gy ee help hk",
+    "hu icu id im in info ink io jp kr la life link live loan lol ly me ml mobi",
+    "money monster mov ms my net new news nl nz online org page pro pw quest re",
+    "ro ru sbs sg sh shop site space store su support tech tk to today top tw ua",
+    "uk us vip vn website win work world ws xyz za zip рф",
+  ]
+    .join(" ")
+    .split(" "),
 );
 const PHONE_PATTERN = /^\+?[\d\s().-]+$/;
 const PHONE_MIN_DIGITS = 6;
@@ -165,14 +169,9 @@ export function cvFileProblem(value: unknown): CareerProblemCode | undefined {
 }
 
 function looksLikeLink(words: string): boolean {
-  const labels = words.split(".");
-  if (LINK_ENDINGS.has(labels.at(-1)!)) return true;
-  return labels.slice(1).some((after, index) => {
-    const before = labels[index]!.replace(/\p{M}/gu, "");
-    return (
-      before.length >= 3 && after.length >= 2 && !NAME_ABBREVIATIONS.has(before)
-    );
-  });
+  if (words.endsWith("/")) return true;
+  const ending = words.split(".").at(-1)!.replace(/-+$/, "");
+  return LINK_ENDINGS.has(ending);
 }
 
 export function applicantNameProblem(

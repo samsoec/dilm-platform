@@ -1014,8 +1014,9 @@ the normal success answer and nothing is signed or queued.
   published for that tenant. So apply waits on the CMS, and answers 503 if it
   cannot.
 - Visitor text in emails: `applicantName` takes letters, spaces and name
-  punctuation only, and nothing that reads as a link. A few spellings such as
-  `B.Com` without a space are refused too.
+  punctuation only, and nothing that reads as a link: a scheme, `www.`, `@`, or
+  a dotted word that ends in a listed domain ending or has `/` after it.
+  Names such as `Muh.Yusuf` pass; `B.Com` without a space is refused.
 - `createCareerMachine(careerServices())` drives validate, presign, upload,
   enqueue and received, with retry, and cancel up to the moment the
   application is queued.
@@ -1038,7 +1039,8 @@ honeypot stops only naive bots. A script that walks all three steps with a
 tiny file can make the site send one confirmation to any address, and one
 notification to the recruiter, per run: the text is the fixed template, a real
 job title and a name of up to 120 characters that cannot hold a link or a
-number but can hold words. That costs SES reputation and storage. Skipping the
+number but can hold words. That costs SES reputation and storage. A bare domain
+with an unlisted ending and no `/` also passes the name check. Skipping the
 upload sends no email but leaves a record and a DLQ message. Replaying one
 token cannot create a second record, though replays that arrive together may
 repeat an email.
