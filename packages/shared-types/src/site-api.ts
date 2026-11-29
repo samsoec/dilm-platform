@@ -196,6 +196,15 @@ export type SiteRouteContent = {
 
 export type SiteRoute = SiteScope & { path: string } & SiteRouteContent;
 
+export const SITE_REDIRECT_ENDPOINT = "redirect";
+
+export type SiteRedirect = { to: string; status: 301 };
+
+export type SiteRedirectLookup = SiteScope & {
+  path: string;
+  redirect: SiteRedirect | null;
+};
+
 export function siteLinkKey(collection: string, id: number | string): string {
   return `${collection}:${id}`;
 }

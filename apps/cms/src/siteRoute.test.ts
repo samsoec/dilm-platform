@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { signPreviewToken } from "@dilm/runtime-config/preview";
 import { SITE_PREVIEW_HEADER, sitePreviewSubject } from "@dilm/shared-types";
 
-import { readSiteRoute } from "./siteRoute";
-import { handleSiteRoute } from "./siteRouteRequest";
+import { readSiteRedirect, readSiteRoute } from "./siteRoute";
+import { handleSiteRedirect, handleSiteRoute } from "./siteRouteRequest";
 
 type Doc = Record<string, unknown>;
 
@@ -42,6 +42,7 @@ const fieldsOf: Record<string, Field[]> = {
   "shared-pages": [layout],
   "detail-templates": [layout],
   "shared-detail-templates": [layout],
+  redirects: [{ name: "to", type: "group", fields: reference.fields }],
 };
 
 function valueAt(doc: unknown, path: string): unknown {
@@ -325,5 +326,66 @@ describe("handleSiteRoute", () => {
     const ok = await call(`${base}&path=/&draft=1`, token);
     expect(ok.status).toBe(200);
     expect(ok.headers.get("cache-control")).toBe("no-store");
+  });
+});
+
+describe("readSiteRedirect", () => {
+  const row = (from: string, to: Doc, tenant?: Doc, locale = "en") => ({
+    from,
+    to,
+    tenant,
+    locale,
+  });
+  const typed = (internalPath: string) => ({ type: "internal", internalPath });
+  const picked = (value: Doc) => ({
+    type: "reference",
+    reference: { relationTo: "jobs", value },
+  });
+  const job = (over: Doc = {}) => ({
+    id: 30,
+    path: "/career/engineer",
+    _status: "published",
+    tenant: liku,
+    ...over,
+  });
+  const read = (rows: Doc[], path = "/old") =>
+    readSiteRedirect(world({ redirects: rows }).payload, scope, path);
+
+  it("prefers the company's own redirect over the shared one", async () => {
+    const found = await read([
+      row("/old", typed("/shared")),
+      row("/old", typed("/own"), liku),
+    ]);
+    expect(found).toEqual({
+      ...scope,
+      path: "/old",
+      redirect: { to: "/own", status: 301 },
+    });
+  });
+
+  it("follows a picked record to its path", async () => {
+    const found = await read([row("/old", picked(job()))]);
+    expect(found.redirect?.to).toBe("/career/engineer");
+  });
+
+  it.each([
+    ["another company's redirect", [row("/old", typed("/x"), dku)]],
+    ["another language", [row("/old", typed("/x"), undefined, "id")]],
+    ["a hidden target", [row("/old", picked(job({ _status: "draft" })))]],
+    ["no redirect at all", []],
+  ])("answers nothing for %s", async (_, rows) => {
+    expect((await read(rows)).redirect).toBeNull();
+  });
+
+  it("answers over HTTP with 200 or 400", async () => {
+    const call = (query: string) =>
+      handleSiteRedirect(
+        new Request(`http://cms/api/site/redirect?${query}`),
+        async () => world({ redirects: [] }).payload,
+      );
+    const base = "tenant=likutelaga&locale=en";
+    expect((await call(`${base}&path=/old`)).status).toBe(200);
+    expect((await call(`${base}&path=old`)).status).toBe(400);
+    expect((await call("tenant=nobody&locale=en&path=/old")).status).toBe(400);
   });
 });

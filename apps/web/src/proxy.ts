@@ -6,10 +6,14 @@ import { PUBLIC_FORM_PATH_PREFIX } from "@dilm/shared-types";
 
 import { galleryEnabled, galleryRoute, isGalleryPath } from "./gallery/enabled";
 import { withSecurityHeaders } from "./security/headers";
-import { legacyRedirect } from "./tenant/legacy";
 import { DEFAULT_LOCALE, isLocale } from "./tenant/locales";
 import { LOCALE_HEADER, TENANT_HEADER } from "./tenant/headers";
-import { internalPath } from "./tenant/rewrite";
+import {
+  QUERY_PARAMS,
+  internalPath,
+  legacyPath,
+  queryPath,
+} from "./tenant/rewrite";
 import { parseAliases, resolveTenant } from "./tenant/resolveTenant";
 
 let cachedRaw: string | undefined;
@@ -63,18 +67,22 @@ export function proxy(request: NextRequest) {
     robotsHeaders.set(TENANT_HEADER, tenant);
     return NextResponse.rewrite(url, { request: { headers: robotsHeaders } });
   }
-  if (!isLocale(pathname.split("/")[1] ?? "")) {
-    const target = legacyRedirect(pathname);
-    if (target === null) {
-      return notFound();
-    }
-    url.pathname = target;
-    return withSecurityHeaders(NextResponse.redirect(url, 301));
-  }
-  url.pathname = internalPath(tenant, pathname);
+  const segment = pathname.split("/")[1] ?? "";
   const headers = new Headers(request.headers);
   headers.set(TENANT_HEADER, tenant);
-  headers.set(LOCALE_HEADER, pathname.split("/")[1] ?? DEFAULT_LOCALE);
+  if (!isLocale(segment)) {
+    if (segment === "api" || !["GET", "HEAD"].includes(request.method)) {
+      return notFound();
+    }
+    url.pathname = legacyPath(tenant, pathname);
+    headers.set(LOCALE_HEADER, DEFAULT_LOCALE);
+    return withSecurityHeaders(
+      NextResponse.rewrite(url, { request: { headers } }),
+    );
+  }
+  const searching = QUERY_PARAMS.some((name) => url.searchParams.has(name));
+  url.pathname = (searching ? queryPath : internalPath)(tenant, pathname);
+  headers.set(LOCALE_HEADER, segment);
   return NextResponse.rewrite(url, { request: { headers } });
 }
 

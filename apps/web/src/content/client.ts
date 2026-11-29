@@ -4,6 +4,7 @@ import { signPreviewToken } from "@dilm/runtime-config/preview";
 import {
   SITE_LAYOUT_ENDPOINT,
   SITE_PREVIEW_HEADER,
+  SITE_REDIRECT_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
   layoutTag,
   parentSitePath,
@@ -14,6 +15,8 @@ import {
   type SiteLayout,
   type SiteLayoutContent,
   type SiteLocale,
+  type SiteRedirect,
+  type SiteRedirectLookup,
   type SiteRoute,
   type SiteScope,
   type SiteTenant,
@@ -25,6 +28,7 @@ import { ContentError } from "./errors";
 import { selectTransport, type Transport } from "./transport";
 
 export const CONTENT_TIMEOUT_MS = 20_000;
+export const REDIRECT_REVALIDATE_SECONDS = 300;
 
 export type ReadOptions = {
   draft?: boolean;
@@ -38,6 +42,7 @@ type Request = {
   key?: string[];
   tags?: string[];
   headers?: Record<string, string>;
+  revalidate?: number;
 };
 
 export function contentTags(endpoint: string, scope: SiteScope): string[] {
@@ -153,6 +158,7 @@ export async function readSite<T extends SiteScope>(
       ],
       tags: request.tags ?? contentTags(endpoint, scope),
       draft,
+      revalidate: request.revalidate,
     },
     async () => {
       const data = await fetchEnvelope(
@@ -235,6 +241,34 @@ export async function getRoute(
       options,
       request,
     );
+  } catch (error) {
+    if (error instanceof ContentError && error.kind === "not-found") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function findRedirect(
+  tenant: TenantSlug,
+  locale: SiteLocale,
+  path: string,
+  options?: ReadOptions,
+): Promise<SiteRedirect | null> {
+  const scope: SiteScope = { tenant, locale };
+  try {
+    const found = await readSite<SiteRedirectLookup>(
+      SITE_REDIRECT_ENDPOINT,
+      scope,
+      options,
+      {
+        params: { path },
+        key: [path],
+        tags: routeReadTags(scope, path),
+        revalidate: REDIRECT_REVALIDATE_SECONDS,
+      },
+    );
+    return found.redirect ?? null;
   } catch (error) {
     if (error instanceof ContentError && error.kind === "not-found") {
       return null;

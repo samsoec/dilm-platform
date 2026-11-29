@@ -13,6 +13,7 @@ import {
   routeTag,
   siteLinkKey,
   type DetailRecordType,
+  type SiteRedirectLookup,
   type SiteRoute,
   type SiteRouteKind,
   type SiteScope,
@@ -28,6 +29,7 @@ import {
 } from "./fields/link";
 import { resolveLink } from "./fields/linkResolve";
 import { hasRedirect } from "./pageRules";
+import { REDIRECTS_SLUG } from "./redirects";
 import { cardFor, type RecordCollection, type RecordDoc } from "./recordCards";
 import { ROUTABLE_COLLECTIONS, type RoutableCollection } from "./routeIndex";
 import {
@@ -500,10 +502,14 @@ function withoutCurrentPost(rows: unknown[], current: Ref): unknown[] {
   });
 }
 
-function layoutField(payload: Payload, collection: string): Field[] {
+function namedField(
+  payload: Payload,
+  collection: string,
+  name: string,
+): Field[] {
   const find = (fields: Field[]): Field | undefined => {
     for (const field of fields) {
-      if ("name" in field && field.name === "layout") return field;
+      if ("name" in field && field.name === name) return field;
       const children =
         field.type === "tabs"
           ? field.tabs.flatMap((tab) => tab.fields)
@@ -572,7 +578,7 @@ export async function readSiteRoute(
     : (
         await shapeFields(
           shaping,
-          layoutField(payload, layoutCollection),
+          namedField(payload, layoutCollection, "layout"),
           { layout: layoutOwner.layout ?? [] },
           0,
         )
@@ -628,4 +634,46 @@ async function resolveRedirect(
       siteLinkKey(reference.relationTo, idOf(reference.value as Ref) ?? "")
     ] ?? null
   );
+}
+
+export async function readSiteRedirect(
+  payload: Payload,
+  scope: SiteScope,
+  path: string,
+): Promise<SiteRedirectLookup> {
+  const { docs } = await payload.find({
+    collection: REDIRECTS_SLUG as CollectionSlug,
+    where: {
+      and: [
+        { locale: { equals: scope.locale } },
+        { from: { equals: path } },
+        { or: [{ tenant: { exists: false } }, ownTenant(scope)] },
+      ],
+    },
+    locale: scope.locale,
+    fallbackLocale: "en",
+    depth: CARD_DEPTH,
+    pagination: false,
+    populate: SITE_ROUTE_POPULATE as unknown as PopulateType,
+    overrideAccess: true,
+    context: { ...SITE_READ_CONTEXT },
+  });
+  const rows = docs as unknown as { tenant?: unknown; to?: Data }[];
+  const row = rows.find((candidate) => candidate.tenant) ?? rows[0];
+  let to: string | null = null;
+  if (row?.to) {
+    const shaping: Shaping = { payload, scope, draft: false, links: {} };
+    const shaped = await shapeFields(
+      shaping,
+      namedField(payload, REDIRECTS_SLUG, "to"),
+      { to: row.to },
+      0,
+    );
+    to = await resolveRedirect(shaping, shaped.to as Data);
+  }
+  return {
+    ...scope,
+    path,
+    redirect: to ? { to, status: 301 } : null,
+  };
 }
