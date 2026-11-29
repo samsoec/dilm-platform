@@ -11,3 +11,4 @@ apps/cms/media/
 apps/cms/src/migrations/
 docs/
 pnpm-lock.yaml
+apps/web/design-tokens/figma-variables.json

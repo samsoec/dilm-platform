@@ -1113,6 +1113,12 @@ it with the Figma reference packs:
 entry, what is checked, the report and the pack format are in
 [apps/web/design-check/README.md](apps/web/design-check/README.md).
 
+## Design tokens
+
+`pnpm test` fails when `apps/web/src/styles/theme.css` and the committed Figma
+variable export disagree. Re-export steps and the known differences are in
+[apps/web/design-tokens/README.md](apps/web/design-tokens/README.md).
+
 ## Motion
 
 Motion in `apps/web` is plain CSS driven by the `--motion-*` tokens in

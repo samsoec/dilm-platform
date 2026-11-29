@@ -4,6 +4,7 @@ import noContentInClient from "./eslint-rules/no-content-in-client.mjs";
 
 export default [
   ...next,
+  { ignores: ["design-tokens/export-variables.js"] },
   {
     plugins: {
       dilm: { rules: { "no-content-in-client": noContentInClient } },
