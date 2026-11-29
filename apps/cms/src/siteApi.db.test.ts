@@ -333,6 +333,12 @@ describe.skipIf(!database)(
         primaryCategory: category.id,
         coverImage: image.id,
       });
+      const other = await create("posts", {
+        tenant: tenantId.likutelaga,
+        title: "Other",
+        slug: "other",
+        primaryCategory: category.id,
+      });
       const job = await create("jobs", {
         tenant: tenantId.duniakimia,
         title: "Chemist",
@@ -358,6 +364,12 @@ describe.skipIf(!database)(
         title: "Group",
         slug: "group",
         layout: [
+          {
+            blockType: "publicationHero",
+            backgroundImage: image.id,
+            heading: { align: "center" },
+            categories: [category.id],
+          },
           {
             blockType: "productShowcase",
             heading: { align: "center" },
@@ -397,10 +409,17 @@ describe.skipIf(!database)(
 
       const shared = await readSiteRoute(payload, scope, "/group");
       expect(reads()).toBe(2);
-      const [products, posts] = shared!.layout as unknown as Record<
+      const [hero, products, posts] = shared!.layout as unknown as Record<
         string,
         never
       >[];
+      expect(hero!.categories).toMatchObject([
+        { id: category.id, name: "News" },
+      ]);
+      expect(shared!.context.links).toHaveProperty(
+        `categories:${category.id}`,
+        "/category/news",
+      );
       expect(products!.items).toMatchObject([
         { id: product.id, name: "Alum", image: { alt: "Card" } },
       ]);
@@ -460,11 +479,26 @@ describe.skipIf(!database)(
       await create("detail-templates", {
         tenant: tenantId.likutelaga,
         recordType: "post",
-        layout: [{ blockType: "postArticle" }],
+        layout: [
+          {
+            blockType: "postArticle",
+            highlights: { items: [post.id, other.id] },
+          },
+        ],
       });
+      const article = await readSiteRoute(
+        payload,
+        scope,
+        "/category/news/hello",
+      );
+      expect(article).toMatchObject({ kind: "post" });
       expect(
-        await readSiteRoute(payload, scope, "/category/news/hello"),
-      ).toMatchObject({ kind: "post" });
+        (
+          article!.layout[0] as unknown as {
+            highlights: { items: { id: number }[] };
+          }
+        ).highlights.items.map((item) => item.id),
+      ).toEqual([other.id]);
       expect(
         await readSiteRoute(
           payload,

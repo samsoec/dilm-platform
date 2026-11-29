@@ -1,4 +1,5 @@
 import { withSameAsEnTag } from "../fields/layoutEditor";
+import { CARD_DEPTH } from "../fields/link";
 import { headingField, imageField } from "./factories";
 import { sectionBlock } from "./sectionBlock";
 
@@ -49,7 +50,7 @@ export const publicationHero = sectionBlock({
       type: "relationship",
       relationTo: "categories",
       hasMany: true,
-      maxDepth: 0,
+      maxDepth: CARD_DEPTH,
       admin: {
         components: { Field: CATEGORY_TABS_FIELD },
         description:

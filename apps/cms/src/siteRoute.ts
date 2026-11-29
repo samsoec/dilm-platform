@@ -30,7 +30,11 @@ import { resolveLink } from "./fields/linkResolve";
 import { hasRedirect } from "./pageRules";
 import { cardFor, type RecordCollection, type RecordDoc } from "./recordCards";
 import { ROUTABLE_COLLECTIONS, type RoutableCollection } from "./routeIndex";
-import { heroCrumbs, type BasePageCrumb } from "./templateRender";
+import {
+  heroCrumbs,
+  highlightDocs,
+  type BasePageCrumb,
+} from "./templateRender";
 
 type Data = Record<string, unknown>;
 
@@ -476,6 +480,26 @@ function withTokens(
   );
 }
 
+function withoutCurrentPost(rows: unknown[], current: Ref): unknown[] {
+  return rows.map((row) => {
+    if (!isData(row) || row.blockType !== "postArticle") return row;
+    const highlights = row.highlights;
+    if (!isData(highlights) || !Array.isArray(highlights.items)) return row;
+    const items = highlights.items as { id: number }[];
+    const kept = highlightDocs(
+      items.map((item) => item.id),
+      current,
+    );
+    return {
+      ...row,
+      highlights: {
+        ...highlights,
+        items: kept.map((id) => items.find((item) => item.id === id)),
+      },
+    };
+  });
+}
+
 function layoutField(payload: Payload, collection: string): Field[] {
   const find = (fields: Field[]): Field | undefined => {
     for (const field of fields) {
@@ -553,7 +577,11 @@ export async function readSiteRoute(
           0,
         )
       ).layout;
-  const layout = record ? withTokens(rows, doc, scope.locale) : rows;
+  const shown =
+    collection === "posts"
+      ? withoutCurrentPost(rows as unknown[], doc.id as Ref)
+      : rows;
+  const layout = record ? withTokens(shown, doc, scope.locale) : shown;
 
   const breadcrumbs =
     record && record.recordType !== "category"

@@ -230,6 +230,28 @@ describe("readSiteRoute", () => {
     expect(found!.tags).toContain("route:shared:en:/our-products/p1");
   });
 
+  it("leaves the post being read out of its highlights", async () => {
+    const article = {
+      blockType: "postArticle",
+      highlights: { items: [{ id: 51 }, { id: 50 }, { id: 52 }] },
+    };
+    const { payload } = world({
+      "detail-templates": [
+        {
+          id: 4,
+          recordType: "post",
+          tenant: liku,
+          _status: "published",
+          layout: [article],
+        },
+      ],
+    });
+    const found = await readSiteRoute(payload, scope, "/category/news/hello");
+    expect(found!.layout[0]).toMatchObject({
+      highlights: { items: [{ id: 51 }, { id: 52 }] },
+    });
+  });
+
   it("does not show another company's post", async () => {
     const { payload } = world();
     expect(
