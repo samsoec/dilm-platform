@@ -11,6 +11,10 @@ function call(host: string, path = "/en/about") {
   );
 }
 
+function rewriteOf(response: Response) {
+  return new URL(response.headers.get("x-middleware-rewrite")!).pathname;
+}
+
 describe("proxy", () => {
   it("rewrites /robots.txt to the tenant robots route", () => {
     const response = call("likutelaga.localhost:3001", "/robots.txt");
@@ -98,10 +102,37 @@ describe("proxy", () => {
     );
   });
 
-  it("returns 404 for a path without a supported locale", () => {
-    expect(call("indoacid.localhost:3001", "/about").status).toBe(404);
-    expect(call("indoacid.localhost:3001", "/english/about").status).toBe(404);
-    expect(call("indoacid.localhost:3001", "/zh/about").status).toBe(404);
+  it("hands a path without a supported locale to the legacy lookup", () => {
+    for (const path of [
+      "/about",
+      "/english/about",
+      "/zh/about",
+      "/query/likutelaga/en",
+      "/likutelaga/en",
+    ]) {
+      expect(rewriteOf(call("indoacid.localhost:3001", path))).toBe(
+        `/legacy/indoacid${path}`,
+      );
+    }
+  });
+
+  it("answers a write to an unprefixed path with a plain 404", () => {
+    const request = new NextRequest("http://internal.invalid/about", {
+      method: "POST",
+      headers: { host: "indoacid.localhost:3001" },
+    });
+    expect(proxy(request).status).toBe(404);
+  });
+
+  it("sends q and page requests to the uncached twin route", () => {
+    for (const search of ["?q=acid", "?q=", "?page=2"]) {
+      expect(
+        rewriteOf(call("indoacid.localhost:3001", `/en/publication${search}`)),
+      ).toBe("/query/indoacid/en/publication");
+    }
+    expect(
+      rewriteOf(call("indoacid.localhost:3001", "/en/publication?utm=1")),
+    ).toBe("/indoacid/en/publication");
   });
 });
 

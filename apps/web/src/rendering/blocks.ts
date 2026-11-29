@@ -1,0 +1,48 @@
+import type { ComponentType } from "react";
+
+import { StubBlock } from "./StubBlock";
+import type { Block, BlockProps } from "./types";
+
+export const blockComponents = {
+  heroCarousel: StubBlock,
+  pageHero: StubBlock,
+  mediaText: StubBlock,
+  featureGrid: StubBlock,
+  visionMission: StubBlock,
+  timeline: StubBlock,
+  certifications: StubBlock,
+  certificateGallery: StubBlock,
+  awards: StubBlock,
+  imageCarousel: StubBlock,
+  testimonials: StubBlock,
+  hotspotIllustration: StubBlock,
+  ctaBanner: StubBlock,
+  richText: StubBlock,
+  articleHeader: StubBlock,
+  productsSolutionsTabs: StubBlock,
+  productShowcase: StubBlock,
+  solutionShowcase: StubBlock,
+  postShowcase: StubBlock,
+  jobListing: StubBlock,
+  jobShowcase: StubBlock,
+  irDocuments: StubBlock,
+  entityMap: StubBlock,
+  groupShowcase: StubBlock,
+  entityContacts: StubBlock,
+  contactInquiry: StubBlock,
+  locationMap: StubBlock,
+  recordHero: StubBlock,
+  productOverview: StubBlock,
+  productSpecifications: StubBlock,
+  productApplications: StubBlock,
+  solutionImpact: StubBlock,
+  solutionApplications: StubBlock,
+  jobDetail: StubBlock,
+  postArticle: StubBlock,
+  publicationHero: StubBlock,
+  postListing: StubBlock,
+} satisfies {
+  [K in Block["blockType"]]: ComponentType<
+    BlockProps<Extract<Block, { blockType: K }>>
+  >;
+};

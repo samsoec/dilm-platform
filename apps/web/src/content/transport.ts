@@ -2,10 +2,14 @@ import "server-only";
 
 import {
   SITE_LAYOUT_ENDPOINT,
+  SITE_REDIRECT_ENDPOINT,
+  SITE_ROUTE_ENDPOINT,
   emptySiteLayout,
   siteEndpointPath,
   type SiteEnvelope,
   type SiteLayout,
+  type SiteRedirectLookup,
+  type SiteRoute,
   type SiteScope,
   type SiteTenant,
 } from "@dilm/shared-types";
@@ -38,6 +42,37 @@ export function fixtureTransport(fixtures: Fixtures): Transport {
   };
 }
 
+export const FIXTURE_LEGACY_PATH = "/old-home";
+
+function routeFixtures(scope: SiteScope): [string, unknown][] {
+  const home = {
+    ...scope,
+    path: "/",
+    kind: "shared-page",
+    doc: { id: 1, title: "Home", path: "/" },
+    layout: [{ id: "contacts", blockType: "entityContacts" }],
+    context: {
+      recordType: null,
+      links: {},
+      breadcrumbs: [],
+      redirectTo: null,
+    },
+    tags: [],
+  } as unknown as SiteRoute;
+  const moved: SiteRedirectLookup = {
+    ...scope,
+    path: FIXTURE_LEGACY_PATH,
+    redirect: { to: "/", status: 301 },
+  };
+  return [
+    [siteEndpointPath(SITE_ROUTE_ENDPOINT, scope, { path: home.path }), home],
+    [
+      siteEndpointPath(SITE_REDIRECT_ENDPOINT, scope, { path: moved.path }),
+      moved,
+    ],
+  ];
+}
+
 export const defaultFixtures = (): Fixtures => {
   const tenants: SiteTenant[] = (
     [
@@ -60,6 +95,7 @@ export const defaultFixtures = (): Fixtures => {
       return [
         [fixtureKey("tenant", scope), row],
         [fixtureKey(SITE_LAYOUT_ENDPOINT, scope), layout],
+        ...routeFixtures(scope),
       ];
     }),
   );

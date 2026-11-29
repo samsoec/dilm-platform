@@ -4,9 +4,9 @@ import { expect, test } from "@playwright/test";
 
 const PORT = 3101;
 const TENANTS = [
-  { slug: "indoacid", name: "Indonesian Acids" },
-  { slug: "duniakimia", name: "Dunia Kimia" },
-  { slug: "likutelaga", name: "Liku Telaga" },
+  { slug: "indoacid" },
+  { slug: "duniakimia" },
+  { slug: "likutelaga" },
 ] as const;
 function origin(label: string): string {
   return `http://${label}.localhost:${PORT}`;
@@ -48,7 +48,9 @@ for (const tenant of TENANTS) {
       const response = await page.goto(url);
       expect(response?.status()).toBe(200);
       expectSecurityHeaders(response?.headers() ?? {});
-      await expect(page.locator("main")).toContainText(tenant.name);
+      await expect(
+        page.locator('main [data-block="entityContacts"]'),
+      ).toHaveAttribute("data-company", tenant.slug);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter(
@@ -81,6 +83,50 @@ for (const tenant of TENANTS) {
     expectSecurityHeaders(response.headers());
   });
 }
+
+test("an unprefixed legacy path answers 301 from the redirects", async ({
+  request,
+}) => {
+  const host = TENANT_DOMAINS[TENANTS[0].slug];
+  const moved = await request.get("/old-home", {
+    headers: { host },
+    maxRedirects: 0,
+  });
+  expect(moved.status()).toBe(301);
+  expect(moved.headers().location).toBe("/en");
+  expectSecurityHeaders(moved.headers());
+  const unknown = await request.get("/never-existed", { headers: { host } });
+  expect(unknown.status()).toBe(404);
+});
+
+test("a prefixed redirect answers with a permanent redirect", async ({
+  request,
+}) => {
+  const response = await request.get("/en/old-home", {
+    headers: { host: TENANT_DOMAINS[TENANTS[0].slug] },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(308);
+  const targets = response
+    .headersArray()
+    .filter((header) => header.name.toLowerCase() === "location")
+    .map((header) => header.value);
+  expect(new Set(targets)).toEqual(new Set(["/en"]));
+});
+
+test("only requests without q or page enter the page cache", async ({
+  request,
+}) => {
+  const headers = { host: TENANT_DOMAINS[TENANTS[0].slug] };
+  const cached = await request.get("/en", { headers });
+  expect(cached.headers()["cache-control"]).toContain("s-maxage");
+  for (const search of ["?q=acid", "?page=2"]) {
+    const response = await request.get(`/en${search}`, { headers });
+    expect(response.status(), search).toBe(200);
+    expect(response.headers()["cache-control"], search).toContain("no-store");
+    expect(response.headers()["x-nextjs-cache"], search).toBeUndefined();
+  }
+});
 
 test("unknown host returns 404 with security headers", async ({ request }) => {
   const response = await request.get("/en", {
