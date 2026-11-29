@@ -351,6 +351,7 @@ describe("contactInquiry (§4.5.26)", () => {
       "submitLabel",
       "successMessage",
       "errorMessage",
+      "messages",
     ]);
   });
 

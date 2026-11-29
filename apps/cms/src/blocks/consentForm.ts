@@ -15,6 +15,7 @@ import type {
 import { withSameAsEnTag } from "../fields/layoutEditor";
 import { attachPrivacyPolicyVersion } from "../consent/privacyPolicyVersion";
 import { localization } from "../localization";
+import { formMessagesGroup } from "./formMessages";
 
 export const consentEditor = () =>
   lexicalEditor({
@@ -181,5 +182,6 @@ export function applicationFormFields<Name extends string>(
       type: "textarea",
       localized: true,
     }),
+    formMessagesGroup(),
   ];
 }

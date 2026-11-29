@@ -7,6 +7,8 @@ import { PRIVACY_POLICY_VERSION_START } from "../consent/privacyPolicyVersion";
 import type { CollectionSlug, Payload, Where } from "payload";
 import sharp from "sharp";
 
+import { FORM_MESSAGE_DEFAULTS } from "../blocks/formMessages";
+
 import {
   awardsLayout,
   careerLayout,
@@ -186,6 +188,18 @@ async function publishDraft(
   });
 }
 
+function indonesianLayout(layout: unknown): unknown {
+  if (!Array.isArray(layout)) return layout;
+  return (layout as { form?: object }[]).map((block) =>
+    block.form
+      ? {
+          ...block,
+          form: { ...block.form, messages: FORM_MESSAGE_DEFAULTS.id },
+        }
+      : block,
+  );
+}
+
 async function createPage(
   payload: Payload,
   collection: "pages" | "shared-pages",
@@ -229,7 +243,7 @@ async function createPage(
     data: {
       title: created.title,
       slug: created.slug,
-      layout: created.layout,
+      layout: indonesianLayout(created.layout),
     } as never,
   });
   if (publish) await publishDraft(payload, collection, created.id);
@@ -595,7 +609,7 @@ async function ensureTemplate(
     locale: ID,
     depth: 0,
     draft: true,
-    data: { layout: created.layout } as never,
+    data: { layout: indonesianLayout(created.layout) } as never,
   });
   await publishDraft(payload, collection as CollectionSlug, created.id);
   outcomes[label] = "created";
