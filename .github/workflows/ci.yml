@@ -179,6 +179,15 @@ jobs:
             exit 1
           fi
 
+      - name: Fail if the generated shared types are stale
+        run: |
+          pnpm --filter @dilm/cms generate:types
+          if ! git diff --quiet -- packages/shared-types/src/blocks.generated.ts; then
+            echo "::error::packages/shared-types/src/blocks.generated.ts is out of date with the CMS schema. Run 'pnpm --filter @dilm/cms generate:types' and commit the result."
+            git diff --stat -- packages/shared-types/src/blocks.generated.ts
+            exit 1
+          fi
+
       - name: Seed the starting site twice and run the revalidation tests on scratch databases
         env:
           PGHOST: localhost
