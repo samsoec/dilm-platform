@@ -60,4 +60,23 @@ describe("design tokens", () => {
   it("keeps the old placeholder tokens out", () => {
     expect(css).not.toMatch(/--color-(primary|accent|muted)\b/);
   });
+
+  it("defines every variable it references", () => {
+    const defined = new Set(
+      [...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]),
+    );
+    const missing = [...css.matchAll(/var\((--[\w-]+)/g)]
+      .map((match) => match[1])
+      .filter(
+        (name) =>
+          !defined.has(name) &&
+          !["--font-plus-jakarta-sans", "--font-ibm-plex-sans"].includes(name),
+      );
+    expect(missing).toEqual([]);
+  });
+
+  it("defines negative spacing and a distinct bold Body 3 paragraph spacing", () => {
+    expect(css).toContain("--spacing-negative-11xlarge: -8rem;");
+    expect(css).toContain("--typography-body-body-3-bold-paragraph-spacing:");
+  });
 });
