@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { get } from "node:http";
 import { createServer } from "node:net";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { chromium } from "@playwright/test";
 
@@ -112,11 +113,15 @@ async function waitForGallery(port: number, server: ChildProcess) {
   throw new Error("next start did not become ready");
 }
 
-async function main(args: string[]): Promise<number> {
+export async function main(
+  args: string[],
+  outDir = path.join(appDir, "design-report"),
+): Promise<number> {
   if (args.includes("--help") || args.includes("-h")) {
     console.log(USAGE);
     return 0;
   }
+  rmSync(outDir, { recursive: true, force: true });
   const ids = parseTargetArgs(args);
   if (ids.length === 0) {
     console.error(USAGE);
@@ -124,8 +129,6 @@ async function main(args: string[]): Promise<number> {
   }
   const packsDir = findPacksDir(path.resolve(appDir, "../.."));
   const { selected, unknown } = selectTargets(loadPacks(packsDir), ids);
-  const outDir = path.join(appDir, "design-report");
-  rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   const checks: Check[] = unknown.map((id) => ({
     target: id,
@@ -179,12 +182,14 @@ async function main(args: string[]): Promise<number> {
   return report.summary.result === "pass" ? 0 : 1;
 }
 
-main(process.argv.slice(2)).then(
-  (code) => {
-    process.exitCode = code;
-  },
-  (error: unknown) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 2;
-  },
-);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      console.error(error instanceof Error ? error.message : error);
+      process.exitCode = 2;
+    },
+  );
+}

@@ -49,7 +49,7 @@ requested.
 | `radius`, `effect`    | pack widths          | Equal to the pack value or the shadow token                                |
 | `text`                | pack widths          | Family, weight, size, line height, letter spacing and case                 |
 | `pixels`              | pack widths          | At most 0.5 % of pixels outside the text boxes differ; writes a diff image |
-| `overflow`, `overlap` | 768, 1024, 1280      | Nothing leaves the viewport or its box; no text, media or control collides |
+| `overflow`, `overlap` | 768, 1024, 1280      | Nothing leaves the viewport or its box or is cut off; nothing collides     |
 
 At 1512 only boxes are checked, and only for full-bleed boxes and boxes inside
 the 1200 px content column; the rest are reported as not checkable.
@@ -58,6 +58,12 @@ Rows are matched to elements by position, so the markup is free. Two aids:
 
 - `data-figma="<row name>"` on an element restricts that row to it.
 - `data-allow-overlap` excludes an intentional overlap and everything inside it.
+- `data-allow-clip` excludes intentionally cut off content (a truncated line, a
+  carousel) and everything inside it from the cut off report.
+
+Text and controls that reach past an ancestor with `overflow: hidden` or `clip`
+are reported as overflow. Content inside an `auto` or `scroll` container is not,
+nor is content a 1 px visually hidden or collapsed box holds back.
 
 A layout-only row (no paint, radius or effect) needs no element of its own when
 the rows inside it add up to its box. Strokes may be a border, an outline, an
@@ -115,7 +121,9 @@ For each section the planner exports one entry per Figma frame width (`1920` and
 - `baseline`: a PNG at scale 1, path relative to the pack folder. It may be a
   little taller than the box (export rounding; compared from the top left), or
   larger by the same even amount in both directions (shadow bleed; compared with
-  that margin). A smaller one makes the pixel check not checkable.
+  that margin). A smaller one makes the pixel check not checkable. A named file
+  that is absent, an uneven bleed, or a bleed that does not fit the gallery
+  frame fails it.
 - `rows`: the target itself first, then its descendants, boxes relative to the
   target's top-left corner. `type` is `F` frame, `T` text, `I` instance, `C`
   component, `R` rectangle, `V` vector, `G` group, `S` slot or `repeat` (box

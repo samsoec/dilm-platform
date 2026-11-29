@@ -13,6 +13,7 @@ import {
   baselineRegion,
   crop,
   diffImages,
+  isUndersized,
   MAX_DIFF_RATIO,
   overBackdrop,
 } from "./pixels";
@@ -145,9 +146,9 @@ function fileName(id: string, width: number, kind: string): string {
   return `${id.replaceAll("/", "--")}@${width}.${kind}.png`;
 }
 
-async function pixelCheck(
+export async function pixelCheck(
   context: RunContext,
-  { page, root }: Opened,
+  { page, root }: Pick<Opened, "page" | "root">,
   target: string,
   view: View,
 ): Promise<Check> {
@@ -157,14 +158,22 @@ async function pixelCheck(
     status: "not-checkable",
     note,
   });
+  const refuse = (note: string): Check => ({
+    ...base,
+    status: "fail",
+    note,
+  });
   if (!view.baseline) return skip("no Figma frame at this width: boxes only");
-  if (!existsSync(view.baseline)) return skip("baseline has not been fetched");
+  if (!existsSync(view.baseline)) {
+    return refuse(`baseline has not been fetched: ${view.baseline}`);
+  }
   const baseline = PNG.sync.read(readFileSync(view.baseline));
   const region = baselineRegion(baseline, view.box);
   if (!region) {
-    return skip(
-      `baseline is ${baseline.width}x${baseline.height}, box is ${view.box[2]}x${view.box[3]}`,
-    );
+    const sizes = `baseline is ${baseline.width}x${baseline.height}, box is ${view.box[2]}x${view.box[3]}`;
+    return isUndersized(baseline, view.box)
+      ? skip(sizes)
+      : refuse(`${sizes}: the shadow bleed is not the same on every side`);
   }
   const origin = await root.evaluate((node) => {
     const rect = node.getBoundingClientRect();
@@ -177,7 +186,7 @@ async function pixelCheck(
     height: region.height,
   };
   if (clip.x < 0 || clip.y < 0) {
-    return skip("the shadow bleed does not fit: use a fit gallery frame");
+    return refuse("the shadow bleed does not fit: use a fit gallery frame");
   }
   const shot = PNG.sync.read(
     await page.screenshot({

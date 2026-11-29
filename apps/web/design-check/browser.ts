@@ -173,6 +173,48 @@ export function layoutProblems(root: Element): {
     }
     return false;
   };
+  const cutOffBy = (element: Element, rects: DOMRect[], self: boolean) => {
+    let escaping = !self && getComputedStyle(element).position === "absolute";
+    let sideways = true;
+    let downwards = true;
+    let current = self ? element : element.parentElement;
+    while (current && current !== document.body) {
+      const style = getComputedStyle(current);
+      const contains = !escaping || style.position !== "static";
+      if (contains) {
+        escaping = style.position === "absolute";
+        const box = current.getBoundingClientRect();
+        const clipsX = ["hidden", "clip"].includes(style.overflowX);
+        const clipsY = ["hidden", "clip"].includes(style.overflowY);
+        if ((clipsX || clipsY) && (box.width <= 1 || box.height <= 1)) {
+          return null;
+        }
+        const cut = rects.some(
+          (rect) =>
+            (sideways &&
+              clipsX &&
+              (rect.left < box.left - 1 || rect.right > box.right + 1)) ||
+            (downwards &&
+              clipsY &&
+              (rect.top < box.top - Math.max(2, rect.height * 0.15) ||
+                rect.bottom > box.bottom + Math.max(2, rect.height * 0.15))),
+        );
+        if (cut) return current;
+        if (["auto", "scroll"].includes(style.overflowX)) sideways = false;
+        if (["auto", "scroll"].includes(style.overflowY)) downwards = false;
+      }
+      current = current.parentElement;
+    }
+    return null;
+  };
+  const textRects = (element: Element) =>
+    [...element.childNodes]
+      .filter((node) => node.nodeType === 3 && node.textContent!.trim() !== "")
+      .flatMap((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()];
+      });
   const overflow: string[] = [];
   const scrollWidth = document.documentElement.scrollWidth;
   if (scrollWidth > viewport) {
@@ -199,12 +241,27 @@ export function layoutProblems(root: Element): {
     if (
       element instanceof HTMLElement &&
       style.overflowX === "visible" &&
+      !element.closest("[data-allow-clip]") &&
       element.clientWidth > 0 &&
       element.scrollWidth > element.clientWidth + 1
     ) {
       overflow.push(
         `${label(element)} content is ${element.scrollWidth}px in ${element.clientWidth}px`,
       );
+    }
+    const text = textRects(element);
+    if (!element.closest("[data-allow-clip]")) {
+      const control = element.matches(
+        "input, textarea, select, button, a[href]",
+      );
+      const clipper =
+        (text.length > 0 ? cutOffBy(element, text, true) : null) ??
+        (control && style.position !== "fixed"
+          ? cutOffBy(element, [rect], false)
+          : null);
+      if (clipper) {
+        overflow.push(`${label(element)} is cut off by ${label(clipper)}`);
+      }
     }
     if (element.closest("[data-allow-overlap]")) continue;
     const media = /^(img|svg|video|input|textarea|select|button)$/i.test(
@@ -215,14 +272,7 @@ export function layoutProblems(root: Element): {
       contents.push({ element, rects: [rect] });
       continue;
     }
-    const rects = [...element.childNodes]
-      .filter((node) => node.nodeType === 3 && node.textContent!.trim() !== "")
-      .flatMap((node) => {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        return [...range.getClientRects()];
-      });
-    if (rects.length > 0) contents.push({ element, rects });
+    if (text.length > 0) contents.push({ element, rects: text });
   }
   const overlap: string[] = [];
   contents.forEach((first, index) => {

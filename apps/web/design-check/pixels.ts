@@ -6,6 +6,15 @@ import type { Box } from "./types";
 export const MAX_DIFF_RATIO = 0.005;
 const MASK_BLEED = 1;
 
+export function isUndersized(
+  baseline: { width: number; height: number },
+  box: Box,
+): boolean {
+  return (
+    baseline.width < Math.round(box[2]) || baseline.height < Math.round(box[3])
+  );
+}
+
 export function baselineRegion(
   baseline: { width: number; height: number },
   box: Box,
@@ -14,7 +23,7 @@ export function baselineRegion(
   const height = Math.round(box[3]);
   const extraWidth = baseline.width - width;
   const extraHeight = baseline.height - height;
-  if (extraHeight < 0 || extraWidth < 0) return null;
+  if (isUndersized(baseline, box)) return null;
   if (extraWidth === extraHeight && extraWidth >= 4) {
     if (extraWidth % 2 !== 0) return null;
     return {
