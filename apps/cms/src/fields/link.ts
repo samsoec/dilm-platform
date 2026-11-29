@@ -34,6 +34,8 @@ export const TENANT_OWNED: readonly string[] = ["pages", "jobs", "posts"];
 
 const ALWAYS_LIVE: readonly string[] = ["categories"];
 
+export const CARD_DEPTH = 2;
+
 export const SELF_REFERENCE = "A page can't link to itself.";
 
 export const REFERENCE_MISSING = "Pick the page or record this link goes to.";
@@ -195,7 +197,7 @@ function referenceTarget(required: boolean): RelationshipField {
     label: "Page or record",
     type: "relationship",
     relationTo: [...REFERENCE_COLLECTIONS],
-    maxDepth: 1,
+    maxDepth: CARD_DEPTH,
     filterOptions: referenceOptions,
     validate,
     hooks: { beforeChange: [clearWhenInactive] },

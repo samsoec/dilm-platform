@@ -18,7 +18,7 @@ vi.mock("next/cache", () => ({
 }));
 
 import { ContentError } from "./errors";
-import { getLayout, readSite, readTenant } from "./client";
+import { getLayout, getRoute, readSite, readTenant } from "./client";
 import {
   defaultFixtures,
   fixtureKey,
@@ -194,6 +194,52 @@ describe("getLayout", () => {
     const transport = fixtureTransport(defaultFixtures());
     expect(await getLayout("indoacid", "id", { transport })).toEqual(
       emptySiteLayout(),
+    );
+  });
+});
+
+describe("getRoute", () => {
+  beforeEach(() => unstableCache.mockClear());
+
+  const route = { ...scope, path: "/a/b", kind: "page" };
+  const answering = () =>
+    vi.fn<Transport>(async () => Response.json({ data: route }));
+
+  it("asks for the path and caches under its route tags", async () => {
+    const transport = answering();
+    expect(await getRoute("likutelaga", "en", "/a/b", { transport })).toEqual(
+      route,
+    );
+    expect(transport.mock.calls[0]?.[0]).toBe(
+      "/api/site/route?tenant=likutelaga&locale=en&path=%2Fa%2Fb",
+    );
+    expect(unstableCache.mock.calls[0]?.[1]).toContain("/a/b");
+    expect(unstableCache.mock.calls[0]?.[2].tags).toEqual([
+      "layout:likutelaga",
+      "route:likutelaga:en:/a/b",
+      "route:shared:en:/a/b",
+      "route:likutelaga:en:/a",
+      "route:shared:en:/a",
+    ]);
+  });
+
+  it("answers null when nothing lives at the path", async () => {
+    const transport: Transport = async () =>
+      new Response("{}", { status: 404 });
+    expect(await getRoute("likutelaga", "en", "/a", { transport })).toBeNull();
+  });
+
+  it("reads a draft uncached with a signed token", async () => {
+    const transport = answering();
+    await getRoute("likutelaga", "en", "/a/b", {
+      transport,
+      draft: true,
+      previewSecret: "test-secret",
+    });
+    expect(unstableCache).not.toHaveBeenCalled();
+    expect(transport.mock.calls[0]?.[0]).toContain("draft=1");
+    expect(transport.mock.calls[0]?.[1].headers).toHaveProperty(
+      "x-dilm-preview-token",
     );
   });
 });

@@ -1,3 +1,5 @@
+import { routeTag } from "@dilm/shared-types";
+
 import { CATEGORY_PREFIX_PATHS, localeCodes } from "./paths";
 import type {
   PurgePrefix,
@@ -37,15 +39,9 @@ export type Referrer = {
   paths: Record<string, string>;
 };
 
-const SHARED = "shared";
+export { routeTag };
 
-export function routeTag(
-  tenantSlug: string | null,
-  locale: string,
-  path: string,
-): string {
-  return `route:${tenantSlug ?? SHARED}:${locale}:${path}`;
-}
+const SHARED = "shared";
 
 export function listTag(scope: string, collection: string): string {
   return `list:${scope}:${collection}`;

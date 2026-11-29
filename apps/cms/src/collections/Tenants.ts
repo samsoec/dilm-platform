@@ -4,7 +4,7 @@ import {
   nobody,
   superAdmins,
   systemCriticalFieldAccess,
-  tenantMembers,
+  readMembersOrSite,
 } from "../access";
 import {
   normalizeBrandColorHook,
@@ -20,7 +20,7 @@ export const Tenants: CollectionConfig = {
   slug: "tenants",
   labels: collectionLabels("tenants"),
   access: {
-    read: tenantMembers,
+    read: readMembersOrSite,
     create: nobody,
     update: superAdmins,
     delete: nobody,

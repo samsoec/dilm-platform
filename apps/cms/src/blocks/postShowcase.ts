@@ -8,6 +8,7 @@ import {
 import type { Field, FieldHook } from "payload";
 
 import { withSameAsEnTag } from "../fields/layoutEditor";
+import { CARD_DEPTH } from "../fields/link";
 import { pickerScope, validateOnePick } from "../fields/recordPicks";
 import { unscopedRelationship } from "../tenancy";
 import {
@@ -117,7 +118,7 @@ export const postShowcase = sectionBlock({
           type: "relationship",
           relationTo: ["posts", "categories"],
           required: true,
-          maxDepth: 1,
+          maxDepth: CARD_DEPTH,
           filterOptions: pickerScope,
           validate: validateOnePick,
           admin: {

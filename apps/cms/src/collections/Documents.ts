@@ -1,4 +1,5 @@
 import {
+  readMembersOrSite,
   systemManagedField,
   trashByEditorsDeleteBySuperAdmins,
 } from "../access";
@@ -21,7 +22,10 @@ export const Documents = withTenantAccess(
     withUploadedBy({
       slug: "documents",
       labels: collectionLabels("documents"),
-      access: { delete: trashByEditorsDeleteBySuperAdmins },
+      access: {
+        read: readMembersOrSite,
+        delete: trashByEditorsDeleteBySuperAdmins,
+      },
       trash: true,
       hooks: {
         beforeOperation: [checkDocumentUpload],
