@@ -4,7 +4,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import figmaExport from "../../design-tokens/figma-variables.json";
-import { type Drift, type FigmaExport, findDrift } from "./figmaDrift";
+import {
+  type Drift,
+  type FigmaExport,
+  type FigmaValue,
+  findDrift,
+} from "./figmaDrift";
 
 const css = readFileSync(
   path.resolve(import.meta.dirname, "theme.css"),
@@ -44,7 +49,7 @@ function changedFigma(
   collection: string,
   variable: string,
   mode: string,
-  value: number | string,
+  value: FigmaValue,
 ) {
   const copy = structuredClone(figma);
   copy.collections
@@ -118,6 +123,46 @@ describe("theme.css against the Figma variables", () => {
     expect(added(changedFigma(collection, variable, mode, value))).not.toEqual(
       [],
     );
+  });
+
+  it.each([
+    ["Desktop", "Inter"],
+    ["Mobile", { alias: "Brand/typography/family/body" }],
+  ])("reports a Figma change: Platform family in %s", (mode, value) => {
+    expect(
+      added(changedFigma("Platform", "typography/family/heading", mode, value)),
+    ).toMatchObject([
+      { token: "Platform/typography/family/heading", where: mode },
+    ]);
+  });
+
+  it.each([
+    ["Primitive", ["Mode 1", "Mode 2"]],
+    ["Brand", ["Dark", "Value"]],
+    ["Theme", ["Value", "Dark"]],
+    ["Platform", ["Mobile", "Desktop"]],
+    ["Platform", ["Desktop", "Mobile", "Tablet"]],
+  ])("reports a Figma change: %s modes %s", (collection, modes) => {
+    const copy = structuredClone(figma);
+    copy.collections.find(({ name }) => name === collection)!.modes = modes;
+    expect(added(findDrift(css, copy))).toContainEqual(
+      expect.objectContaining({ token: collection, where: "modes" }),
+    );
+  });
+
+  it("reports a Figma change: a new drop shadow part", () => {
+    const copy = structuredClone(figma);
+    copy.collections[3]!.variables.push({
+      name: "effect/drop-shadow/level-1/spread",
+      type: "FLOAT",
+      values: { Desktop: 4, Mobile: 4 },
+    });
+    expect(added(findDrift(css, copy))).toEqual([
+      {
+        token: "Platform/effect/drop-shadow/level-1/spread",
+        where: "no CSS mapping",
+      },
+    ]);
   });
 
   it("fails a known difference once either side moves", () => {

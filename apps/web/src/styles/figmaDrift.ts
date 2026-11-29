@@ -55,6 +55,13 @@ const sourceOnly: Record<string, RegExp> = {
   Brand: /^(typography\/(?!family\/)|effects\/(x|y|blur)\/)/,
 };
 
+const collectionModes: Record<string, string[]> = {
+  Primitive: ["Mode 1"],
+  Brand: ["Value"],
+  Theme: ["Value"],
+  Platform: ["Desktop", "Mobile"],
+};
+
 const fontFallback = "ui-sans-serif, system-ui, sans-serif";
 
 const dashed = (name: string) => name.replaceAll("/", "-");
@@ -176,6 +183,20 @@ export function findDrift(css: string, figma: FigmaExport): Drift[] {
 
   const shadows = new Set<string>();
 
+  const actualModes = new Map(
+    figma.collections.map(({ name, modes }) => [name, modes.join(", ")]),
+  );
+  for (const name of new Set([
+    ...Object.keys(collectionModes),
+    ...actualModes.keys(),
+  ])) {
+    const wanted = collectionModes[name]?.join(", ");
+    const actual = actualModes.get(name);
+    if (actual !== wanted) {
+      drift.push({ token: name, where: "modes", figma: actual, code: wanted });
+    }
+  }
+
   for (const collection of figma.collections) {
     for (const { name, type, values } of collection.variables) {
       if (sourceOnly[collection.name]?.test(name)) continue;
@@ -200,7 +221,9 @@ export function findDrift(css: string, figma: FigmaExport): Drift[] {
         continue;
       }
 
-      const shadow = name.match(/^effect\/drop-shadow\/(level-\d+)\//);
+      const shadow = name.match(
+        /^effect\/drop-shadow\/(level-\d+)\/(x|y|blur)$/,
+      );
       if (shadow) {
         shadows.add(shadow[1]!);
         continue;
@@ -212,6 +235,16 @@ export function findDrift(css: string, figma: FigmaExport): Drift[] {
           drift.push({ token: path, where: `no ${mode} value` });
         } else if (name.startsWith("typography/family/")) {
           const role = name.split("/").at(-1);
+          const source = `Brand/typography/family/${role}`;
+          const alias = typeof value === "object" ? value.alias : undefined;
+          if (alias !== source) {
+            drift.push({
+              token: path,
+              where: mode,
+              figma: String(alias ?? value),
+              code: source,
+            });
+          }
           expect(
             mode === "Desktop" ? DESKTOP : ROOT,
             `--${dashed(name)}`,
