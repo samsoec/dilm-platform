@@ -1,0 +1,130 @@
+# Component gallery and design check
+
+```bash
+pnpm --filter @dilm/web exec playwright install chromium   # first run
+pnpm --filter @dilm/web design:check -- --targets components/button shell/chat-cta
+```
+
+`--help` lists the options. The command builds the web app with the gallery and
+fixture content (no AWS, no CMS), starts it, checks the targets and writes
+`apps/web/design-report/design-report.json`. Exit 0 means nothing failed, 1 a
+failed check, 2 that it could not run.
+
+## The `/_ui` gallery
+
+`/_ui` lists every gallery entry and page route; `/_ui/<target id>` renders one
+entry alone, for the tenant named by the host
+(`http://duniakimia.localhost:3001/_ui`). It answers only under `next dev`, or
+when the server runs with `DILM_UI_GALLERY=1`, as `design:check` does. Every
+other production server answers 404, and so does any server with
+`SITE_STAGE=production`. The pages live in `src/app/ui-gallery`; the proxy
+rewrites `/_ui` to them and refuses the folder's own path.
+
+Every component state and section task adds its entry to
+`src/gallery/registry.tsx`, with fixture content and the pack target id:
+
+| Field               | Meaning                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `id`                | Exactly the pack target id                                                                  |
+| `frame`             | `fit`: the component hugs its content, with room for a shadow. `full`: spans the viewport   |
+| `interactionTarget` | Optional CSS selector inside the entry to hover or focus, when the default element is wrong |
+| `render`            | Returns one root element; its box is the target's box                                       |
+
+A whole page is registered in `src/gallery/pages.ts` as
+`"<pack>/<view>": { tenant, path }`, and each of its sections carries
+`data-section="<section>"`. A gallery entry with the same id wins over the page.
+`[data-slot="site-header"]` and `[data-shell-overlay]` elements are hidden while
+a page section is checked.
+
+## What is checked
+
+An id ending in `hover` or `focus` is hovered or focused by Playwright before it
+is measured. Animations and transitions are switched off, and reduced motion is
+requested.
+
+| Check                 | Widths               | Rule                                                                       |
+| --------------------- | -------------------- | -------------------------------------------------------------------------- |
+| `box`                 | pack widths and 1512 | Every pack row has an element within 1 px                                  |
+| `fill`, `stroke`      | pack widths          | Computed colour equals the theme token, for the tenant being rendered      |
+| `radius`, `effect`    | pack widths          | Equal to the pack value or the shadow token                                |
+| `text`                | pack widths          | Family, weight, size, line height, letter spacing and case                 |
+| `pixels`              | pack widths          | At most 0.5 % of pixels outside the text boxes differ; writes a diff image |
+| `overflow`, `overlap` | 768, 1024, 1280      | Nothing leaves the viewport or its box; no text, media or control collides |
+
+At 1512 only boxes are checked, and only for full-bleed boxes and boxes inside
+the 1200 px content column; the rest are reported as not checkable.
+
+Rows are matched to elements by position, so the markup is free. Two aids:
+
+- `data-figma="<row name>"` on an element restricts that row to it.
+- `data-allow-overlap` excludes an intentional overlap and everything inside it.
+
+A layout-only row (no paint, radius or effect) needs no element of its own when
+the rows inside it add up to its box. Strokes may be a border, an outline, an
+inset ring or an SVG stroke. A capture with see-through corners is laid over the
+canvas colour found in the same corner of the baseline.
+
+## The report
+
+`design-report.json` holds `summary` (`result`, `targets`, `pass`, `fail`,
+`notCheckable`), the checked `targets`, and `checks`, failures first. Each check
+has `target`, `node` (Figma node id), `width`, `check`, `status` (`pass`,
+`fail`, `not-checkable`) and, where they apply, `row`, `expected`, `measured`,
+`image` (diff image; the capture sits beside it as `.actual.png`) and `note`.
+
+## Reference-pack format
+
+Packs are exported from Figma by the planner, one folder per page plus one for
+components. They are client material: they stay in the gitignored
+`docs/design/figma/` and are never committed. The command reads
+`DESIGN_PACKS_DIR`, else that folder in this checkout, else in the main
+worktree.
+
+```
+docs/design/figma/<pack>/pack.json
+docs/design/figma/<pack>/baselines/<name>.png
+```
+
+```
+{
+  v, pack, figmaFile,
+  widths: { pixel: [...], overflow: [...] },
+  frames: { "<view>@<width>": { node, name, w, h } },
+  textSpecFormat: [style, family, weight, size, lineHeight, letterSpacing, case],
+  textSpecs: [[...]],
+  targets: [{
+    id: "<pack>/<view>/<section>" | "components/<component>/<variant>" | "shell/<name>",
+    widths: {
+      "1920" | "390" | "intrinsic": {
+        node, frame,
+        box: [x, y, w, h],
+        baseline,
+        rows: [{ name, type, box: [x, y, w, h], fill?, stroke?, radius?, text?, effect?, opacity? }]
+      }
+    }
+  }],
+  notes: [...]
+}
+```
+
+For each section the planner exports one entry per Figma frame width (`1920` and
+`390`); for each component state, one `intrinsic` entry. Each entry needs:
+
+- `node`: the Figma node id of the section, variant or instance.
+- `box`: its box in the frame; `[0, 0, w, h]` for components.
+- `baseline`: a PNG at scale 1, path relative to the pack folder. It may be a
+  little taller than the box (export rounding; compared from the top left), or
+  larger by the same even amount in both directions (shadow bleed; compared with
+  that margin). A smaller one makes the pixel check not checkable.
+- `rows`: the target itself first, then its descendants, boxes relative to the
+  target's top-left corner. `type` is `F` frame, `T` text, `I` instance, `C`
+  component, `R` rectangle, `V` vector, `G` group, `S` slot or `repeat` (box
+  only).
+- `fill`, `stroke`: Figma variable names (`surface/action` is
+  `--color-surface-action`; a stroke adds `|<weight>`), `raw:#rrggbb`, `image`
+  or `gradient_linear`.
+- `radius`: pixels. `effect`: a shadow style ending in its level.
+- `text`: index into `textSpecs`. A `null` style or `mixed` family is matched on
+  the other values.
+
+A hover or focus variant is its own target whose id ends in `hover` or `focus`.

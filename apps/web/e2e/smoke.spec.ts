@@ -14,6 +14,17 @@ function origin(label: string): string {
 
 const LOCALES = ["en", "id"] as const;
 
+test("the component gallery is absent from a production build", async ({
+  request,
+}) => {
+  for (const path of ["/_ui", "/_ui/components/button", "/ui-gallery"]) {
+    const response = await request.get(path, {
+      headers: { host: `duniakimia.localhost:${PORT}` },
+    });
+    expect(response.status(), path).toBe(404);
+  }
+});
+
 const REQUIRED_HEADERS = [
   "strict-transport-security",
   "x-content-type-options",

@@ -52,7 +52,7 @@ describe("seo", () => {
   it("disallows everything outside production", () => {
     expect(robotsTxt({ SITE_STAGE: "staging" })).toContain("Disallow: /");
     expect(robotsTxt({})).toContain("Disallow: /");
-    expect(robotsTxt(prod)).not.toContain("Disallow");
+    expect(robotsTxt(prod)).toBe("User-agent: *\nAllow: /\nDisallow: /_ui\n");
   });
 
   it("builds Organization data from the brand fields", () => {

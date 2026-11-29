@@ -1089,6 +1089,14 @@ inherits the draft status and unpublishes the document (Payload 3.90). The
 admin always sends `_status`, so editors are not affected; scripts and
 integrations must send it themselves.
 
+## Component gallery and design check
+
+`apps/web` has a development-only gallery at `/_ui` and a command that compares
+it with the Figma reference packs:
+`pnpm --filter @dilm/web design:check -- --targets <ids>`. How to register an
+entry, what is checked, the report and the pack format are in
+[apps/web/design-check/README.md](apps/web/design-check/README.md).
+
 ## Layout
 
 ```
