@@ -5,8 +5,10 @@ import {
   WEB_PAYLOAD_INVOKE_ACTIONS,
   assertWebAssetsBuilt,
   assertWebBundleBuilt,
+  cvUploadCorsRule,
   webCacheLifecycleRule,
   webCachePermissions,
+  webCareerIntakePermissions,
   webHostAliases,
   webParameterArns,
   webStaticKey,
@@ -51,6 +53,31 @@ describe("web cache", () => {
     expect(webStaticKey("_next/static/a.js")).toBe(
       "web-static/_next/static/a.js",
     );
+  });
+});
+
+describe("career intake", () => {
+  it("grants only PutObject on cv/ and SendMessage on the queue", () => {
+    expect(
+      webCareerIntakePermissions({
+        cvBucketArn: "arn:cv",
+        cvQueueArn: "arn:queue",
+        join: (arn, suffix) => `${arn}${suffix}`,
+      }),
+    ).toEqual([
+      { actions: ["s3:PutObject"], resources: ["arn:cv/cv/*"] },
+      { actions: ["sqs:SendMessage"], resources: ["arn:queue"] },
+    ]);
+  });
+
+  it("lets only the site origins PUT to the CV bucket", () => {
+    const rule = cvUploadCorsRule("preview.example.test=indoacid");
+    expect(rule.allowedMethods).toEqual(["PUT"]);
+    expect(rule.allowedOrigins).toContain("https://likutelaga.com");
+    expect(rule.allowedOrigins).toContain("https://www.duniakimiautama.com");
+    expect(rule.allowedOrigins).toContain("https://preview.example.test");
+    expect(rule.allowedOrigins).not.toContain("*");
+    expect(rule.allowedOrigins).toHaveLength(7);
   });
 });
 

@@ -992,6 +992,35 @@ submissions. Emails use `example.com` and the résumé keys point at no real
 file. It refuses to run unless `RUNTIME_CONFIG_SOURCE=env`, so it can't
 reach staging or production.
 
+## Career application submit
+
+The website half of the CV intake lives in `apps/web/src/forms/career`. The
+browser posts the form to `/api/forms/career/presign`, uploads the file with
+the returned short-lived `PUT` URL straight to the private bucket under
+`cv/<tenant>/`, then posts to `/api/forms/career/apply`, which puts the `cv`
+message on the CV queue. Both handlers take the tenant from the request host,
+never from the body, and log no submitted value. A filled honeypot field gets
+the normal success answer and nothing is signed or queued.
+
+- Files: PDF, DOC or DOCX up to 5 MB. The URL expires after 5 minutes and is
+  bound to the declared type and exact size.
+- `createCareerMachine(careerServices())` drives validate, presign, upload,
+  enqueue and received, with retry, and cancel up to the moment the
+  application is queued.
+- The web function has `s3:PutObject` on the `cv/` prefix and
+  `sqs:SendMessage` on the CV queue. It cannot read the bucket, so the apply
+  step does not check that the file arrived.
+- The bucket's CORS rule allows `PUT` from the tenant domains and the
+  `TENANT_HOST_ALIASES` hosts over HTTPS.
+- Settings: `S3_PRIVATE_BUCKET` and `CV_QUEUE_URL` (set by SST; for local
+  runs take them and the `S3_*` / `SQS_*` values from `.env.example` and
+  start the queue with `docker compose --profile queue up -d`).
+  `S3_PRIVATE_BUCKET` is also needed when the web app is built, for the
+  Content-Security-Policy.
+- Every path under `/api/forms/` is meant to sit behind the single
+  Cloudflare rate-limiting rule.
+  TODO(DILM-9): create that rule once Cloudflare is set up.
+
 ## Page model plugins
 
 `apps/cms/src/pageModel.ts` registers the nested-docs, SEO and redirects

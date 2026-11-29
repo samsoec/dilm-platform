@@ -75,7 +75,7 @@ const CONTACT_FIELD_NAMES = Object.keys(
   CONTACT_FIELD_LIMITS,
 ) as (keyof ContactSubmissionFields)[];
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

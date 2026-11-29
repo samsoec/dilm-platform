@@ -763,6 +763,10 @@ export default $config({
         },
       },
     );
+    new aws.s3.BucketCorsConfiguration("CvPrivateCors", {
+      bucket: cvBucket.id,
+      corsRules: [web.cvUploadCorsRule()],
+    });
     new aws.s3.BucketLifecycleConfiguration("PublicWebCacheLifecycle", {
       bucket: publicBucket.id,
       rules: [web.webCacheLifecycleRule()],
@@ -812,12 +816,21 @@ export default $config({
         CACHE_BUCKET_REGION: REGION,
         CACHE_BUCKET_KEY_PREFIX: web.WEB_CACHE_PREFIX.replace(/\/$/, ""),
         CACHE_DYNAMO_TABLE: webTagCache.name,
+        S3_PRIVATE_BUCKET: cvBucket.bucket,
+        CV_QUEUE_URL: cvQueue.url,
       },
       permissions: [
         ...web
           .webCachePermissions({
             bucketArn: publicBucket.arn,
             tableArn: webTagCache.arn,
+            join: (arn, suffix) => $interpolate`${arn}${suffix}`,
+          })
+          .map((grant) => sst.aws.permission(grant)),
+        ...web
+          .webCareerIntakePermissions({
+            cvBucketArn: cvBucket.arn,
+            cvQueueArn: cvQueue.arn,
             join: (arn, suffix) => $interpolate`${arn}${suffix}`,
           })
           .map((grant) => sst.aws.permission(grant)),

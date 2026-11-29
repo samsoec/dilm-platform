@@ -1,3 +1,4 @@
+import { cvUploadOrigin } from "../forms/career/uploadOrigin";
 import { mediaOrigin } from "../images/mediaImage";
 
 export type CspMode = "report-only" | "enforce";
@@ -21,19 +22,25 @@ export function cspMode(raw: string | undefined): CspMode {
 }
 
 export function buildCsp(
-  options: { dev?: boolean; mediaOrigin?: string | null } = {},
+  options: {
+    dev?: boolean;
+    mediaOrigin?: string | null;
+    uploadOrigin?: string | null;
+  } = {},
 ): string {
   const scriptSrc = ["'self'", "'unsafe-inline'", ...GA_SCRIPT_HOSTS];
   if (options.dev) scriptSrc.push("'unsafe-eval'");
   const imgSrc = ["'self'", "data:", "blob:", ...GA_IMG_HOSTS];
   if (options.mediaOrigin) imgSrc.push(options.mediaOrigin);
+  const connectSrc = ["'self'", ...GA_CONNECT_HOSTS];
+  if (options.uploadOrigin) connectSrc.push(options.uploadOrigin);
   return [
     "default-src 'self'",
     `script-src ${scriptSrc.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSrc.join(" ")}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${GA_CONNECT_HOSTS.join(" ")}`,
+    `connect-src ${connectSrc.join(" ")}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -41,10 +48,22 @@ export function buildCsp(
 }
 
 export function securityHeaders(
-  options: { mode?: CspMode; dev?: boolean; mediaOrigin?: string | null } = {},
+  options: {
+    mode?: CspMode;
+    dev?: boolean;
+    mediaOrigin?: string | null;
+    uploadOrigin?: string | null;
+  } = {},
 ): SecurityHeader[] {
   const mode = options.mode ?? "report-only";
-  const csp = buildCsp({ dev: options.dev, mediaOrigin: options.mediaOrigin });
+  const csp = buildCsp({
+    dev: options.dev,
+    mediaOrigin: options.mediaOrigin,
+    uploadOrigin:
+      options.uploadOrigin === undefined
+        ? cvUploadOrigin()
+        : options.uploadOrigin,
+  });
   return [
     {
       key: "Strict-Transport-Security",
