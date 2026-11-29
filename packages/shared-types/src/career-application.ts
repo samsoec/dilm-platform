@@ -1,8 +1,4 @@
-import {
-  EMAIL_PATTERN,
-  type CvSubmissionFields,
-  type QueueConsent,
-} from "./cv-queue";
+import type { CvSubmissionFields, QueueConsent } from "./cv-queue";
 
 export const PUBLIC_FORM_PATH_PREFIX = "/api/forms/";
 export const CAREER_PRESIGN_PATH = `${PUBLIC_FORM_PATH_PREFIX}career/presign`;
@@ -31,6 +27,10 @@ export const CV_FIELD_LIMITS = {
 export const POLICY_VERSION_LIMIT = 64;
 export const HONEYPOT_FIELD = "homepage";
 
+export const CV_EMAIL_PATTERN =
+  /^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
+
+const CONTROL_CHARACTER = /\p{Cc}/u;
 const PHONE_PATTERN = /^\+?[\d\s().-]+$/;
 const PHONE_MIN_DIGITS = 6;
 
@@ -71,6 +71,7 @@ export interface CareerApplyResponse {
 export type CareerProblemCode =
   | "required"
   | "tooLong"
+  | "invalidCharacters"
   | "invalidEmail"
   | "invalidPhone"
   | "consentRequired"
@@ -146,8 +147,11 @@ export function checkCareerApplication(
     fields[name] = entry;
     if (entry === "") problems[name] = "required";
     else if (entry.length > CV_FIELD_LIMITS[name]) problems[name] = "tooLong";
+    else if (CONTROL_CHARACTER.test(entry)) {
+      problems[name] = "invalidCharacters";
+    }
   }
-  if (!problems.email && !EMAIL_PATTERN.test(fields.email)) {
+  if (!problems.email && !CV_EMAIL_PATTERN.test(fields.email)) {
     problems.email = "invalidEmail";
   }
   if (
@@ -162,6 +166,8 @@ export function checkCareerApplication(
   if (policyVersion === "") problems.policyVersion = "required";
   else if (policyVersion.length > POLICY_VERSION_LIMIT) {
     problems.policyVersion = "tooLong";
+  } else if (CONTROL_CHARACTER.test(policyVersion)) {
+    problems.policyVersion = "invalidCharacters";
   }
   if (Object.keys(problems).length > 0) return { ok: false, problems };
   return { ok: true, application: { fields, consent: { policyVersion } } };

@@ -29,6 +29,63 @@ describe("cvFileProblem", () => {
 });
 
 describe("checkCareerApplication", () => {
+  const valid = {
+    fields: {
+      applicantName: "Sári Wijaya",
+      email: "sari.w+cv@mail.example.co.id",
+      phone: "+62 812 3456 7890",
+      position: "Process Engineer",
+    },
+    consent: true,
+    policyVersion: "2026-03",
+  };
+  const check = (fields: object) =>
+    checkCareerApplication({
+      ...valid,
+      fields: { ...valid.fields, ...fields },
+    });
+
+  it("accepts an ordinary application", () => {
+    expect(check({})).toMatchObject({ ok: true });
+  });
+
+  it.each([
+    "sari@gmail.com,",
+    "sari.@gmail.com",
+    "sari..w@gmail.com",
+    "sári@gmail.com",
+    "sari@gmail.c",
+    "sari@gmail.com>",
+  ])("refuses %s, which the CMS cannot save", (email) => {
+    expect(check({ email })).toEqual({
+      ok: false,
+      problems: { email: "invalidEmail" },
+    });
+  });
+
+  it.each(["applicantName", "email", "phone", "position"])(
+    "refuses a control character in %s",
+    (name) => {
+      const value = valid.fields[name as keyof typeof valid.fields];
+      for (const control of ["\u0000", "\n", "\u007f"]) {
+        const broken = `${value.slice(0, 2)}${control}${value.slice(2)}`;
+        expect(check({ [name]: broken })).toEqual({
+          ok: false,
+          problems: { [name]: "invalidCharacters" },
+        });
+      }
+    },
+  );
+
+  it("refuses a control character in the policy version", () => {
+    expect(
+      checkCareerApplication({ ...valid, policyVersion: "2026\u000003" }),
+    ).toEqual({
+      ok: false,
+      problems: { policyVersion: "invalidCharacters" },
+    });
+  });
+
   it("names every missing or overlong field", () => {
     expect(checkCareerApplication(null)).toMatchObject({ ok: false });
     const result = checkCareerApplication({
