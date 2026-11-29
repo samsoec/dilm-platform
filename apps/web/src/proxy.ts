@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { REVALIDATE_PATH } from "@dilm/runtime-config";
 import { PUBLIC_FORM_PATH_PREFIX } from "@dilm/shared-types";
 
+import { galleryEnabled, galleryRoute, isGalleryPath } from "./gallery/enabled";
 import { withSecurityHeaders } from "./security/headers";
 import { legacyRedirect } from "./tenant/legacy";
 import { DEFAULT_LOCALE, isLocale } from "./tenant/locales";
@@ -47,6 +48,10 @@ export function proxy(request: NextRequest) {
     const apiHeaders = new Headers(request.headers);
     apiHeaders.set(TENANT_HEADER, tenant);
     return NextResponse.next({ request: { headers: apiHeaders } });
+  }
+  if (isGalleryPath(pathname) && galleryEnabled(process.env)) {
+    url.pathname = galleryRoute(pathname);
+    return withSecurityHeaders(NextResponse.rewrite(url));
   }
   if (pathname === "/") {
     url.pathname = `/${DEFAULT_LOCALE}`;

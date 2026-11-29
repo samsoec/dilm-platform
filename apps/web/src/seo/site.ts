@@ -1,5 +1,6 @@
 import { TENANT_DOMAINS, type TenantSlug } from "@dilm/shared-types";
 
+import { UI_GALLERY_PATH } from "@/gallery/enabled";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/tenant/locales";
 
 export const SITE_STAGE_ENV = "SITE_STAGE";
@@ -41,5 +42,5 @@ export function languageAlternates(
 
 export function robotsTxt(env: Record<string, string | undefined>): string {
   if (!isProductionStage(env)) return "User-agent: *\nDisallow: /\n";
-  return "User-agent: *\nAllow: /\n";
+  return `User-agent: *\nAllow: /\nDisallow: ${UI_GALLERY_PATH}\n`;
 }

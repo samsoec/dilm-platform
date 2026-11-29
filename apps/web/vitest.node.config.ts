@@ -12,6 +12,6 @@ export default defineConfig({
   test: {
     name: "@dilm/web (node)",
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "design-check/**/*.test.ts"],
   },
 });
