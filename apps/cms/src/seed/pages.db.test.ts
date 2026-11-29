@@ -1,11 +1,14 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
+import { sql, type MigrateUpArgs } from "@payloadcms/db-postgres";
 import { TENANT_SLUGS, type TenantSlug } from "@dilm/shared-types";
 import type { CollectionSlug, Payload } from "payload";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { isConsentEmpty } from "../blocks/consentForm";
+import { FORM_MESSAGE_DEFAULTS } from "../blocks/formMessages";
+import { backfillFormMessages } from "../migrations/20261129_135533_form_messages";
 import { linkedPageIds } from "../siteMessages";
 import { placeholderFilename, seedPages, type SeedPagesResult } from "./pages";
 import { seedTenants } from "./tenants";
@@ -20,7 +23,7 @@ type Block = {
   categories?: unknown;
   backgroundImage?: unknown;
   points?: unknown[];
-  form?: { consentText?: unknown };
+  form?: { consentText?: unknown; messages?: unknown };
 };
 
 type Doc = {
@@ -59,6 +62,11 @@ const TENANT_PAGES = [
 ];
 
 const DRAFT_PATHS = ["/privacy-policy"];
+
+const withoutMessages = (layout: Block[] = []) =>
+  layout.map(({ form, ...block }) =>
+    form ? { ...block, form: { ...form, messages: undefined } } : block,
+  );
 
 describe.skipIf(!database)(
   "seed:pages against a scratch database",
@@ -329,12 +337,60 @@ describe.skipIf(!database)(
           const id = await page(slug, path, "id");
           expect(id.title).toBe(en.title);
           expect(id.slug).toBe(en.slug);
-          expect(id.layout ?? []).toEqual(en.layout ?? []);
+          expect(withoutMessages(id.layout)).toEqual(
+            withoutMessages(en.layout),
+          );
         }
       }
       const [en] = await find("shared-pages", { path: { equals: "/" } });
       const [id] = await find("shared-pages", { path: { equals: "/" } }, "id");
       expect(id!.layout).toEqual(en!.layout);
+    });
+
+    const forms = async (locale: string) => [
+      (await page("duniakimia", "/contact-us", locale)).layout.find(
+        (block: { blockType: string }) => block.blockType === "contactInquiry",
+      )!.form!,
+      (
+        await find(
+          "detail-templates",
+          { recordType: { equals: "job" } },
+          locale,
+        )
+      )[0]!.layout.find(
+        (block: { blockType: string }) => block.blockType === "jobDetail",
+      )!.form!,
+    ];
+
+    it("seeds the form messages in both languages", async () => {
+      for (const locale of ["en", "id"] as const) {
+        for (const form of await forms(locale)) {
+          expect(form.messages).toEqual(FORM_MESSAGE_DEFAULTS[locale]);
+        }
+      }
+    });
+
+    it("backfills empty form messages without replacing edited ones", async () => {
+      const { drizzle } = payload.db as unknown as {
+        drizzle: MigrateUpArgs["db"];
+      };
+      for (const table of ["pages_cin_locales", "__pages_v_cin_v_locales"]) {
+        await drizzle.execute(
+          sql.raw(`
+            UPDATE "${table}" SET
+              "form_messages_required" = NULL,
+              "form_messages_sending" = 'Edited'
+          `),
+        );
+      }
+      await backfillFormMessages(drizzle);
+      for (const locale of ["en", "id"] as const) {
+        const [contact] = await forms(locale);
+        expect(contact!.messages).toEqual({
+          ...FORM_MESSAGE_DEFAULTS[locale],
+          sending: "Edited",
+        });
+      }
     });
 
     it("gives every consent form its text in both languages", async () => {

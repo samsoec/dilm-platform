@@ -3364,6 +3364,22 @@ export interface ContactInquiryBlock {
     submitLabel?: string | null;
     successMessage?: string | null;
     errorMessage?: string | null;
+    /**
+     * Shown to visitors while they fill in and send the form, in each language.
+     */
+    messages?: {
+      required?: string | null;
+      invalidEmail?: string | null;
+      invalidPhone?: string | null;
+      consentRequired?: string | null;
+      fileTypeNotAllowed?: string | null;
+      fileTooLarge?: string | null;
+      /**
+       * Keep {percent}: it becomes the upload progress.
+       */
+      uploading?: string | null;
+      sending?: string | null;
+    };
   };
   id?: string | null;
   blockName?: string | null;
@@ -3781,6 +3797,22 @@ export interface JobDetailBlock {
     submitLabel?: string | null;
     successMessage?: string | null;
     errorMessage?: string | null;
+    /**
+     * Shown to visitors while they fill in and send the form, in each language.
+     */
+    messages?: {
+      required?: string | null;
+      invalidEmail?: string | null;
+      invalidPhone?: string | null;
+      consentRequired?: string | null;
+      fileTypeNotAllowed?: string | null;
+      fileTooLarge?: string | null;
+      /**
+       * Keep {percent}: it becomes the upload progress.
+       */
+      uploading?: string | null;
+      sending?: string | null;
+    };
   };
   id?: string | null;
   blockName?: string | null;
