@@ -1,6 +1,6 @@
 import type { Condition, TextFieldSingleValidation } from "payload";
 
-import { superAdmins } from "../access";
+import { readMembersOrSite, superAdmins } from "../access";
 import { navGroup } from "../admin/navGroups";
 import { LIVE_DOCUMENT_CONTROLS } from "../admin/shell";
 import {
@@ -59,6 +59,7 @@ export const Header = withTenantAccess(
     },
     custom: { nav: { icon: "web_asset", order: 1 } },
     access: {
+      read: readMembersOrSite,
       delete: superAdmins,
     },
     versions: {
