@@ -2,14 +2,9 @@ import "server-only";
 
 import { AwsClient } from "aws4fetch";
 
-import {
-  CV_UPLOAD_EXPIRY_SECONDS,
-  type CvQueueMessage,
-} from "@dilm/shared-types";
+import { CV_UPLOAD_EXPIRY_SECONDS } from "@dilm/shared-types";
 
 import type { CareerIntakeConfig } from "./config";
-
-export const SQS_TIMEOUT_MS = 8_000;
 
 function objectUrl(config: CareerIntakeConfig, key: string): URL {
   const { endpoint } = config.s3;
@@ -39,36 +34,4 @@ export async function presignCvUpload(
     aws: { signQuery: true, allHeaders: true },
   });
   return signed.url;
-}
-
-export async function sendCvMessage(
-  config: CareerIntakeConfig,
-  message: CvQueueMessage,
-  fetcher: typeof fetch = fetch,
-): Promise<void> {
-  const client = new AwsClient({
-    ...config.sqs.keys,
-    service: "sqs",
-    region: config.region,
-  });
-  const endpoint =
-    config.sqs.endpoint ?? `https://sqs.${config.region}.amazonaws.com`;
-  const request = await client.sign(`${endpoint}/`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/x-amz-json-1.0",
-      "x-amz-target": "AmazonSQS.SendMessage",
-    },
-    body: JSON.stringify({
-      QueueUrl: config.queueUrl,
-      MessageBody: JSON.stringify(message),
-    }),
-  });
-  const response = await fetcher(request, {
-    signal: AbortSignal.timeout(SQS_TIMEOUT_MS),
-  });
-  await response.arrayBuffer();
-  if (!response.ok) {
-    throw new Error(`SQS answered ${response.status}.`);
-  }
 }
