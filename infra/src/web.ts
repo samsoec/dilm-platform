@@ -1,7 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { TENANT_SLUGS } from "@dilm/shared-types";
+import {
+  CV_UPLOAD_PREFIX,
+  TENANT_DOMAINS,
+  TENANT_SLUGS,
+} from "@dilm/shared-types";
 
 export const WEB_BUNDLE_RELATIVE_DIR =
   "apps/web/.open-next/server-functions/default";
@@ -21,6 +25,7 @@ export const WEB_RUNTIME_PARAMETERS = [
   "REVALIDATE_SECRET",
   "CLOUDFLARE_API_TOKEN",
   "CLOUDFLARE_ZONE_IDS",
+  "CV_UPLOAD_SECRET",
 ] as const;
 
 export function webTagCacheTableName(stage: string): string {
@@ -167,6 +172,40 @@ export function webCachePermissions<T>(args: {
       resources: [tableArn, join(tableArn, "/index/*")],
     },
   ];
+}
+
+export function webCareerIntakePermissions<T>(args: {
+  cvBucketArn: T;
+  cvQueueArn: T;
+  join: (arn: T, suffix: string) => T;
+}): WebPermission<T>[] {
+  const { cvBucketArn, cvQueueArn, join } = args;
+  return [
+    {
+      actions: ["s3:PutObject"],
+      resources: [join(cvBucketArn, `/${CV_UPLOAD_PREFIX}*`)],
+    },
+    { actions: ["sqs:SendMessage"], resources: [cvQueueArn] },
+  ];
+}
+
+export function cvUploadCorsRule(hostAliases: string = webHostAliases()) {
+  const hosts = [
+    ...Object.values(TENANT_DOMAINS).flatMap((domain) => [
+      domain,
+      `www.${domain}`,
+    ]),
+    ...hostAliases
+      .split(",")
+      .map((entry) => entry.split("=")[0]!.trim().toLowerCase())
+      .filter((host) => host !== ""),
+  ];
+  return {
+    allowedMethods: ["PUT"],
+    allowedOrigins: [...new Set(hosts)].map((host) => `https://${host}`),
+    allowedHeaders: ["content-type"],
+    maxAgeSeconds: 3000,
+  };
 }
 
 export function webParameterArns(

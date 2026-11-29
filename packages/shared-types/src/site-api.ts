@@ -32,6 +32,12 @@ export type SiteTenant = SiteScope & {
   analyticsId: string | null;
 };
 
+export type SiteJob = SiteScope & { id: number; title: string };
+
+export function siteJobEndpoint(id: number): string {
+  return `jobs/${id}`;
+}
+
 export function siteEndpointPath(endpoint: string, scope: SiteScope): string {
   const params = new URLSearchParams({
     tenant: scope.tenant,

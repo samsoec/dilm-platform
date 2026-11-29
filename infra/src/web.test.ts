@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { edgeParameterArns, parameterArns } from "./parameters";
+import {
+  RUNTIME_PARAMETER_NAMES,
+  WEB_ONLY_PARAMETER_NAMES,
+  edgeParameterArns,
+  parameterArns,
+  webOnlyParameterArns,
+} from "./parameters";
 import {
   WEB_PAYLOAD_INVOKE_ACTIONS,
   assertWebAssetsBuilt,
   assertWebBundleBuilt,
+  cvUploadCorsRule,
   webCacheLifecycleRule,
   webCachePermissions,
+  webCareerIntakePermissions,
   webHostAliases,
   webParameterArns,
   webStaticKey,
@@ -54,6 +62,31 @@ describe("web cache", () => {
   });
 });
 
+describe("career intake", () => {
+  it("grants only PutObject on cv/ and SendMessage on the queue", () => {
+    expect(
+      webCareerIntakePermissions({
+        cvBucketArn: "arn:cv",
+        cvQueueArn: "arn:queue",
+        join: (arn, suffix) => `${arn}${suffix}`,
+      }),
+    ).toEqual([
+      { actions: ["s3:PutObject"], resources: ["arn:cv/cv/*"] },
+      { actions: ["sqs:SendMessage"], resources: ["arn:queue"] },
+    ]);
+  });
+
+  it("lets only the site origins PUT to the CV bucket", () => {
+    const rule = cvUploadCorsRule("preview.example.test=indoacid");
+    expect(rule.allowedMethods).toEqual(["PUT"]);
+    expect(rule.allowedOrigins).toContain("https://likutelaga.com");
+    expect(rule.allowedOrigins).toContain("https://www.duniakimiautama.com");
+    expect(rule.allowedOrigins).toContain("https://preview.example.test");
+    expect(rule.allowedOrigins).not.toContain("*");
+    expect(rule.allowedOrigins).toHaveLength(7);
+  });
+});
+
 describe("web role grants", () => {
   const permissions = webCachePermissions({
     bucketArn: "arn:aws:s3:::dilm-staging-public",
@@ -95,13 +128,25 @@ describe("web role grants", () => {
     };
     const prefix = "arn:aws:ssm:ap-southeast-3:1:parameter/dilm/staging";
     expect(
-      webParameterArns([...parameterArns(scope), ...edgeParameterArns(scope)]),
+      webParameterArns([
+        ...parameterArns(scope),
+        ...edgeParameterArns(scope),
+        ...webOnlyParameterArns(scope),
+      ]),
     ).toEqual([
       `${prefix}/PREVIEW_SECRET`,
       `${prefix}/REVALIDATE_SECRET`,
       `${prefix}/CLOUDFLARE_API_TOKEN`,
       `${prefix}/CLOUDFLARE_ZONE_IDS`,
+      `${prefix}/CV_UPLOAD_SECRET`,
     ]);
+  });
+});
+
+describe("CV upload secret", () => {
+  it("is outside the parameters the CMS and the consumer may read", () => {
+    expect([...WEB_ONLY_PARAMETER_NAMES]).toEqual(["CV_UPLOAD_SECRET"]);
+    expect(RUNTIME_PARAMETER_NAMES).not.toContain("CV_UPLOAD_SECRET");
   });
 });
 

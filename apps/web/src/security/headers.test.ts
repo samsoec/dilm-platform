@@ -29,6 +29,16 @@ describe("buildCsp media origin", () => {
   });
 });
 
+describe("buildCsp upload origin", () => {
+  it("lets the browser connect to the CV bucket only when one is set", () => {
+    const origin = "https://cv.example.test";
+    expect(buildCsp({ uploadOrigin: origin })).toMatch(
+      /connect-src [^;]*https:\/\/cv\.example\.test/,
+    );
+    expect(buildCsp()).not.toContain("cv.example.test");
+  });
+});
+
 describe("buildCsp", () => {
   const csp = buildCsp();
 

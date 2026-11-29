@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { REVALIDATE_PATH } from "@dilm/runtime-config";
+import { PUBLIC_FORM_PATH_PREFIX } from "@dilm/shared-types";
 
 import { withSecurityHeaders } from "./security/headers";
 import { legacyRedirect } from "./tenant/legacy";
@@ -39,7 +40,10 @@ export function proxy(request: NextRequest) {
   }
   const pathname = request.nextUrl.pathname;
   const url = request.nextUrl.clone();
-  if (pathname === REVALIDATE_PATH) {
+  if (
+    pathname === REVALIDATE_PATH ||
+    pathname.startsWith(PUBLIC_FORM_PATH_PREFIX)
+  ) {
     const apiHeaders = new Headers(request.headers);
     apiHeaders.set(TENANT_HEADER, tenant);
     return NextResponse.next({ request: { headers: apiHeaders } });

@@ -4,6 +4,8 @@ import { readRuntimeConfigFromEnv } from "./env";
 
 export * from "./config";
 export {
+  CV_UPLOAD_SECRET_NAME,
+  loadCvUploadSecret,
   loadEdgeConfig,
   readRuntimeConfigFromAws,
   readSstResource,

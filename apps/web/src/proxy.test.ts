@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { CAREER_APPLY_PATH, CAREER_PRESIGN_PATH } from "@dilm/shared-types";
+
 import { proxy } from "./proxy";
 
 function call(host: string, path = "/en/about") {
@@ -72,6 +74,15 @@ describe("proxy", () => {
       404,
     );
     expect(call("indoacid.localhost:3001", "/api/other").status).toBe(404);
+  });
+
+  it("lets the public form paths through, on a known host only", () => {
+    for (const path of [CAREER_PRESIGN_PATH, CAREER_APPLY_PATH]) {
+      const through = call("indoacid.localhost:3001", path);
+      expect(through.headers.get("x-middleware-next")).toBe("1");
+      expect(through.headers.get("x-middleware-rewrite")).toBeNull();
+      expect(call("unknown.example", path).status).toBe(404);
+    }
   });
 
   it("redirects bare / to the default locale", () => {

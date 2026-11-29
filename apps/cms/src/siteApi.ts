@@ -7,6 +7,7 @@ import {
   type SiteEnvelope,
   type SiteErrorCode,
   type SiteErrorEnvelope,
+  type SiteJob,
   type SiteLocale,
   type SiteScope,
   type SiteTenant,
@@ -86,6 +87,36 @@ export async function findPublished(
     overrideAccess: false,
     context: SITE_READ_CONTEXT,
   });
+}
+
+export async function readSiteJob(
+  payload: Payload,
+  scope: SiteScope,
+  id: number,
+): Promise<SiteJob | null> {
+  const tenantId = await tenantIdOf(payload, scope.tenant);
+  if (tenantId === null) return null;
+  const found = await payload.find({
+    collection: "jobs",
+    where: {
+      and: [
+        { id: { equals: id } },
+        PUBLISHED_ONLY,
+        { tenant: { equals: tenantId } },
+      ],
+    },
+    select: { title: true },
+    locale: scope.locale as SiteLocale,
+    fallbackLocale: "en",
+    draft: false,
+    trash: false,
+    depth: 0,
+    limit: 1,
+    overrideAccess: false,
+    context: SITE_READ_CONTEXT,
+  });
+  const title = found.docs[0]?.title?.trim();
+  return title ? { ...scope, id, title } : null;
 }
 
 export async function readSiteTenant(

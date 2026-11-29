@@ -15,6 +15,7 @@ export const CONTENT_TIMEOUT_MS = 20_000;
 
 export type ReadOptions = {
   draft?: boolean;
+  cache?: boolean;
   transport?: Transport;
   timeoutMs?: number;
 };
@@ -114,7 +115,7 @@ export async function readSite<T extends SiteScope>(
 ): Promise<T> {
   assertScope(scope);
   const path = siteEndpointPath(endpoint, scope);
-  const draft = options.draft === true;
+  const draft = options.draft === true || options.cache === false;
   return cachedRead(
     {
       key: ["site", scope.tenant, scope.locale, endpoint],
