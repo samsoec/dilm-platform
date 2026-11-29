@@ -1,24 +1,550 @@
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-accent: var(--accent);
-  --color-focus: var(--focus);
+@theme static {
+  --*: initial;
+
+  --font-heading:
+    var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-body:
+    var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-plex: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --default-font-family: var(--font-body);
+  --default-mono-font-family: ui-monospace, SFMono-Regular, monospace;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --breakpoint-layout: 64rem;
+
+  --color-cloud-0: #ffffff;
+  --color-cloud-50: #fafafc;
+  --color-cloud-100: #f4f7fe;
+  --color-cloud-200: #e9eef7;
+  --color-cloud-300: #d6dce7;
+  --color-cloud-400: #b8bec9;
+  --color-cloud-500: #9196a1;
+  --color-cloud-600: #6b707a;
+  --color-cloud-700: #4a4f57;
+  --color-cloud-800: #2f3339;
+  --color-cloud-900: #1a1c21;
+  --color-cloud-1000: #0b0c0f;
+  --color-red-50: #fae8e8;
+  --color-red-100: #f0bbba;
+  --color-red-200: #e68e8c;
+  --color-red-300: #dc605d;
+  --color-red-400: #d2332f;
+  --color-red-500: #cd1c18;
+  --color-red-600: #b91916;
+  --color-red-700: #901411;
+  --color-red-800: #670e0c;
+  --color-red-900: #3e0807;
+  --color-green-50: #e6f2e6;
+  --color-green-100: #b3d9b3;
+  --color-green-200: #80c080;
+  --color-green-300: #4da64d;
+  --color-green-400: #1a8d1a;
+  --color-green-500: #008000;
+  --color-green-600: #007300;
+  --color-green-700: #005a00;
+  --color-green-800: #004000;
+  --color-green-900: #002600;
+  --color-deep-blue-50: #eef4ff;
+  --color-deep-blue-100: #d9e7fd;
+  --color-deep-blue-200: #b8d2fa;
+  --color-deep-blue-300: #8fb5f5;
+  --color-deep-blue-400: #5f94ed;
+  --color-deep-blue-500: #194585;
+  --color-deep-blue-600: #153a70;
+  --color-deep-blue-700: #102e59;
+  --color-deep-blue-800: #0a2242;
+  --color-deep-blue-900: #06152b;
+  --color-blue-50: #eef4fb;
+  --color-blue-100: #ccddf2;
+  --color-blue-200: #aac7ea;
+  --color-blue-300: #88b0e1;
+  --color-blue-400: #6699d8;
+  --color-blue-500: #558ed4;
+  --color-blue-600: #4d80bf;
+  --color-blue-700: #3c6394;
+  --color-blue-800: #2b476a;
+  --color-blue-900: #111c2a;
+  --color-purple-50: #f2e6ff;
+  --color-purple-100: #d9b3ff;
+  --color-purple-200: #bf80ff;
+  --color-purple-300: #a54dff;
+  --color-purple-400: #8c1aff;
+  --color-purple-500: #7f00ff;
+  --color-purple-600: #7200e6;
+  --color-purple-700: #5900b3;
+  --color-purple-800: #400080;
+  --color-purple-900: #26004d;
+  --color-yellow-50: #fffae8;
+  --color-yellow-100: #fff0bb;
+  --color-yellow-200: #ffe78d;
+  --color-yellow-300: #ffdd5f;
+  --color-yellow-400: #ffd332;
+  --color-yellow-500: #ffce1b;
+  --color-yellow-600: #e6b918;
+  --color-yellow-700: #b39013;
+  --color-yellow-800: #80670e;
+  --color-yellow-900: #4d3e08;
+  --color-orange-50: #fff1e8;
+  --color-orange-100: #ffd6ba;
+  --color-orange-200: #ffba8c;
+  --color-orange-300: #ff9e5d;
+  --color-orange-400: #ff832f;
+  --color-orange-500: #ff7518;
+  --color-orange-600: #e66916;
+  --color-orange-700: #b35211;
+  --color-orange-800: #803b0c;
+  --color-orange-900: #4d2307;
+  --color-dark-indigo-50: #eaeaf2;
+  --color-dark-indigo-100: #bfc0d7;
+  --color-dark-indigo-200: #9496bd;
+  --color-dark-indigo-300: #696ba3;
+  --color-dark-indigo-400: #3e4188;
+  --color-dark-indigo-500: #292c7b;
+  --color-dark-indigo-600: #25286f;
+  --color-dark-indigo-700: #1d1f56;
+  --color-dark-indigo-800: #15163e;
+  --color-dark-indigo-900: #0c0d25;
+
+  --color-neutral-0: var(--color-cloud-0);
+  --color-brand-50: var(--color-dark-indigo-50);
+  --color-brand-100: var(--color-dark-indigo-100);
+  --color-brand-200: var(--color-dark-indigo-200);
+  --color-brand-300: var(--color-dark-indigo-300);
+  --color-brand-400: var(--color-dark-indigo-400);
+  --color-brand-500: var(--color-dark-indigo-500);
+  --color-brand-600: var(--color-dark-indigo-600);
+  --color-brand-700: var(--color-dark-indigo-700);
+  --color-brand-800: var(--color-dark-indigo-800);
+  --color-brand-900: var(--color-dark-indigo-900);
+  --color-neutral-50: var(--color-cloud-50);
+  --color-neutral-100: var(--color-cloud-100);
+  --color-neutral-200: var(--color-cloud-200);
+  --color-neutral-300: var(--color-cloud-300);
+  --color-neutral-400: var(--color-cloud-400);
+  --color-neutral-500: var(--color-cloud-500);
+  --color-neutral-600: var(--color-cloud-600);
+  --color-neutral-700: var(--color-cloud-700);
+  --color-neutral-800: var(--color-cloud-800);
+  --color-neutral-900: var(--color-cloud-900);
+  --color-information-50: var(--color-deep-blue-50);
+  --color-neutral-1000: var(--color-cloud-1000);
+  --color-information-100: var(--color-deep-blue-100);
+  --color-information-200: var(--color-deep-blue-200);
+  --color-information-300: var(--color-deep-blue-300);
+  --color-information-400: var(--color-deep-blue-400);
+  --color-information-500: var(--color-deep-blue-500);
+  --color-information-600: var(--color-deep-blue-600);
+  --color-information-700: var(--color-deep-blue-700);
+  --color-information-800: var(--color-deep-blue-800);
+  --color-information-900: var(--color-deep-blue-900);
+  --color-success-50: var(--color-green-50);
+  --color-success-100: var(--color-green-100);
+  --color-success-200: var(--color-green-200);
+  --color-success-300: var(--color-green-300);
+  --color-success-400: var(--color-green-400);
+  --color-success-500: var(--color-green-500);
+  --color-success-600: var(--color-green-600);
+  --color-success-700: var(--color-green-700);
+  --color-success-800: var(--color-green-800);
+  --color-success-900: var(--color-green-900);
+  --color-warning-50: var(--color-orange-50);
+  --color-warning-100: var(--color-orange-100);
+  --color-warning-200: var(--color-orange-200);
+  --color-warning-300: var(--color-orange-300);
+  --color-warning-400: var(--color-orange-400);
+  --color-warning-500: var(--color-orange-500);
+  --color-warning-600: var(--color-orange-600);
+  --color-warning-700: var(--color-orange-700);
+  --color-warning-800: var(--color-orange-800);
+  --color-warning-900: var(--color-orange-900);
+  --color-error-50: var(--color-red-50);
+  --color-error-100: var(--color-red-100);
+  --color-error-200: var(--color-red-200);
+  --color-error-300: var(--color-red-300);
+  --color-error-400: var(--color-red-400);
+  --color-error-500: var(--color-red-500);
+  --color-error-600: var(--color-red-600);
+  --color-error-700: var(--color-red-700);
+  --color-error-800: var(--color-red-800);
+  --color-error-900: var(--color-red-900);
+
+  --color-effects-color-light-small: #0b0c0f0f;
+  --color-effects-color-light-medium: #0b0c0f14;
+  --color-effects-color-light-large: #0b0c0f1f;
+  --color-effects-color-dark-small: #2f33390f;
+  --color-effects-color-dark-medium: #2f333914;
+  --color-effects-color-dark-large: #2f33391f;
+
+  --color-text-default: var(--color-neutral-1000);
+  --color-text-subtle: var(--color-neutral-600);
+  --color-text-invert: var(--color-neutral-0);
+  --color-text-disabled: var(--color-neutral-300);
+  --color-text-brand: var(--color-brand-600);
+  --color-text-action: var(--color-brand-600);
+  --color-text-action-hover: var(--color-brand-700);
+  --color-text-information: var(--color-information-500);
+  --color-text-success: var(--color-success-500);
+  --color-text-warning: var(--color-warning-500);
+  --color-text-error: var(--color-error-500);
+  --color-icon-default: var(--color-neutral-1000);
+  --color-icon-subtle: var(--color-neutral-600);
+  --color-icon-invert: var(--color-neutral-0);
+  --color-icon-disabled: var(--color-neutral-300);
+  --color-icon-brand: var(--color-brand-500);
+  --color-icon-action: var(--color-brand-500);
+  --color-icon-action-hover: var(--color-brand-600);
+  --color-icon-information: var(--color-information-500);
+  --color-icon-success: var(--color-success-500);
+  --color-icon-warning: var(--color-warning-500);
+  --color-icon-error: var(--color-error-500);
+  --color-surface-page: var(--color-neutral-0);
+  --color-surface-default: var(--color-neutral-0);
+  --color-surface-subtle: var(--color-neutral-50);
+  --color-surface-disabled: var(--color-neutral-300);
+  --color-surface-invert: var(--color-brand-900);
+  --color-surface-brand: var(--color-brand-500);
+  --color-surface-brand-subtle: var(--color-brand-50);
+  --color-surface-action: var(--color-brand-500);
+  --color-surface-action-hover: var(--color-brand-600);
+  --color-surface-information: var(--color-information-50);
+  --color-surface-information-bold: var(--color-information-500);
+  --color-surface-success: var(--color-success-50);
+  --color-surface-success-bold: var(--color-success-500);
+  --color-surface-warning: var(--color-warning-50);
+  --color-surface-warning-bold: var(--color-warning-500);
+  --color-surface-error: var(--color-error-50);
+  --color-surface-error-bold: var(--color-error-500);
+  --color-overlay-default: color-mix(
+    in srgb,
+    var(--color-cloud-1000) 80%,
+    transparent
+  );
+  --color-overlay-brand: color-mix(
+    in srgb,
+    var(--color-brand-500) 80%,
+    transparent
+  );
+  --color-border-default: var(--color-neutral-200);
+  --color-border-disabled: var(--color-neutral-300);
+  --color-border-action: var(--color-brand-500);
+  --color-border-action-hover: var(--color-brand-600);
+  --color-border-information: var(--color-information-200);
+  --color-border-success: var(--color-success-200);
+  --color-border-warning: var(--color-warning-200);
+  --color-border-error: var(--color-error-200);
+  --color-effect-drop-shadow-level-1: var(--color-effects-color-light-small);
+  --color-effect-drop-shadow-level-2: var(--color-effects-color-light-medium);
+  --color-effect-drop-shadow-level-3: var(--color-effects-color-light-large);
+
+  --spacing-none: 0;
+  --spacing-small: 0.125rem;
+  --spacing-medium: 0.25rem;
+  --spacing-large: 0.375rem;
+  --spacing-xlarge: 0.5rem;
+  --spacing-xxlarge: 0.75rem;
+  --spacing-xxxlarge: 1rem;
+  --spacing-4xlarge: 1.25rem;
+  --spacing-5xlarge: 1.5rem;
+  --spacing-6xlarge: 2rem;
+  --spacing-7xlarge: 2.5rem;
+  --spacing-8xlarge: 3rem;
+  --spacing-9xlarge: 4rem;
+  --spacing-10xlarge: 5rem;
+  --spacing-11xlarge: 8rem;
+  --spacing-negative-none: 0;
+  --spacing-negative-small: -0.125rem;
+  --spacing-negative-medium: -0.25rem;
+  --spacing-negative-large: -0.375rem;
+  --spacing-negative-xlarge: -0.5rem;
+  --spacing-negative-xxlarge: -0.75rem;
+  --spacing-negative-xxxlarge: -1rem;
+  --spacing-negative-4xlarge: -1.25rem;
+  --spacing-negative-5xlarge: -1.5rem;
+  --spacing-negative-6xlarge: -2rem;
+  --spacing-negative-7xlarge: -2.5rem;
+  --spacing-negative-8xlarge: -3rem;
+  --spacing-negative-9xlarge: -4rem;
+  --spacing-negative-10xlarge: -5rem;
+  --spacing-negative-11xlarge: -8rem;
+
+  --radius-none: 0;
+  --radius-small: 0.125rem;
+  --radius-medium: 0.25rem;
+  --radius-large: 0.375rem;
+  --radius-xlarge: 0.5rem;
+  --radius-xxlarge: 0.75rem;
+  --radius-xxxlarge: 1rem;
+  --radius-4xlarge: 1.25rem;
+  --radius-full: 9999px;
+
+  --stroke-none: 0;
+  --stroke-small: 1px;
+  --stroke-medium: 2px;
+  --stroke-large: 4px;
+  --stroke-xlarge: 6px;
+
+  --shadow-level-1: 0 2px 12px 0 var(--color-effect-drop-shadow-level-1);
+  --shadow-level-2: 0 4px 16px 0 var(--color-effect-drop-shadow-level-2);
+  --shadow-level-3: 0 6px 24px 0 var(--color-effect-drop-shadow-level-3);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-hover-duration: 180ms;
+  --motion-reveal-duration: 450ms;
+  --motion-reveal-rise: 1rem;
+  --motion-crossfade-duration: 300ms;
 }
 
-/* TODO(DILM-26): fill the DKU base values once the design is final. */
-:root,
-[data-tenant="duniakimia"] {
+:root {
+  --typography-family-heading: var(--font-heading);
+  --typography-family-body: var(--font-body);
+  --typography-heading-heading-1-size: 2rem;
+  --typography-heading-heading-1-weight: 600;
+  --typography-heading-heading-1-line-height: 2.4rem;
+  --typography-heading-heading-1-letter-spacing: 0;
+  --typography-heading-heading-1-paragraph-spacing: 0;
+  --typography-heading-heading-2-size: 2rem;
+  --typography-heading-heading-2-weight: 600;
+  --typography-heading-heading-2-line-height: 2.4rem;
+  --typography-heading-heading-2-letter-spacing: 0;
+  --typography-heading-heading-2-paragraph-spacing: 0;
+  --typography-heading-heading-3-size: 1.5rem;
+  --typography-heading-heading-3-weight: 600;
+  --typography-heading-heading-3-line-height: 1.8rem;
+  --typography-heading-heading-3-letter-spacing: 0;
+  --typography-heading-heading-3-paragraph-spacing: 0;
+  --typography-heading-heading-4-size: 1.25rem;
+  --typography-heading-heading-4-weight: 600;
+  --typography-heading-heading-4-line-height: 1.625rem;
+  --typography-heading-heading-4-letter-spacing: 0;
+  --typography-heading-heading-4-paragraph-spacing: 0;
+  --typography-heading-heading-5-size: 1.25rem;
+  --typography-heading-heading-5-weight: 600;
+  --typography-heading-heading-5-line-height: 1.625rem;
+  --typography-heading-heading-5-letter-spacing: 0;
+  --typography-heading-heading-5-paragraph-spacing: 0;
+  --typography-heading-heading-6-size: 1.125rem;
+  --typography-heading-heading-6-weight: 600;
+  --typography-heading-heading-6-line-height: 1.6rem;
+  --typography-heading-heading-6-letter-spacing: 0;
+  --typography-heading-heading-6-paragraph-spacing: 0;
+  --typography-body-body-1-size: 1rem;
+  --typography-body-body-1-weight-default: 400;
+  --typography-body-body-1-weight-bold: 600;
+  --typography-body-body-1-line-height: 1.6rem;
+  --typography-body-body-1-letter-spacing: 0;
+  --typography-body-body-1-paragraph-spacing: 1rem;
+  --typography-body-body-2-size: 0.875rem;
+  --typography-body-body-2-weight-default: 400;
+  --typography-body-body-2-weight-bold: 600;
+  --typography-body-body-2-line-height: 1.4rem;
+  --typography-body-body-2-letter-spacing: 0;
+  --typography-body-body-2-paragraph-spacing: 0.875rem;
+  --typography-body-body-3-size: 0.75rem;
+  --typography-body-body-3-weight-default: 400;
+  --typography-body-body-3-weight-bold: 600;
+  --typography-body-body-3-line-height: 1.2rem;
+  --typography-body-body-3-letter-spacing: 0;
+  --typography-body-body-3-paragraph-spacing: 0.75rem;
+  --typography-body-body-3-bold-paragraph-spacing: 0.875rem;
+  --typography-caption-caption-1-size: 0.875rem;
+  --typography-caption-caption-1-weight: 600;
+  --typography-caption-caption-1-line-height: 0.9625rem;
+  --typography-caption-caption-1-letter-spacing: 0.125rem;
+  --typography-caption-caption-1-paragraph-spacing: 0;
+  --typography-caption-caption-2-size: 0.75rem;
+  --typography-caption-caption-2-weight: 600;
+  --typography-caption-caption-2-line-height: 0.825rem;
+  --typography-caption-caption-2-letter-spacing: 0.125rem;
+  --typography-caption-caption-2-paragraph-spacing: 0;
+  --typography-action-action-1-size: 0.875rem;
+  --typography-action-action-1-weight: 600;
+  --typography-action-action-1-line-height: 1.4rem;
+  --typography-action-action-1-letter-spacing: 0;
+  --typography-action-action-1-paragraph-spacing: 0;
+  --typography-action-action-2-size: 0.75rem;
+  --typography-action-action-2-weight: 600;
+  --typography-action-action-2-line-height: 1.2rem;
+  --typography-action-action-2-letter-spacing: 0;
+  --typography-action-action-2-paragraph-spacing: 0;
 }
 
-/* TODO(DILM-26): indoacid overrides. */
+@media (width >= theme(--breakpoint-layout)) {
+  :root {
+    --typography-heading-heading-1-size: 3.5rem;
+    --typography-heading-heading-1-line-height: 4.2rem;
+    --typography-heading-heading-2-size: 3rem;
+    --typography-heading-heading-2-line-height: 3.6rem;
+    --typography-heading-heading-3-size: 2.5rem;
+    --typography-heading-heading-3-line-height: 3rem;
+    --typography-heading-heading-4-size: 2rem;
+    --typography-heading-heading-4-line-height: 2.4rem;
+    --typography-heading-heading-5-size: 1.5rem;
+    --typography-heading-heading-5-line-height: 1.8rem;
+    --typography-heading-heading-6-size: 1.25rem;
+    --typography-heading-heading-6-line-height: 1.625rem;
+    --typography-body-body-1-size: 1.125rem;
+    --typography-body-body-1-line-height: 1.8rem;
+    --typography-body-body-2-size: 1rem;
+    --typography-body-body-2-line-height: 1.6rem;
+    --typography-body-body-3-size: 0.875rem;
+    --typography-body-body-3-line-height: 1.4rem;
+    --typography-caption-caption-1-size: 1rem;
+    --typography-caption-caption-1-line-height: 1.1rem;
+    --typography-caption-caption-2-size: 0.875rem;
+    --typography-caption-caption-2-line-height: 0.9625rem;
+    --typography-action-action-1-size: 1rem;
+    --typography-action-action-1-line-height: 1.6rem;
+    --typography-action-action-2-size: 0.875rem;
+    --typography-action-action-2-line-height: 1.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-hover-duration: 0ms;
+    --motion-reveal-duration: 0ms;
+    --motion-reveal-rise: 0px;
+    --motion-crossfade-duration: 0ms;
+  }
+}
+
+@utility text-heading-1 {
+  font-family: var(--font-heading);
+  font-size: var(--typography-heading-heading-1-size);
+  font-weight: var(--typography-heading-heading-1-weight);
+  line-height: var(--typography-heading-heading-1-line-height);
+  letter-spacing: var(--typography-heading-heading-1-letter-spacing);
+}
+
+@utility text-heading-2 {
+  font-family: var(--font-heading);
+  font-size: var(--typography-heading-heading-2-size);
+  font-weight: var(--typography-heading-heading-2-weight);
+  line-height: var(--typography-heading-heading-2-line-height);
+  letter-spacing: var(--typography-heading-heading-2-letter-spacing);
+}
+
+@utility text-heading-3 {
+  font-family: var(--font-heading);
+  font-size: var(--typography-heading-heading-3-size);
+  font-weight: var(--typography-heading-heading-3-weight);
+  line-height: var(--typography-heading-heading-3-line-height);
+  letter-spacing: var(--typography-heading-heading-3-letter-spacing);
+}
+
+@utility text-heading-4 {
+  font-family: var(--font-heading);
+  font-size: var(--typography-heading-heading-4-size);
+  font-weight: var(--typography-heading-heading-4-weight);
+  line-height: var(--typography-heading-heading-4-line-height);
+  letter-spacing: var(--typography-heading-heading-4-letter-spacing);
+}
+
+@utility text-heading-5 {
+  font-family: var(--font-heading);
+  font-size: var(--typography-heading-heading-5-size);
+  font-weight: var(--typography-heading-heading-5-weight);
+  line-height: var(--typography-heading-heading-5-line-height);
+  letter-spacing: var(--typography-heading-heading-5-letter-spacing);
+}
+
+@utility text-heading-6 {
+  font-family: var(--font-heading);
+  font-size: var(--typography-heading-heading-6-size);
+  font-weight: var(--typography-heading-heading-6-weight);
+  line-height: var(--typography-heading-heading-6-line-height);
+  letter-spacing: var(--typography-heading-heading-6-letter-spacing);
+}
+
+@utility text-body-1 {
+  font-family: var(--font-body);
+  font-size: var(--typography-body-body-1-size);
+  font-weight: var(--typography-body-body-1-weight-default);
+  line-height: var(--typography-body-body-1-line-height);
+  letter-spacing: var(--typography-body-body-1-letter-spacing);
+}
+
+@utility text-body-2 {
+  font-family: var(--font-body);
+  font-size: var(--typography-body-body-2-size);
+  font-weight: var(--typography-body-body-2-weight-default);
+  line-height: var(--typography-body-body-2-line-height);
+  letter-spacing: var(--typography-body-body-2-letter-spacing);
+}
+
+@utility text-body-3 {
+  font-family: var(--font-body);
+  font-size: var(--typography-body-body-3-size);
+  font-weight: var(--typography-body-body-3-weight-default);
+  line-height: var(--typography-body-body-3-line-height);
+  letter-spacing: var(--typography-body-body-3-letter-spacing);
+}
+
+@utility text-body-1-bold {
+  font-family: var(--font-body);
+  font-size: var(--typography-body-body-1-size);
+  font-weight: var(--typography-body-body-1-weight-bold);
+  line-height: var(--typography-body-body-1-line-height);
+  letter-spacing: var(--typography-body-body-1-letter-spacing);
+}
+
+@utility text-body-2-bold {
+  font-family: var(--font-body);
+  font-size: var(--typography-body-body-2-size);
+  font-weight: var(--typography-body-body-2-weight-bold);
+  line-height: var(--typography-body-body-2-line-height);
+  letter-spacing: var(--typography-body-body-2-letter-spacing);
+}
+
+@utility text-body-3-bold {
+  font-family: var(--font-body);
+  font-size: var(--typography-body-body-3-size);
+  font-weight: var(--typography-body-body-3-weight-bold);
+  line-height: var(--typography-body-body-3-line-height);
+  letter-spacing: var(--typography-body-body-3-letter-spacing);
+}
+
+@utility text-caption-1 {
+  font-family: var(--font-body);
+  font-size: var(--typography-caption-caption-1-size);
+  font-weight: var(--typography-caption-caption-1-weight);
+  line-height: var(--typography-caption-caption-1-line-height);
+  letter-spacing: var(--typography-caption-caption-1-letter-spacing);
+  text-transform: uppercase;
+}
+
+@utility text-caption-2 {
+  font-family: var(--font-body);
+  font-size: var(--typography-caption-caption-2-size);
+  font-weight: var(--typography-caption-caption-2-weight);
+  line-height: var(--typography-caption-caption-2-line-height);
+  letter-spacing: var(--typography-caption-caption-2-letter-spacing);
+  text-transform: uppercase;
+}
+
+@utility text-action-1 {
+  font-family: var(--font-body);
+  font-size: var(--typography-action-action-1-size);
+  font-weight: var(--typography-action-action-1-weight);
+  line-height: var(--typography-action-action-1-line-height);
+  letter-spacing: var(--typography-action-action-1-letter-spacing);
+}
+
+@utility text-action-2 {
+  font-family: var(--font-body);
+  font-size: var(--typography-action-action-2-size);
+  font-weight: var(--typography-action-action-2-weight);
+  line-height: var(--typography-action-action-2-line-height);
+  letter-spacing: var(--typography-action-action-2-letter-spacing);
+}
+
+/* TODO(DILM-26): indoacid overrides of semantic tokens. */
 [data-tenant="indoacid"] {
 }
 
-/* TODO(DILM-26): likutelaga overrides. */
+/* TODO(DILM-26): likutelaga overrides of semantic tokens. */
 [data-tenant="likutelaga"] {
 }
