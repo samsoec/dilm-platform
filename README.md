@@ -1097,6 +1097,26 @@ it with the Figma reference packs:
 entry, what is checked, the report and the pack format are in
 [apps/web/design-check/README.md](apps/web/design-check/README.md).
 
+## Motion
+
+Motion in `apps/web` is plain CSS driven by the `--motion-*` tokens in
+`src/styles/theme.css`; there is no animation library. The utilities are in
+`src/styles/motion.css`, and every duration is zero under
+`prefers-reduced-motion`.
+
+| Use on an element                | Effect                                                                     |
+| -------------------------------- | -------------------------------------------------------------------------- |
+| `data-reveal`                    | Fades in and rises 16 px the first time it scrolls into view               |
+| `data-reveal-stagger`            | Its direct children do the same, 70 ms apart when they enter together      |
+| `class="transition-interactive"` | Colour, shadow, opacity and transform changes transition on hover or focus |
+
+One client island, `ScrollReveal`, mounted by the tenant layout, sets
+`data-reveal-state`. Only elements that start below the viewport are hidden, so
+server-rendered content is visible without JavaScript and nothing on screen
+flickers. Do not nest one revealed element in another. Reveal is off under
+reduced motion, in print, in the `/_ui/<target id>` entries and on any server
+running in design-check mode (`DILM_UI_GALLERY=1`).
+
 ## Layout
 
 ```

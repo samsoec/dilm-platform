@@ -16,5 +16,11 @@ export function galleryEnabled(
   env: Record<string, string | undefined>,
 ): boolean {
   if (env.SITE_STAGE === "production") return false;
-  return env[UI_GALLERY_ENV] === "1" || env.NODE_ENV === "development";
+  return designCheckMode(env) || env.NODE_ENV === "development";
+}
+
+export function designCheckMode(
+  env: Record<string, string | undefined>,
+): boolean {
+  return env.SITE_STAGE !== "production" && env[UI_GALLERY_ENV] === "1";
 }

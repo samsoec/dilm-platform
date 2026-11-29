@@ -1,3 +1,4 @@
 @import "tailwindcss";
 @import "@dilm/config/tailwind/base.css";
 @import "./theme.css";
+@import "./motion.css";

@@ -40,7 +40,8 @@ a page section is checked.
 
 An id ending in `hover` or `focus` is hovered or focused by Playwright before it
 is measured. Animations and transitions are switched off, and reduced motion is
-requested.
+requested. With
+`DILM_UI_GALLERY=1` the tenant pages also leave out the scroll reveal island.
 
 | Check                 | Widths               | Rule                                                                       |
 | --------------------- | -------------------- | -------------------------------------------------------------------------- |

@@ -50,6 +50,7 @@ describe("design tokens", () => {
     for (const token of [
       "hover-duration",
       "reveal-duration",
+      "reveal-stagger",
       "crossfade-duration",
     ]) {
       expect(reduced).toContain(`--motion-${token}: 0ms;`);
