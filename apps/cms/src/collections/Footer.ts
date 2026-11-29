@@ -1,6 +1,6 @@
 import type { Condition, TextFieldSingleValidation, UIField } from "payload";
 
-import { superAdmins } from "../access";
+import { readMembersOrSite, superAdmins } from "../access";
 import { navGroup } from "../admin/navGroups";
 import { LIVE_DOCUMENT_CONTROLS } from "../admin/shell";
 import {
@@ -85,6 +85,7 @@ export const Footer = withTenantAccess(
     },
     custom: { nav: { icon: "call_to_action", order: 2 } },
     access: {
+      read: readMembersOrSite,
       delete: superAdmins,
     },
     versions: {

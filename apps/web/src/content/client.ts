@@ -1,10 +1,15 @@
 import "server-only";
 
 import {
+  SITE_LAYOUT_ENDPOINT,
   siteEndpointPath,
   type SiteEnvelope,
+  type SiteLayout,
+  type SiteLayoutContent,
+  type SiteLocale,
   type SiteScope,
   type SiteTenant,
+  type TenantSlug,
 } from "@dilm/shared-types";
 
 import { cachedRead } from "./cache";
@@ -145,4 +150,17 @@ export function readTenant(
   options?: ReadOptions,
 ): Promise<SiteTenant> {
   return readSite<SiteTenant>("tenant", scope, options);
+}
+
+export async function getLayout(
+  tenant: TenantSlug,
+  locale: SiteLocale,
+  options?: ReadOptions,
+): Promise<SiteLayoutContent> {
+  const { header, footer, brand } = await readSite<SiteLayout>(
+    SITE_LAYOUT_ENDPOINT,
+    { tenant, locale },
+    options,
+  );
+  return { header, footer, brand };
 }

@@ -6,10 +6,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { PRIVACY_POLICY_VERSION_START } from "./consent/privacyPolicyVersion";
 import { findPublished, readSiteJob, readSiteTenant } from "./siteApi";
+import { readSiteLayout } from "./siteLayout";
 import { seedTenants } from "./seed/tenants";
 
 const PDF = Buffer.from(
   "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] >>\nendobj\nxref\n0 1\n0000000000 65535 f \ntrailer\n<< /Root 1 0 R >>\n%%EOF\n",
+);
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
 );
 
 const database = process.env.SEED_TEST_DATABASE;
@@ -167,6 +173,79 @@ describe.skipIf(!database)(
         overrideAccess: true,
       });
       expect(await read(published.id)).toBeNull();
+    });
+
+    it("reads one tenant's layout with locale-free links and its logo", async () => {
+      const scope = { tenant: "likutelaga", locale: "id" } as const;
+      const logo = await payload.create({
+        collection: "media",
+        data: { tenant: tenantId.likutelaga, alt: "Liku logo" } as never,
+        file: {
+          data: PNG,
+          mimetype: "image/png",
+          name: "liku-logo.png",
+          size: PNG.length,
+        },
+        overrideAccess: true,
+      });
+      const page = await payload.create({
+        collection: "pages",
+        data: {
+          tenant: tenantId.likutelaga,
+          title: "Overview",
+          slug: "overview",
+          _status: "published",
+        } as never,
+        overrideAccess: true,
+      });
+      await payload.create({
+        collection: "header",
+        data: {
+          tenant: tenantId.likutelaga,
+          navItems: [
+            {
+              type: "link",
+              link: {
+                type: "reference",
+                reference: { relationTo: "pages", value: page.id },
+                label: "Overview",
+              },
+            },
+          ],
+        } as never,
+        overrideAccess: true,
+      });
+      const settings = await payload.find({
+        collection: "tenant-settings",
+        where: { tenant: { equals: tenantId.likutelaga } },
+        overrideAccess: true,
+      });
+      await payload.update({
+        collection: "tenant-settings",
+        id: settings.docs[0]!.id,
+        data: { brand: { logoOnLight: logo.id } } as never,
+        overrideAccess: true,
+      });
+
+      const layout = await readSiteLayout(payload, scope);
+
+      expect(layout.header.navItems).toEqual([
+        {
+          type: "link",
+          link: { label: "Overview", href: "/overview", newTab: false },
+        },
+      ]);
+      expect(layout.footer.linkColumns).toEqual([]);
+      expect(layout.brand.logoOnLight).toMatchObject({
+        id: logo.id,
+        alt: "Liku logo",
+      });
+      const other = await readSiteLayout(payload, {
+        tenant: "duniakimia",
+        locale: "en",
+      });
+      expect(other.header.navItems).toEqual([]);
+      expect(other.brand.logoOnLight).toBeNull();
     });
 
     it("lists only published, non-trashed IR documents of the tenant and locale", async () => {
