@@ -47,7 +47,7 @@ export function parseSiteScope(url: URL): SiteScope | Response {
 
 export const PUBLISHED_ONLY = { _status: { equals: "published" } } as const;
 
-async function tenantIdOf(
+export async function tenantIdOf(
   payload: Payload,
   slug: TenantSlug,
 ): Promise<number | null> {

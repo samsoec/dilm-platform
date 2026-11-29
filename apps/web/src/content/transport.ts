@@ -1,8 +1,11 @@
 import "server-only";
 
 import {
+  SITE_LAYOUT_ENDPOINT,
+  emptySiteLayout,
   siteEndpointPath,
   type SiteEnvelope,
+  type SiteLayout,
   type SiteScope,
   type SiteTenant,
 } from "@dilm/shared-types";
@@ -51,7 +54,14 @@ export const defaultFixtures = (): Fixtures => {
     })),
   );
   return Object.fromEntries(
-    tenants.map((row) => [fixtureKey("tenant", row), row]),
+    tenants.flatMap((row): [string, unknown][] => {
+      const scope = { tenant: row.tenant, locale: row.locale };
+      const layout: SiteLayout = { ...scope, ...emptySiteLayout() };
+      return [
+        [fixtureKey("tenant", scope), row],
+        [fixtureKey(SITE_LAYOUT_ENDPOINT, scope), layout],
+      ];
+    }),
   );
 };
 

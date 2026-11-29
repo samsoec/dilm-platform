@@ -42,6 +42,100 @@ export interface Tenant {
   createdAt: string;
 }
 
+export interface TenantSetting {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  siteName: string;
+  routing?: {
+    /**
+     * Only this company's published pages. The page can't be trashed while it's set here.
+     */
+    careerPage?: (number | null) | Page;
+    /**
+     * Pick the page that lists all posts. Post URLs don't change: they follow their category.
+     */
+    publicationPage?: (number | null) | Page;
+  };
+  /**
+   * Recorded with every form consent. Change it whenever the Privacy Policy changes in a way that affects consent, for example 2026-11.
+   */
+  privacyPolicyVersion: string;
+  brand?: {
+    /**
+     * Header on white, footer on light.
+     */
+    logoOnLight?: (number | null) | Media;
+    /**
+     * Transparent header over photos.
+     */
+    logoOnDark?: (number | null) | Media;
+    /**
+     * Fills {legalName} in the footer copyright.
+     */
+    legalName?: string | null;
+    /**
+     * Under the footer logo.
+     */
+    tagline?: string | null;
+    /**
+     * Footer contact block.
+     */
+    address?: string | null;
+  };
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  waLink?: string | null;
+  /**
+   * Changes apply to applications received after you save.
+   */
+  recruiterEmail?: string | null;
+  profile?: {
+    hubLabel?: string | null;
+    shortDescription?: string | null;
+    coverImage?: (number | null) | Media;
+    regions?:
+      | {
+          name: string;
+          id?: string | null;
+        }[]
+      | null;
+    mapPin?: {
+      x?: number | null;
+      y?: number | null;
+    };
+    /**
+     * Real-world position for the location map.
+     */
+    mapLocation?: {
+      latitude?: number | null;
+      longitude?: number | null;
+    };
+    /**
+     * Opened by the "Open Google Map" button.
+     */
+    googleMapsUrl?: string | null;
+  };
+  /**
+   * Each platform once per company. Used platforms stay listed but can't be picked.
+   */
+  socialLinks?:
+    | {
+        platform: "linkedin" | "instagram" | "facebook" | "youtube";
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  defaultSeo?: {
+    title?: string | null;
+    description?: string | null;
+    ogImage?: (number | null) | Media;
+  };
+  analyticsId?: string | null;
+  updatedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+
 export interface Page {
   id: number;
   tenant?: (number | null) | Tenant;
@@ -3958,4 +4052,469 @@ export interface PostListingBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: "postListing";
+}
+
+export interface Header {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  navItems?:
+    | {
+        type: "link" | "dropdown";
+        link?: {
+          type: "reference" | "internal" | "external";
+          newTab?: boolean | null;
+          /**
+           * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+           */
+          internalPath?: string | null;
+          /**
+           * A full address starting with https://
+           */
+          externalUrl?: string | null;
+          /**
+           * Follows the page or record if it is renamed or moved. Only published ones are offered.
+           */
+          reference?:
+            | ({
+                relationTo: "pages";
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: "shared-pages";
+                value: number | SharedPage;
+              } | null)
+            | ({
+                relationTo: "products";
+                value: number | Product;
+              } | null)
+            | ({
+                relationTo: "solutions";
+                value: number | Solution;
+              } | null)
+            | ({
+                relationTo: "jobs";
+                value: number | Job;
+              } | null)
+            | ({
+                relationTo: "posts";
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: "categories";
+                value: number | Category;
+              } | null);
+          label?: string | null;
+        };
+        label?: string | null;
+        children?:
+          | {
+              link: {
+                type: "reference" | "internal" | "external";
+                newTab?: boolean | null;
+                /**
+                 * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+                 */
+                internalPath?: string | null;
+                /**
+                 * A full address starting with https://
+                 */
+                externalUrl?: string | null;
+                /**
+                 * Follows the page or record if it is renamed or moved. Only published ones are offered.
+                 */
+                reference?:
+                  | ({
+                      relationTo: "pages";
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: "shared-pages";
+                      value: number | SharedPage;
+                    } | null)
+                  | ({
+                      relationTo: "products";
+                      value: number | Product;
+                    } | null)
+                  | ({
+                      relationTo: "solutions";
+                      value: number | Solution;
+                    } | null)
+                  | ({
+                      relationTo: "jobs";
+                      value: number | Job;
+                    } | null)
+                  | ({
+                      relationTo: "posts";
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: "categories";
+                      value: number | Category;
+                    } | null);
+                label?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only shows the icon. Site search isn't available yet.
+   */
+  showSearch?: boolean | null;
+  showLanguageSwitcher?: boolean | null;
+  cta?: {
+    /**
+     * Off: no button on the navbar. Turn on to set its text and link.
+     */
+    enabled?: boolean | null;
+    link?: {
+      type: "reference" | "internal" | "external";
+      newTab?: boolean | null;
+      /**
+       * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+       */
+      internalPath?: string | null;
+      /**
+       * A full address starting with https://
+       */
+      externalUrl?: string | null;
+      /**
+       * Follows the page or record if it is renamed or moved. Only published ones are offered.
+       */
+      reference?:
+        | ({
+            relationTo: "pages";
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: "shared-pages";
+            value: number | SharedPage;
+          } | null)
+        | ({
+            relationTo: "products";
+            value: number | Product;
+          } | null)
+        | ({
+            relationTo: "solutions";
+            value: number | Solution;
+          } | null)
+        | ({
+            relationTo: "jobs";
+            value: number | Job;
+          } | null)
+        | ({
+            relationTo: "posts";
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: "categories";
+            value: number | Category;
+          } | null);
+      label?: string | null;
+    };
+    style?: ("primary" | "light" | "text") | null;
+  };
+  updatedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+
+export interface Footer {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  ctaBand: {
+    eyebrow?: string | null;
+    /**
+     * Plain or italic only, to emphasise a word. Pasted bold, links or lists are turned into plain text.
+     */
+    heading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ("ltr" | "rtl") | null;
+        format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    buttons?:
+      | {
+          link: {
+            type: "reference" | "internal" | "external";
+            newTab?: boolean | null;
+            /**
+             * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+             */
+            internalPath?: string | null;
+            /**
+             * A full address starting with https://
+             */
+            externalUrl?: string | null;
+            /**
+             * Follows the page or record if it is renamed or moved. Only published ones are offered.
+             */
+            reference?:
+              | ({
+                  relationTo: "pages";
+                  value: number | Page;
+                } | null)
+              | ({
+                  relationTo: "shared-pages";
+                  value: number | SharedPage;
+                } | null)
+              | ({
+                  relationTo: "products";
+                  value: number | Product;
+                } | null)
+              | ({
+                  relationTo: "solutions";
+                  value: number | Solution;
+                } | null)
+              | ({
+                  relationTo: "jobs";
+                  value: number | Job;
+                } | null)
+              | ({
+                  relationTo: "posts";
+                  value: number | Post;
+                } | null)
+              | ({
+                  relationTo: "categories";
+                  value: number | Category;
+                } | null);
+            label?: string | null;
+          };
+          style: "primary" | "light" | "text";
+          id?: string | null;
+        }[]
+      | null;
+    primaryButton: {
+      type: "reference" | "internal" | "external";
+      newTab?: boolean | null;
+      /**
+       * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+       */
+      internalPath?: string | null;
+      /**
+       * A full address starting with https://
+       */
+      externalUrl?: string | null;
+      /**
+       * Follows the page or record if it is renamed or moved. Only published ones are offered.
+       */
+      reference?:
+        | ({
+            relationTo: "pages";
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: "shared-pages";
+            value: number | SharedPage;
+          } | null)
+        | ({
+            relationTo: "products";
+            value: number | Product;
+          } | null)
+        | ({
+            relationTo: "solutions";
+            value: number | Solution;
+          } | null)
+        | ({
+            relationTo: "jobs";
+            value: number | Job;
+          } | null)
+        | ({
+            relationTo: "posts";
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: "categories";
+            value: number | Category;
+          } | null);
+      label?: string | null;
+    };
+    secondaryButton: {
+      type: "reference" | "internal" | "external";
+      newTab?: boolean | null;
+      /**
+       * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+       */
+      internalPath?: string | null;
+      /**
+       * A full address starting with https://
+       */
+      externalUrl?: string | null;
+      /**
+       * Follows the page or record if it is renamed or moved. Only published ones are offered.
+       */
+      reference?:
+        | ({
+            relationTo: "pages";
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: "shared-pages";
+            value: number | SharedPage;
+          } | null)
+        | ({
+            relationTo: "products";
+            value: number | Product;
+          } | null)
+        | ({
+            relationTo: "solutions";
+            value: number | Solution;
+          } | null)
+        | ({
+            relationTo: "jobs";
+            value: number | Job;
+          } | null)
+        | ({
+            relationTo: "posts";
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: "categories";
+            value: number | Category;
+          } | null);
+      label?: string | null;
+    };
+  };
+  /**
+   * Drag to reorder.
+   */
+  linkColumns?:
+    | {
+        title: string;
+        links?:
+          | {
+              link: {
+                type: "reference" | "internal" | "external";
+                newTab?: boolean | null;
+                /**
+                 * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+                 */
+                internalPath?: string | null;
+                /**
+                 * A full address starting with https://
+                 */
+                externalUrl?: string | null;
+                /**
+                 * Follows the page or record if it is renamed or moved. Only published ones are offered.
+                 */
+                reference?:
+                  | ({
+                      relationTo: "pages";
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: "shared-pages";
+                      value: number | SharedPage;
+                    } | null)
+                  | ({
+                      relationTo: "products";
+                      value: number | Product;
+                    } | null)
+                  | ({
+                      relationTo: "solutions";
+                      value: number | Solution;
+                    } | null)
+                  | ({
+                      relationTo: "jobs";
+                      value: number | Job;
+                    } | null)
+                  | ({
+                      relationTo: "posts";
+                      value: number | Post;
+                    } | null)
+                  | ({
+                      relationTo: "categories";
+                      value: number | Category;
+                    } | null);
+                label?: string | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The company logo comes from Company settings. The holding logo below is shown with the “Part of” label.
+   */
+  brand?: {
+    description?: string | null;
+  };
+  contact?: {
+    /**
+     * Phone, email and address come from Company settings.
+     */
+    show?: boolean | null;
+  };
+  partOf?: {
+    /**
+     * Hidden on the site. Turn on to show a parent-company logo.
+     */
+    enabled?: boolean | null;
+    label?: string | null;
+    logo?: (number | null) | Media;
+    link?: {
+      type: "reference" | "internal" | "external";
+      newTab?: boolean | null;
+      /**
+       * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
+       */
+      internalPath?: string | null;
+      /**
+       * A full address starting with https://
+       */
+      externalUrl?: string | null;
+      /**
+       * Follows the page or record if it is renamed or moved. Only published ones are offered.
+       */
+      reference?:
+        | ({
+            relationTo: "pages";
+            value: number | Page;
+          } | null)
+        | ({
+            relationTo: "shared-pages";
+            value: number | SharedPage;
+          } | null)
+        | ({
+            relationTo: "products";
+            value: number | Product;
+          } | null)
+        | ({
+            relationTo: "solutions";
+            value: number | Solution;
+          } | null)
+        | ({
+            relationTo: "jobs";
+            value: number | Job;
+          } | null)
+        | ({
+            relationTo: "posts";
+            value: number | Post;
+          } | null)
+        | ({
+            relationTo: "categories";
+            value: number | Category;
+          } | null);
+      label?: string | null;
+    };
+  };
+  /**
+   * Use {year} for the current year and {legalName} for the company's legal name from Company settings, e.g. Copyright © {year} {legalName}. All Rights Reserved.
+   */
+  copyright?: string | null;
+  updatedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
 }

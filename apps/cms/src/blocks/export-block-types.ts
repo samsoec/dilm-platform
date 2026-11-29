@@ -10,9 +10,14 @@ const root = path.resolve(
   "../..",
 );
 const source = await readFile(path.join(root, "src/payload-types.ts"), "utf8");
-const names = pageBlocks.flatMap((block) =>
-  block.interfaceName ? [block.interfaceName] : [],
-);
+const names = [
+  ...pageBlocks.flatMap((block) =>
+    block.interfaceName ? [block.interfaceName] : [],
+  ),
+  "Header",
+  "Footer",
+  "TenantSetting",
+];
 await writeFile(
   path.join(root, "../../packages/shared-types/src/blocks.generated.ts"),
   extractBlockTypes(source, names),

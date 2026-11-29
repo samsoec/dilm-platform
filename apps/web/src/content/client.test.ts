@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SiteScope } from "@dilm/shared-types";
+import {
+  emptySiteLayout,
+  siteEndpointPath,
+  type SiteScope,
+} from "@dilm/shared-types";
 
 const unstableCache = vi.fn(
   (fn: () => Promise<unknown>, ...rest: [string[], { tags: string[] }]) => (
@@ -14,8 +18,9 @@ vi.mock("next/cache", () => ({
 }));
 
 import { ContentError } from "./errors";
-import { readSite, readTenant } from "./client";
+import { getLayout, readSite, readTenant } from "./client";
 import {
+  defaultFixtures,
   fixtureKey,
   fixtureTransport,
   selectTransport,
@@ -166,5 +171,29 @@ describe("selectTransport", () => {
       fetcher as unknown as typeof fetch,
     )("/api/site/tenant", { signal: new AbortController().signal });
     expect(await response.text()).toMatch(/^AWS4-HMAC-SHA256 /);
+  });
+});
+
+describe("getLayout", () => {
+  beforeEach(() => unstableCache.mockClear());
+
+  it("returns header, footer and brand, tagged by tenant", async () => {
+    const transport = vi.fn<Transport>(
+      fixtureTransport({
+        [fixtureKey("layout", scope)]: { ...scope, ...emptySiteLayout() },
+      }),
+    );
+    expect(await getLayout("likutelaga", "en", { transport })).toEqual(
+      emptySiteLayout(),
+    );
+    expect(transport.mock.calls[0]![0]).toBe(siteEndpointPath("layout", scope));
+    expect(unstableCache.mock.calls[0]![2].tags).toContain("layout:likutelaga");
+  });
+
+  it("has a default fixture for every tenant and locale", async () => {
+    const transport = fixtureTransport(defaultFixtures());
+    expect(await getLayout("indoacid", "id", { transport })).toEqual(
+      emptySiteLayout(),
+    );
   });
 });
