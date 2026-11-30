@@ -63,7 +63,7 @@ const PAINT: Record<ButtonKind, Record<ButtonVariant, Paint>> = {
 const BASE =
   "inline-flex items-center justify-center gap-xlarge rounded-xlarge text-action-1 transition-interactive focus-visible:outline-solid focus-visible:outline-(length:--spacing-small) focus-visible:outline-offset-(--spacing-small)";
 
-const WHOLE_PIXEL_WIDTH = "w-[calc-size(max-content,round(up,size,1px))]";
+const WHOLE_PIXEL_WIDTH = "w-[calc-size(fit-content,round(up,size,1px))]";
 
 const BOXED = "min-h-8xlarge px-xxxlarge py-xlarge";
 

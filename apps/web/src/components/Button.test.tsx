@@ -1,4 +1,3 @@
-import { BUTTON_STYLES } from "@dilm/shared-types";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -85,7 +84,11 @@ describe("IconButton", () => {
 
 describe("CMS button styles", () => {
   it("maps every style to a Figma variant", () => {
-    expect(Object.keys(CMS_BUTTON_APPEARANCE)).toEqual([...BUTTON_STYLES]);
+    expect(CMS_BUTTON_APPEARANCE).toEqual({
+      primary: { kind: "primary", variant: "default" },
+      light: { kind: "primary", variant: "invert" },
+      text: { kind: "link", variant: "invert" },
+    });
   });
 });
 
