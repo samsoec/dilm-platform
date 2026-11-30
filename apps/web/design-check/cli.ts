@@ -9,6 +9,7 @@ import { chromium } from "@playwright/test";
 
 import { UI_GALLERY_ENV, UI_GALLERY_PATH } from "../src/gallery/enabled";
 
+import { writeBrandImages } from "./brandImages";
 import { buildReport, failureLine, resultLine } from "./report";
 import { checkTarget } from "./runner";
 import {
@@ -32,7 +33,8 @@ focus states, and overflow and overlap at 768, 1024 and 1280.
 
 Writes apps/web/design-report/design-report.json with diff images beside it.
 Packs are read from DESIGN_PACKS_DIR, else docs/design/figma of this checkout,
-else of the main worktree. First run: install the browser with
+else of the main worktree. Brand images are cropped from their assets/brand
+folder into public/media (gitignored). First run: install the browser with
 pnpm --filter @dilm/web exec playwright install chromium.
 
 Exits 0 when nothing fails, 1 when a check fails, 2 when it cannot run.
@@ -140,6 +142,10 @@ export async function main(
   }));
 
   if (selected.length > 0) {
+    writeBrandImages(
+      path.join(packsDir, "assets/brand"),
+      path.join(appDir, "public/media"),
+    );
     if (!args.includes("--no-build")) build();
     const port = await freePort();
     const server = spawn(next, ["start", "--port", String(port)], {
