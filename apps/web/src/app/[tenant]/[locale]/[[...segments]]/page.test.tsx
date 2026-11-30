@@ -63,6 +63,8 @@ async function cms(input: string | URL) {
         links: {},
         breadcrumbs: [],
         redirectTo: found.redirectTo ?? null,
+        companies: {},
+        currentCompanyId: null,
       },
       tags: [],
     },

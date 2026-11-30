@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PRIVACY_POLICY_VERSION_START } from "./consent/privacyPolicyVersion";
 import { findPublished, readSiteJob, readSiteTenant } from "./siteApi";
 import { readSiteLayout } from "./siteLayout";
-import { readSiteRoute } from "./siteRoute";
+import { SITE_ROUTE_MAX_READS, readSiteRoute } from "./siteRoute";
 import { seedTenants } from "./seed/tenants";
 
 const PDF = Buffer.from(
@@ -518,6 +518,92 @@ describe.skipIf(!database)(
         draft: true,
       });
       expect(preview!.context.links).toHaveProperty(`products:${product.id}`);
+    });
+
+    it("returns public company details in at most the read limit", async () => {
+      const settings = await payload.find({
+        collection: "tenant-settings",
+        where: { tenant: { equals: tenantId.duniakimia } },
+        overrideAccess: true,
+      });
+      const cover = await payload.create({
+        collection: "media",
+        data: { tenant: tenantId.duniakimia, alt: "Cover" } as never,
+        file: {
+          data: PNG,
+          mimetype: "image/png",
+          name: "cover.png",
+          size: PNG.length,
+        },
+        overrideAccess: true,
+      });
+      const save = (data: object, locale: "en" | "id" = "en") =>
+        payload.update({
+          collection: "tenant-settings",
+          id: settings.docs[0]!.id,
+          data: data as never,
+          locale,
+          overrideAccess: true,
+        });
+      await save({
+        brand: { legalName: "PT Dunia", address: "Main street" },
+        contactEmail: "hello@example.test",
+        recruiterEmail: "recruiter@example.test",
+        profile: {
+          coverImage: cover.id,
+          mapLocation: { latitude: -7.2, longitude: 112.7 },
+        },
+      });
+      await save(
+        { siteName: "Situs Dunia", brand: { address: "Jalan utama" } },
+        "id",
+      );
+      await payload.create({
+        collection: "shared-pages",
+        data: {
+          title: "Companies",
+          slug: "companies",
+          _status: "published",
+          layout: [
+            {
+              blockType: "entityContacts",
+              heading: { align: "center" },
+              source: "others",
+            },
+          ],
+        } as never,
+        overrideAccess: true,
+      });
+
+      const find = vi.spyOn(payload, "find");
+      const page = await readSiteRoute(
+        payload,
+        { tenant: "likutelaga", locale: "id" },
+        "/companies",
+      );
+      expect(
+        find.mock.calls.filter(
+          ([args]) => !(args as { currentDepth?: number }).currentDepth,
+        ).length,
+      ).toBeLessThanOrEqual(SITE_ROUTE_MAX_READS);
+      find.mockRestore();
+
+      const others = [tenantId.duniakimia, tenantId.indoacid].sort(
+        (a, b) => a! - b!,
+      );
+      expect(page!.layout[0]).toMatchObject({ entities: others });
+      expect(
+        page!.context.companies[String(tenantId.duniakimia)],
+      ).toMatchObject({
+        slug: "duniakimia",
+        brand: { legalName: "PT Dunia", address: "Jalan utama" },
+        contact: { email: "hello@example.test" },
+        profile: {
+          coverImage: { alt: "Cover" },
+          mapLocation: { latitude: -7.2, longitude: 112.7 },
+        },
+      });
+      expect(JSON.stringify(page)).not.toContain("recruiter");
     });
 
     it("lists only published, non-trashed IR documents of the tenant and locale", async () => {

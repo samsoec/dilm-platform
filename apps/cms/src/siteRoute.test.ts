@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { signPreviewToken } from "@dilm/runtime-config/preview";
 import { SITE_PREVIEW_HEADER, sitePreviewSubject } from "@dilm/shared-types";
 
-import { readSiteRedirect, readSiteRoute } from "./siteRoute";
+import {
+  SITE_ROUTE_MAX_READS,
+  readSiteRedirect,
+  readSiteRoute,
+} from "./siteRoute";
 import { handleSiteRedirect, handleSiteRoute } from "./siteRouteRequest";
 
 type Doc = Record<string, unknown>;
@@ -55,7 +59,10 @@ function matches(doc: Doc, where: Doc): boolean {
   return Object.entries(where).every(([key, clause]) => {
     if (key === "and") return (clause as Doc[]).every((c) => matches(doc, c));
     if (key === "or") return (clause as Doc[]).some((c) => matches(doc, c));
-    const value = valueAt(doc, key);
+    const value =
+      key === "tenant"
+        ? (valueAt(doc, "tenant.id") ?? doc.tenant)
+        : valueAt(doc, key);
     const rule = clause as Doc;
     if ("exists" in rule) return Boolean(value) === rule.exists;
     if ("in" in rule) return (rule.in as unknown[]).includes(value);
@@ -295,6 +302,140 @@ describe("readSiteRoute", () => {
     expect(
       await readSiteRoute(payload, scope, "/new", { draft: true }),
     ).toMatchObject({ kind: "page" });
+  });
+});
+
+describe("readSiteRoute company sections", () => {
+  const indoacid = {
+    id: 3,
+    slug: "indoacid",
+    name: "Indonesian Acids",
+    domain: "indonesianacidsindustry.com",
+  };
+  const tenants = [
+    { ...liku, name: "Liku Telaga" },
+    { ...dku, name: "Dunia Kimia" },
+    indoacid,
+  ];
+  const logo = { id: 90, alt: "Logo", url: "/logo.png" };
+  const settings = [1, 2, 3].map((id) => ({
+    tenant: { id },
+    brand: {
+      legalName: `PT ${id}`,
+      address: " ",
+      logoOnLight: logo,
+      logoOnDark: { ...logo, deletedAt: "2026-01-01" },
+    },
+    contactEmail: `hello${id}@example.test`,
+    recruiterEmail: "recruiter@example.test",
+    updatedBy: { email: "editor@example.test" },
+    profile: { mapLocation: { latitude: id, longitude: id } },
+  }));
+  const sections = (layout: Doc[], over: Record<string, Doc[]> = {}) => {
+    const page = {
+      id: 11,
+      path: "/group",
+      _status: "published",
+      layout,
+    };
+    return world({
+      routes: [route("shared-pages", page, "/group")],
+      "shared-pages": [page],
+      tenants,
+      "tenant-settings": settings,
+      ...over,
+    });
+  };
+  const read = (payload: Payload) => readSiteRoute(payload, scope, "/group");
+
+  it("returns the details of the picked companies", async () => {
+    const { payload } = sections([
+      { blockType: "groupShowcase", entities: [3, 2, 99] },
+    ]);
+    const found = await read(payload);
+    expect(found!.layout[0]).toMatchObject({ entities: [3, 2] });
+    expect(Object.keys(found!.context.companies)).toEqual(["2", "3"]);
+    expect(found!.context.companies["2"]).toEqual({
+      id: 2,
+      slug: "duniakimia",
+      name: "Dunia Kimia",
+      domain: "duniakimiautama.com",
+      brand: {
+        legalName: "PT 2",
+        address: null,
+        logoOnLight: expect.objectContaining({ id: 90, url: "/logo.png" }),
+        logoOnDark: null,
+      },
+      contact: { email: "hello2@example.test", phone: null, waLink: null },
+      profile: {
+        coverImage: null,
+        mapLocation: { latitude: 2, longitude: 2 },
+        googleMapsUrl: null,
+      },
+    });
+    expect(JSON.stringify(found)).not.toMatch(/recruiter|editor@/);
+  });
+
+  it("lists every other company for the others source", async () => {
+    const { payload } = sections([
+      { blockType: "entityContacts", source: "others", entities: [] },
+    ]);
+    const found = await read(payload);
+    expect(found!.layout[0]).toMatchObject({ entities: [2, 3] });
+    expect(Object.keys(found!.context.companies)).toEqual(["2", "3"]);
+  });
+
+  it("keeps hand-picked contacts as picked", async () => {
+    const { payload } = sections([
+      { blockType: "entityContacts", source: "manual", entities: [1] },
+    ]);
+    expect((await read(payload))!.layout[0]).toMatchObject({ entities: [1] });
+  });
+
+  it("shows the viewed company where none is picked", async () => {
+    const { payload } = sections([
+      { blockType: "locationMap" },
+      { blockType: "locationMap", entity: 3 },
+      { blockType: "contactInquiry" },
+    ]);
+    const found = await read(payload);
+    expect(found!.layout).toMatchObject([
+      { entity: 1 },
+      { entity: 3 },
+      { blockType: "contactInquiry" },
+    ]);
+    expect(found!.context.currentCompanyId).toBe(1);
+    expect(Object.keys(found!.context.companies)).toEqual(["1", "3"]);
+  });
+
+  it("asks for settings in the requested language through site access", async () => {
+    const { payload, find } = sections([{ blockType: "contactInquiry" }]);
+    await readSiteRoute(payload, { ...scope, locale: "en" }, "/group");
+    expect(find.mock.calls.at(-1)?.[0]).toMatchObject({
+      collection: "tenant-settings",
+      locale: "en",
+      fallbackLocale: "en",
+      overrideAccess: false,
+      select: expect.not.objectContaining({ recruiterEmail: true }),
+    });
+  });
+
+  it("stays within the read limit for the heaviest page", async () => {
+    const layout = [
+      { blockType: "groupShowcase", entities: [1, 2, 3] },
+      { blockType: "entityContacts", source: "others" },
+      { blockType: "locationMap" },
+      { blockType: "contactInquiry" },
+    ];
+    const { payload, find } = world({
+      "shared-detail-templates": [
+        { id: 1, recordType: "product", _status: "published", layout },
+      ],
+      tenants,
+      "tenant-settings": settings,
+    });
+    await readSiteRoute(payload, scope, "/our-products/p1");
+    expect(find).toHaveBeenCalledTimes(SITE_ROUTE_MAX_READS);
   });
 });
 

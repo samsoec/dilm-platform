@@ -115,6 +115,19 @@ async function resolveHrefs(
   return hrefs;
 }
 
+export function toSiteMedia({
+  id,
+  alt,
+  url,
+  filename,
+  mimeType,
+  width,
+  height,
+  sizes,
+}: Media): SiteMedia {
+  return { id, alt, url, filename, mimeType, width, height, sizes };
+}
+
 async function readMedia(
   payload: Payload,
   scope: SiteScope,
@@ -139,9 +152,7 @@ async function readMedia(
         ).docs;
   return (ref) => {
     const doc = docs.find((candidate) => String(candidate.id) === idOf(ref));
-    if (!doc) return null;
-    const { id, alt, url, filename, mimeType, width, height, sizes } = doc;
-    return { id, alt, url, filename, mimeType, width, height, sizes };
+    return doc ? toSiteMedia(doc) : null;
   };
 }
 
