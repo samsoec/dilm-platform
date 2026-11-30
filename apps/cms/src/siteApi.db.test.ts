@@ -606,6 +606,194 @@ describe.skipIf(!database)(
       expect(JSON.stringify(page)).not.toContain("recruiter");
     });
 
+    it("fills automatic lists within the read limit", async () => {
+      const create = (collection: string, data: object, draft = false) =>
+        payload.create({
+          collection,
+          data: { _status: draft ? "draft" : "published", ...data },
+          draft,
+          overrideAccess: true,
+        } as never) as unknown as Promise<{ id: number }>;
+      const own = tenantId.likutelaga;
+      const solutionsPage = await create("shared-pages", {
+        title: "Our Solutions",
+        slug: "our-solutions",
+      });
+      await payload.updateGlobal({
+        slug: "site-routing",
+        data: { solutionsPage: solutionsPage.id } as never,
+        overrideAccess: true,
+      });
+      const careers = await create("pages", {
+        tenant: own,
+        title: "Careers",
+        slug: "careers",
+      });
+      const settings = await payload.find({
+        collection: "tenant-settings",
+        where: { tenant: { equals: own } },
+        overrideAccess: true,
+      });
+      await payload.update({
+        collection: "tenant-settings",
+        id: settings.docs[0]!.id,
+        data: { routing: { careerPage: careers.id } } as never,
+        overrideAccess: true,
+      });
+      await create("products", {
+        tenant: tenantId.duniakimia,
+        name: "Listed product",
+        slug: "listed-product",
+      });
+      await create(
+        "products",
+        { tenant: own, name: "Draft product", slug: "draft-product" },
+        true,
+      );
+      await create("solutions", {
+        tenant: own,
+        name: "Listed solution",
+        slug: "listed-solution",
+      });
+      const job = (title: string, more: object = {}) =>
+        create("jobs", {
+          tenant: own,
+          title,
+          slug: title.toLowerCase().replaceAll(" ", "-"),
+          ...more,
+        });
+      const older = await job("Older role", {
+        postedDate: "2025-01-01T00:00:00.000Z",
+        department: "Lab",
+        location: "Gresik",
+      });
+      const newer = await job("Newer role", {
+        postedDate: "2025-02-01T00:00:00.000Z",
+      });
+      await job("Closed role", { status: "closed" });
+      await job("Expired role", { closingDate: "2025-01-01T00:00:00.000Z" });
+      await create("jobs", {
+        tenant: tenantId.duniakimia,
+        title: "Foreign role",
+        slug: "foreign-role",
+      });
+      const topic = await create("categories", {
+        name: "Topic",
+        slug: "topic",
+      });
+      const aside = await create("categories", {
+        name: "Aside",
+        slug: "aside",
+      });
+      const story = (title: string, category: number, day: string) =>
+        create("posts", {
+          tenant: own,
+          title,
+          slug: title.toLowerCase().replaceAll(" ", "-"),
+          primaryCategory: category,
+          publishedAt: `2030-01-${day}T00:00:00.000Z`,
+        });
+      await story("Topic old", topic.id, "01");
+      await story("Topic new", topic.id, "02");
+      await story("Aside newest", aside.id, "03");
+      await create("posts", {
+        tenant: tenantId.duniakimia,
+        title: "Foreign story",
+        slug: "foreign-story",
+        primaryCategory: topic.id,
+        publishedAt: "2031-01-01T00:00:00.000Z",
+      });
+      const latest = {
+        blockType: "postShowcase",
+        heading: { align: "center" },
+        source: "latest",
+        layout: "carousel",
+      };
+      await create("pages", {
+        tenant: own,
+        title: "Lists",
+        slug: "lists",
+        layout: [
+          {
+            blockType: "productShowcase",
+            heading: { align: "center" },
+            source: "all",
+            cardStyle: "imageCard",
+          },
+          {
+            blockType: "solutionShowcase",
+            heading: { align: "center" },
+            source: "all",
+            cardStyle: "imageCard",
+          },
+          {
+            blockType: "jobShowcase",
+            heading: { align: "center" },
+            source: "latest",
+            limit: 1,
+          },
+          { blockType: "jobListing", heading: { align: "left" } },
+          { ...latest, limit: 2 },
+          { ...latest, limit: 1, categories: [topic.id] },
+        ],
+      });
+
+      const find = vi.spyOn(payload, "find");
+      const page = await readSiteRoute(
+        payload,
+        { tenant: "likutelaga", locale: "id" },
+        "/lists",
+      );
+      expect(
+        find.mock.calls.filter(
+          ([args]) => !(args as { currentDepth?: number }).currentDepth,
+        ).length,
+      ).toBeLessThanOrEqual(SITE_ROUTE_MAX_READS);
+      find.mockRestore();
+
+      const [products, solutions, showcase, listing, two, one] = page!
+        .layout as unknown as { items: Record<string, unknown>[] }[];
+      const names = products!.items.map((item) => item.name);
+      expect(names).toContain("Listed product");
+      expect(names).not.toContain("Draft product");
+      expect(solutions!.items.map((item) => item.name)).toEqual([
+        "Listed solution",
+      ]);
+      expect(showcase!.items.map((item) => item.id)).toEqual([newer.id]);
+      expect(listing!.items.map((item) => item.id)).toEqual([
+        newer.id,
+        older.id,
+      ]);
+      expect(listing!.items[1]).toMatchObject({
+        title: "Older role",
+        department: "Lab",
+        location: "Gresik",
+      });
+      const titles = (items: Record<string, unknown>[]) =>
+        items
+          .map((item) => (item.doc as { value: { title: string } }).value)
+          .map((post) => post.title);
+      expect(titles(two!.items)).toEqual(["Aside newest", "Topic new"]);
+      expect(titles(one!.items)).toEqual(["Topic new"]);
+      expect(page!.context.links).toHaveProperty(
+        `jobs:${newer.id}`,
+        "/careers/newer-role",
+      );
+      const routes = await payload.find({
+        collection: "routes",
+        where: { path: { equals: "/lists" } },
+        overrideAccess: true,
+      });
+      expect(routes.docs[0]!.refs).toEqual(
+        expect.arrayContaining([
+          "list:jobs",
+          "list:posts",
+          "list:products",
+          "list:solutions",
+        ]),
+      );
+    });
+
     it("lists only published, non-trashed IR documents of the tenant and locale", async () => {
       await createIr("likutelaga", "Live", "published");
       await createIr("likutelaga", "Draft only", "draft");

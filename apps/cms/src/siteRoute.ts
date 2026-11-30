@@ -33,13 +33,14 @@ import { REDIRECTS_SLUG } from "./redirects";
 import { cardFor, type RecordCollection, type RecordDoc } from "./recordCards";
 import { ROUTABLE_COLLECTIONS, type RoutableCollection } from "./routeIndex";
 import { withCompanies } from "./siteCompanies";
+import { withLists } from "./siteLists";
 import {
   heroCrumbs,
   highlightDocs,
   type BasePageCrumb,
 } from "./templateRender";
 
-export const SITE_ROUTE_MAX_READS = 5;
+export const SITE_ROUTE_MAX_READS = 10;
 
 type Data = Record<string, unknown>;
 
@@ -590,10 +591,26 @@ export async function readSiteRoute(
     collection === "posts"
       ? withoutCurrentPost(rows as unknown[], doc.id as Ref)
       : (rows as unknown[]);
+  const filled = await withLists({
+    payload,
+    scope,
+    layout: record
+      ? (withTokens(shown, doc, scope.locale) as unknown[])
+      : shown,
+    current: { collection, id: hit.id },
+    populate: SITE_ROUTE_POPULATE,
+    shape: (listed, target) =>
+      shapeRelation(
+        shaping,
+        { type: "relationship", name: "items", relationTo: listed },
+        target,
+        0,
+      ),
+  });
   const { layout, companies, currentCompanyId } = await withCompanies(
     payload,
     scope,
-    record ? (withTokens(shown, doc, scope.locale) as unknown[]) : shown,
+    filled,
   );
 
   const breadcrumbs =

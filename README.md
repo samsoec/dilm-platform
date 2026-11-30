@@ -1126,9 +1126,18 @@ at the path, or when a record has no published detail template (the CMS logs
 that one). The answer holds the document, the blocks to render, the tags to
 revalidate it by, and a context: `links` maps `collection:id` to the address of
 every page and record the blocks may show. A hand-picked record with no
-address is left out of its list. Blocks that fill themselves (`latest`, `all`
-and listings) carry no records in this answer, and a post's breadcrumbs don't
-yet start at the Publication page.
+address is left out of its list. Sections set to `latest` or `all`, and the
+job listing, arrive with their cards in `items`: published records with an
+address only. Product and solution lists hold up to 100 records from every
+company in their set order; job and post lists hold the viewed company's own,
+newest first, without the record being read. The post listing carries no
+records yet, and a post's breadcrumbs don't yet start at the Publication page.
+
+One page costs at most `SITE_ROUTE_MAX_READS` (10) database reads, however many
+lists it has. Publishing, changing or removing a record refreshes the pages and
+templates that list it. A page is known to hold a list from the moment it is
+saved with one, and a job that passes its closing date without a save stays on
+cached pages until the daily cache expiry.
 
 A draft read (`draft: true`) is never cached and needs `PREVIEW_SECRET` set to
 the same value in both apps: the web client signs each request and the CMS

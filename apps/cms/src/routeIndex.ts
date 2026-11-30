@@ -10,6 +10,7 @@ import {
   type Where,
 } from "payload";
 
+import { LIST_REF, listedCollections } from "./automaticLists";
 import { pageBlocks } from "./blocks";
 import { attachedDocumentIds } from "./postAttachments";
 import type { LinkData } from "./fields/link";
@@ -166,7 +167,12 @@ export function routeRows(
           .map((id) => refKey("documents", id))
           .sort()
       : servesLayout(doc)
-        ? extractRefs(doc.layout, blocks)
+        ? [
+            ...extractRefs(doc.layout, blocks),
+            ...listedCollections(doc.layout).map((listed) =>
+              refKey(LIST_REF, listed),
+            ),
+          ].sort()
         : [];
   const paths =
     typeof doc.path === "string" ? { [localeCodes()[0]]: doc.path } : doc.path;

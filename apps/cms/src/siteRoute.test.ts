@@ -66,6 +66,9 @@ function matches(doc: Doc, where: Doc): boolean {
     const rule = clause as Doc;
     if ("exists" in rule) return Boolean(value) === rule.exists;
     if ("in" in rule) return (rule.in as unknown[]).includes(value);
+    if ("greater_than" in rule) {
+      return String(value) > String(rule.greater_than);
+    }
     return String(value) === String(rule.equals);
   });
 }
@@ -422,6 +425,12 @@ describe("readSiteRoute company sections", () => {
 
   it("stays within the read limit for the heaviest page", async () => {
     const layout = [
+      { blockType: "productShowcase", source: "all" },
+      { blockType: "solutionShowcase", source: "all" },
+      { blockType: "jobListing" },
+      { blockType: "jobShowcase", source: "latest" },
+      { blockType: "postShowcase", source: "latest", categories: [70] },
+      { blockType: "postShowcase", source: "latest" },
       { blockType: "groupShowcase", entities: [1, 2, 3] },
       { blockType: "entityContacts", source: "others" },
       { blockType: "locationMap" },
@@ -433,9 +442,156 @@ describe("readSiteRoute company sections", () => {
       ],
       tenants,
       "tenant-settings": settings,
+      posts: [
+        {
+          id: 50,
+          path: "/category/news/hello",
+          _status: "published",
+          tenant: liku,
+        },
+      ],
     });
     await readSiteRoute(payload, scope, "/our-products/p1");
     expect(find).toHaveBeenCalledTimes(SITE_ROUTE_MAX_READS);
+  });
+});
+
+describe("readSiteRoute automatic lists", () => {
+  type Listed = { items: (Doc & { doc?: { value: Doc } })[] };
+
+  const job = (id: number, over: Doc = {}) => ({
+    id,
+    title: `Job ${id}`,
+    path: `/career/j${id}`,
+    status: "open",
+    _status: "published",
+    tenant: liku,
+    ...over,
+  });
+  const post = (id: number, category: number, over: Doc = {}) => ({
+    id,
+    title: `Post ${id}`,
+    path: `/category/news/p${id}`,
+    primaryCategory: category,
+    _status: "published",
+    tenant: liku,
+    ...over,
+  });
+  const page = (layout: Doc[], over: Record<string, Doc[]> = {}) => {
+    const doc = {
+      id: 12,
+      path: "/lists",
+      _status: "published",
+      layout,
+    };
+    return world({
+      routes: [route("shared-pages", doc, "/lists")],
+      "shared-pages": [doc],
+      ...over,
+    });
+  };
+  const listsOf = async (payload: Payload, path = "/lists") =>
+    (await readSiteRoute(payload, scope, path))!.layout as unknown as Listed[];
+  const ids = (list: Listed) => list.items.map((item) => item.id);
+
+  it("fills every product and solution, published and addressed", async () => {
+    const { payload } = page(
+      [
+        { blockType: "productShowcase", source: "all" },
+        { blockType: "solutionShowcase", source: "all" },
+        { blockType: "productShowcase", source: "manual", items: [] },
+      ],
+      {
+        products: [
+          product(1),
+          product(2, { _status: "draft" }),
+          product(3, { path: "" }),
+          product(4, { tenant: dku }),
+        ],
+      },
+    );
+    const [products, solutions, manual] = await listsOf(payload);
+    expect(ids(products!)).toEqual([1, 4]);
+    expect(ids(solutions!)).toEqual([25]);
+    expect(manual!.items).toEqual([]);
+  });
+
+  it("lists every open job of the company", async () => {
+    const jobs = [
+      ...Array.from({ length: 12 }, (_, index) => job(index + 1)),
+      job(20, { status: "closed" }),
+      job(21, { closingDate: "2000-01-01T00:00:00.000Z" }),
+      job(22, { tenant: dku }),
+      job(23, { _status: "draft" }),
+      job(24, { path: "" }),
+    ];
+    const { payload } = page(
+      [
+        { blockType: "jobListing" },
+        { blockType: "jobShowcase", source: "latest", limit: 2 },
+      ],
+      { jobs },
+    );
+    const [listing, showcase] = await listsOf(payload);
+    expect(ids(listing!)).toEqual(jobs.slice(0, 12).map((entry) => entry.id));
+    expect(ids(showcase!)).toEqual([1, 2]);
+  });
+
+  it("leaves the job being read out of other opportunities", async () => {
+    const { payload } = world({
+      jobs: [job(30, { path: "/career/engineer" }), job(31), job(32)],
+      "detail-templates": [
+        {
+          id: 3,
+          recordType: "job",
+          tenant: liku,
+          _status: "published",
+          layout: [{ blockType: "jobShowcase", source: "latest" }],
+        },
+      ],
+    });
+    const [others] = await listsOf(payload, "/career/engineer");
+    expect(ids(others!)).toEqual([31, 32]);
+  });
+
+  it("gives each latest-post section its own categories and count", async () => {
+    const { payload } = page(
+      [
+        { blockType: "postShowcase", source: "latest", limit: 2 },
+        { blockType: "postShowcase", source: "latest", categories: [71] },
+      ],
+      {
+        posts: [
+          post(1, 70),
+          post(2, 71),
+          post(3, 70),
+          post(4, 71, { tenant: dku }),
+          post(5, 71, { _status: "draft" }),
+          post(6, 71, { path: "" }),
+        ],
+      },
+    );
+    const [latest, picked] = await listsOf(payload);
+    expect(latest!.items.map((item) => item.doc!.value.id)).toEqual([1, 2]);
+    expect(picked!.items.map((item) => item.doc!.value.id)).toEqual([2]);
+  });
+
+  it("asks for the lists as a visitor, in the requested language", async () => {
+    const { payload, find } = page([{ blockType: "jobListing" }]);
+    await readSiteRoute(payload, scope, "/lists");
+    expect(find.mock.calls.at(-1)?.[0]).toMatchObject({
+      collection: "jobs",
+      locale: "en",
+      fallbackLocale: "en",
+      draft: false,
+      overrideAccess: false,
+      select: {
+        title: true,
+        department: true,
+        jobType: true,
+        location: true,
+      },
+    });
   });
 });
 
