@@ -1,6 +1,11 @@
 export const en = {
   nav: {
     skipToContent: "Skip to content",
+    breadcrumb: "Breadcrumb",
+    pagination: "Pagination",
+    previousPage: "Previous page",
+    nextPage: "Next page",
+    language: "Language",
   },
   errors: {
     notFoundTitle: "Page not found",

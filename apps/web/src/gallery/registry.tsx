@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { buttonEntries } from "./buttons";
 import { iconEntries } from "./icons";
+import { navigationEntries } from "./navigation";
 
 export type GalleryEntry = {
   id: string;
@@ -13,4 +14,5 @@ export type GalleryEntry = {
 export const galleryEntries: GalleryEntry[] = [
   ...iconEntries,
   ...buttonEntries,
+  ...navigationEntries,
 ];
