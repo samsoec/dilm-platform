@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { iconEntries } from "./icons";
+
 export type GalleryEntry = {
   id: string;
   frame: "fit" | "full";
@@ -7,4 +9,4 @@ export type GalleryEntry = {
   render: () => ReactNode;
 };
 
-export const galleryEntries: GalleryEntry[] = [];
+export const galleryEntries: GalleryEntry[] = [...iconEntries];
