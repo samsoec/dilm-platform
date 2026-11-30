@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  SITE_LOCALES,
+  TENANT_SLUGS,
   emptySiteLayout,
   siteEndpointPath,
   type SiteScope,
@@ -190,11 +192,14 @@ describe("getLayout", () => {
     expect(unstableCache.mock.calls[0]![2].tags).toContain("layout:likutelaga");
   });
 
-  it("has a default fixture for every tenant and locale", async () => {
+  it("has a saved layout for every tenant and locale", async () => {
     const transport = fixtureTransport(defaultFixtures());
-    expect(await getLayout("indoacid", "id", { transport })).toEqual(
-      emptySiteLayout(),
-    );
+    for (const tenant of TENANT_SLUGS) {
+      for (const locale of SITE_LOCALES) {
+        const layout = await getLayout(tenant, locale, { transport });
+        expect(layout.header.navItems.length).toBeGreaterThan(0);
+      }
+    }
   });
 });
 

@@ -4,7 +4,9 @@ import type { NextRequest } from "next/server";
 import { REVALIDATE_PATH } from "@dilm/runtime-config";
 import { PUBLIC_FORM_PATH_PREFIX } from "@dilm/shared-types";
 
+import { fixtureModeEnabled } from "./content/fixtureMode";
 import { galleryEnabled, galleryRoute, isGalleryPath } from "./gallery/enabled";
+import { MEDIA_PREFIX } from "./images/mediaImage";
 import { withSecurityHeaders } from "./security/headers";
 import { DEFAULT_LOCALE, isLocale } from "./tenant/locales";
 import { LOCALE_HEADER, TENANT_HEADER } from "./tenant/headers";
@@ -68,6 +70,9 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(url, { request: { headers: robotsHeaders } });
   }
   const segment = pathname.split("/")[1] ?? "";
+  if (segment === MEDIA_PREFIX && fixtureModeEnabled(process.env)) {
+    return withSecurityHeaders(NextResponse.next());
+  }
   const headers = new Headers(request.headers);
   headers.set(TENANT_HEADER, tenant);
   if (!isLocale(segment)) {

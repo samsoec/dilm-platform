@@ -1,0 +1,35 @@
+import {
+  SITE_LAYOUT_ENDPOINT,
+  SITE_ROUTE_ENDPOINT,
+  siteEndpointPath,
+  type SiteLayout,
+  type SiteRoute,
+} from "@dilm/shared-types";
+
+import * as duniakimiaEn from "./duniakimia.en";
+import * as duniakimiaId from "./duniakimia.id";
+import * as indoacidEn from "./indoacid.en";
+import * as indoacidId from "./indoacid.id";
+import * as likutelagaEn from "./likutelaga.en";
+import * as likutelagaId from "./likutelaga.id";
+
+export type SavedSite = { layout: SiteLayout; routes: SiteRoute[] };
+
+export const savedSites = [
+  duniakimiaEn,
+  duniakimiaId,
+  indoacidEn,
+  indoacidId,
+  likutelagaEn,
+  likutelagaId,
+] as unknown as SavedSite[];
+
+export function savedFixtures(): [string, unknown][] {
+  return savedSites.flatMap(({ layout, routes }): [string, unknown][] => [
+    [siteEndpointPath(SITE_LAYOUT_ENDPOINT, layout), layout],
+    ...routes.map((route): [string, unknown] => [
+      siteEndpointPath(SITE_ROUTE_ENDPOINT, route, { path: route.path }),
+      route,
+    ]),
+  ]);
+}

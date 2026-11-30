@@ -17,6 +17,7 @@ import {
 import { cmsFetch } from "../cms/signedFetch";
 
 import { fixtureModeEnabled } from "./fixtureMode";
+import { savedFixtures } from "./fixtures";
 
 export type Transport = (
   path: string,
@@ -90,8 +91,8 @@ export const defaultFixtures = (): Fixtures => {
       analyticsId: null,
     })),
   );
-  return Object.fromEntries(
-    tenants.flatMap((row): [string, unknown][] => {
+  return Object.fromEntries([
+    ...tenants.flatMap((row): [string, unknown][] => {
       const scope = { tenant: row.tenant, locale: row.locale };
       const layout: SiteLayout = { ...scope, ...emptySiteLayout() };
       return [
@@ -100,7 +101,8 @@ export const defaultFixtures = (): Fixtures => {
         ...routeFixtures(scope),
       ];
     }),
-  );
+    ...savedFixtures(),
+  ]);
 };
 
 export function selectTransport(

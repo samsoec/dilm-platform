@@ -310,7 +310,7 @@ describe("seeded text rules", () => {
     const { cookieBanner, notFound } = siteMessages(77);
     expect(linkedPageIds(cookieBanner.body)).toEqual(["77"]);
     expect(notFound.code).toBe("404");
-    expect(notFound.buttons).toHaveLength(1);
+    expect(notFound.buttons).toHaveLength(2);
   });
 
   it("seeds the three categories", () => {
