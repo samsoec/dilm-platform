@@ -21,6 +21,7 @@ export type FileFieldProps = Omit<
   FieldCopy & {
     placeholder: string;
     actionLabel: string;
+    fileName?: string;
   };
 
 export function FileField({
@@ -30,6 +31,7 @@ export function FileField({
   error,
   placeholder,
   actionLabel,
+  fileName,
   className,
   disabled,
   onChange,
@@ -38,22 +40,22 @@ export function FileField({
 }: FileFieldProps) {
   const field = useField(id, { helper, error }, describedBy);
   const input = useRef<HTMLInputElement>(null);
-  const [fileName, setFileName] = useState("");
+  const [picked, setPicked] = useState("");
+  const shown = fileName ?? picked;
   const buttonId = `${field.controlId}-action`;
   const statusId = `${field.controlId}-status`;
 
   useEffect(() => {
     const form = input.current?.form;
-    const clear = () => setFileName("");
+    const clear = () => setPicked("");
     form?.addEventListener("reset", clear);
     return () => form?.removeEventListener("reset", clear);
   }, []);
 
   function change(event: ChangeEvent<HTMLInputElement>) {
-    setFileName(
-      [...(event.target.files ?? [])].map((file) => file.name).join(", "),
-    );
+    const target = event.target;
     onChange?.(event);
+    setPicked([...(target.files ?? [])].map((file) => file.name).join(", "));
   }
 
   return (
@@ -82,13 +84,13 @@ export function FileField({
           disabled={disabled}
           tabIndex={-1}
           aria-hidden
-          value={fileName}
+          value={shown}
           placeholder={placeholder}
           onClick={() => input.current?.click()}
           className={`${FIELD_TEXT} ${ONE_LINE} cursor-pointer truncate`}
         />
         <span id={statusId} aria-live="polite" className="sr-only">
-          {fileName || placeholder}
+          {shown || placeholder}
         </span>
         <Button
           id={buttonId}

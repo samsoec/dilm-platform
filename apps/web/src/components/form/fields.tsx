@@ -125,6 +125,9 @@ export function TextArea({
 
 export type SelectOption = { value: string; label: string };
 
+const BELOW_LABEL =
+  "pt-[calc(var(--spacing-xxxlarge)+round(up,var(--typography-body-body-3-line-height),1px)+var(--spacing-xlarge))] pb-xxxlarge";
+
 export type SelectFieldProps = Control<"select"> & {
   options: SelectOption[];
   placeholder?: string;
@@ -156,9 +159,10 @@ export function SelectField({
         hideLabel={hideLabel}
         disabled={disabled}
         invalid={Boolean(error)}
+        singleLineLabel
       >
         {iconStart ? <IconSlot icon={iconStart} disabled={disabled} /> : null}
-        <span className="relative flex min-w-0 flex-1">
+        <span className={`block min-w-none flex-1 text-body-2 ${ONE_LINE}`}>
           <select
             {...props}
             {...(placeholder !== undefined && uncontrolled
@@ -169,7 +173,16 @@ export function SelectField({
             aria-labelledby={field.labelId}
             aria-describedby={field.describedBy}
             aria-invalid={error ? true : undefined}
-            className={`${FIELD_TEXT} ${ONE_LINE} cursor-pointer appearance-none truncate has-[option[value='']:checked]:text-text-subtle [&>option]:text-text-default`}
+            data-allow-overlap
+            className={[
+              FIELD_TEXT,
+              "absolute inset-none size-full cursor-pointer appearance-none truncate rounded-xlarge has-[option[value='']:checked]:opacity-30 [&>option]:text-text-default",
+              iconStart
+                ? "pl-[calc(var(--spacing-xxxlarge)+var(--spacing-4xlarge)+var(--spacing-xlarge))]"
+                : "pl-xxxlarge",
+              "pr-[calc(var(--spacing-xxxlarge)+var(--spacing-4xlarge)+var(--spacing-xlarge))]",
+              hideLabel ? "" : BELOW_LABEL,
+            ].join(" ")}
           >
             {placeholder !== undefined ? (
               <option value="">{placeholder}</option>
@@ -181,9 +194,7 @@ export function SelectField({
             ))}
           </select>
         </span>
-        <span className="pointer-events-none flex">
-          <IconSlot icon={iconEnd} disabled={disabled} />
-        </span>
+        <IconSlot icon={iconEnd} disabled={disabled} />
       </FieldBox>
       <FieldMessages {...field} helper={helper} error={error} />
     </div>

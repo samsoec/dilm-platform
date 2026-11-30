@@ -56,7 +56,7 @@ export function ConsentCheckbox({
         <label
           id={field.labelId}
           htmlFor={field.controlId}
-          className={`min-w-0 text-body-3 text-text-subtle ${props.disabled ? "opacity-30" : ""}`}
+          className={`min-w-none text-body-3 text-text-subtle ${props.disabled ? "opacity-30" : ""}`}
         >
           {label}
         </label>

@@ -35,10 +35,12 @@ function entry(
   id: string,
   width: number,
   control: GalleryEntry["render"],
+  interactionTarget?: string,
 ): GalleryEntry {
   return {
     id: `components/${id}`,
     frame: "fit",
+    interactionTarget,
     render: () => <div style={{ width, maxWidth: "100%" }}>{control()}</div>,
   };
 }
@@ -64,21 +66,28 @@ export const formEntries: GalleryEntry[] = [
       />
     )),
   ]),
-  ...(["default", "disable", "error"] as const).map((state) =>
-    entry(`input/file/${state}`, 510, () => (
-      <FileField
-        label="Resume/CV"
-        placeholder="Upload your latest resume or CV"
-        actionLabel="Upload File"
-        disabled={state === "disable"}
-        error={state === "error" ? "Error message" : undefined}
-      />
-    )),
+  ...(["default", "focus", "fill", "disable", "error"] as const).map((state) =>
+    entry(
+      `input/file/${state}`,
+      510,
+      () => (
+        <FileField
+          label="Resume/CV"
+          placeholder="Upload your latest resume or CV"
+          actionLabel="Upload File"
+          fileName={state === "fill" ? "resume.pdf" : undefined}
+          disabled={state === "disable"}
+          error={state === "error" ? "Error message" : undefined}
+        />
+      ),
+      state === "focus" ? "button" : undefined,
+    ),
   ),
   entry("checkbox/default", 24, () => <Checkbox aria-label="Consent" />),
   entry("checkbox/variant2", 24, () => (
     <Checkbox aria-label="Consent" defaultChecked />
   )),
+  entry("checkbox/focus", 24, () => <Checkbox aria-label="Consent" />),
   entry("checkbox/disable", 24, () => (
     <Checkbox aria-label="Consent" disabled />
   )),

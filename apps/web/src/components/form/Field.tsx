@@ -10,7 +10,7 @@ export type FieldCopy = {
 };
 
 export const FIELD_TEXT =
-  "min-w-0 flex-1 bg-transparent text-body-2 text-text-default outline-none placeholder:text-text-default placeholder:opacity-30 disabled:cursor-not-allowed disabled:text-text-default disabled:not-placeholder-shown:opacity-30";
+  "min-w-none flex-1 bg-transparent text-body-2 text-text-default outline-none placeholder:text-text-default placeholder:opacity-30 disabled:cursor-not-allowed disabled:text-text-default disabled:not-placeholder-shown:opacity-30";
 
 export const ONE_LINE = "h-[round(up,1lh,1px)]";
 
@@ -85,6 +85,7 @@ export function FieldBox({
   hideLabel = false,
   disabled = false,
   invalid = false,
+  singleLineLabel = false,
   children,
 }: {
   as?: "label" | "div";
@@ -94,13 +95,14 @@ export function FieldBox({
   hideLabel?: boolean;
   disabled?: boolean;
   invalid?: boolean;
+  singleLineLabel?: boolean;
   children: ReactNode;
 }) {
   return (
     <Box
       {...(Box === "label" ? { htmlFor: controlId } : {})}
       className={[
-        "group/field flex flex-col gap-xlarge rounded-xlarge px-xxxlarge inset-ring forced-colors:outline forced-colors:focus-within:outline-2",
+        "group/field relative flex flex-col gap-xlarge rounded-xlarge px-xxxlarge inset-ring forced-colors:outline forced-colors:focus-within:outline-2",
         hideLabel ? "min-h-8xlarge justify-center" : "py-xxxlarge",
         boxClasses(disabled, invalid),
       ].join(" ")}
@@ -110,7 +112,7 @@ export function FieldBox({
         className={
           hideLabel
             ? "sr-only"
-            : `block min-h-[round(up,1lh,1px)] text-body-3 ${labelClasses(disabled, invalid)}`
+            : `block min-h-[round(up,1lh,1px)] text-body-3 ${singleLineLabel ? "truncate" : ""} ${labelClasses(disabled, invalid)}`
         }
       >
         {label}

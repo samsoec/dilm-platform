@@ -90,6 +90,32 @@ describe("form controls", () => {
     expect(onChange).toHaveBeenCalled();
     expect(describedText(button)).toEqual(["cv.pdf", "Required"]);
     fireEvent.reset(container.querySelector("form")!);
+    expect(describedText(button)).toEqual(["Upload your resume", "Required"]);
+    expect(screen.getByPlaceholderText<HTMLInputElement>(/resume/).value).toBe(
+      "",
+    );
+  });
+
+  it("forgets a file the caller rejects", () => {
+    const { container } = render(
+      <FileField
+        label="Resume"
+        placeholder="Upload your resume"
+        actionLabel="Upload File"
+        onChange={(event) => {
+          Object.defineProperty(event.target, "files", {
+            configurable: true,
+            value: [],
+          });
+        }}
+      />,
+    );
+    fireEvent.change(container.querySelector("[type=file]")!, {
+      target: { files: [new File(["x"], "big.pdf")] },
+    });
+    expect(describedText(screen.getByRole("button"))).toEqual([
+      "Upload your resume",
+    ]);
   });
 
   it.each(formEntries.map((entry) => [entry.id, entry] as const))(
