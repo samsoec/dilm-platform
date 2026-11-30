@@ -1131,11 +1131,21 @@ job listing, arrive with their cards in `items`: published records with an
 address only. Product and solution lists hold up to 100 records from every
 company in their set order; job and post lists hold the viewed company's own,
 newest first, without the record being read. The post listing carries no
-records yet, and a post's breadcrumbs don't yet start at the Publication page.
+records yet.
 
-One page costs at most `SITE_ROUTE_MAX_READS` (10) database reads, however many
+A post and any page with a Publication hero get the company's Publication page
+in `context.publicationPage` (`label` and `href`), for the "All" tab; a post's
+breadcrumbs start with it. When that page is unset or not published, the value
+is `null` and the crumb is left out. A post also gets
+`context.neighbours.previous` and `.next`: the company's published posts on
+either side of it by published date, each `null` at the ends. Their addresses
+are in `links`.
+
+One page costs at most `SITE_ROUTE_MAX_READS` (13) database reads, however many
 lists it has. Publishing, changing or removing a record refreshes the pages and
-templates that list it. A page is known to hold a list from the moment it is
+templates that list it, and a post change also refreshes the company's post
+pages. Renaming or moving the Publication page reaches post and category pages
+only at the daily cache expiry. A page is known to hold a list from the moment it is
 saved with one, and a job that passes its closing date without a save stays on
 cached pages until the daily cache expiry.
 

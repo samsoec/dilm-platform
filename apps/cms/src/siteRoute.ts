@@ -21,6 +21,7 @@ import {
 } from "@dilm/shared-types";
 
 import { SITE_READ_CONTEXT } from "./access";
+import type { ListedCollection } from "./automaticLists";
 import {
   CARD_DEPTH,
   REFERENCE_COLLECTIONS,
@@ -33,14 +34,16 @@ import { REDIRECTS_SLUG } from "./redirects";
 import { cardFor, type RecordCollection, type RecordDoc } from "./recordCards";
 import { ROUTABLE_COLLECTIONS, type RoutableCollection } from "./routeIndex";
 import { withCompanies } from "./siteCompanies";
-import { withLists } from "./siteLists";
+import { neighbourPosts, withLists } from "./siteLists";
+import { readSitePublicationPage } from "./sitePublication";
 import {
   heroCrumbs,
   highlightDocs,
   type BasePageCrumb,
+  type NeighbourPost,
 } from "./templateRender";
 
-export const SITE_ROUTE_MAX_READS = 10;
+export const SITE_ROUTE_MAX_READS = 13;
 
 type Data = Record<string, unknown>;
 
@@ -506,6 +509,12 @@ function withoutCurrentPost(rows: unknown[], current: Ref): unknown[] {
   });
 }
 
+function showsAllTab(layout: unknown[]): boolean {
+  return layout.some(
+    (row) => isData(row) && row.blockType === "publicationHero",
+  );
+}
+
 function namedField(
   payload: Payload,
   collection: string,
@@ -591,27 +600,37 @@ export async function readSiteRoute(
     collection === "posts"
       ? withoutCurrentPost(rows as unknown[], doc.id as Ref)
       : (rows as unknown[]);
-  const filled = await withLists({
+  const cards = {
     payload,
     scope,
-    layout: record
-      ? (withTokens(shown, doc, scope.locale) as unknown[])
-      : shown,
     current: { collection, id: hit.id },
     populate: SITE_ROUTE_POPULATE,
-    shape: (listed, target) =>
+    shape: (listed: ListedCollection, target: unknown) =>
       shapeRelation(
         shaping,
         { type: "relationship", name: "items", relationTo: listed },
         target,
         0,
       ),
+  };
+  const filled = await withLists({
+    ...cards,
+    layout: record
+      ? (withTokens(shown, doc, scope.locale) as unknown[])
+      : shown,
   });
   const { layout, companies, currentCompanyId } = await withCompanies(
     payload,
     scope,
     filled,
   );
+  const isPost = collection === "posts";
+  const [publication, neighbours] = await Promise.all([
+    isPost || showsAllTab(shown)
+      ? readSitePublicationPage(payload, scope)
+      : null,
+    isPost ? neighbourPosts(cards, doc as NeighbourPost) : null,
+  ]);
 
   const breadcrumbs =
     record && record.recordType !== "category"
@@ -619,6 +638,7 @@ export async function readSiteRoute(
           recordType: record.recordType,
           locale: scope.locale,
           basePage: hit.base,
+          publicationPage: publication,
           record: doc,
           currentLabel: String(doc.title ?? doc.name ?? ""),
         })
@@ -640,6 +660,10 @@ export async function readSiteRoute(
         : null,
       companies,
       currentCompanyId,
+      publicationPage: publication
+        ? { label: publication.title, href: publication.paths[scope.locale] }
+        : null,
+      neighbours,
     },
     tags: [layoutTag(scope.tenant), routeTag(owner, scope.locale, path)],
   } as unknown as SiteRoute;

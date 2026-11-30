@@ -204,6 +204,11 @@ export type SiteCompany = {
   };
 };
 
+export type SitePostNeighbours = {
+  previous: SiteRouteDocs["post"] | null;
+  next: SiteRouteDocs["post"] | null;
+};
+
 export type SiteRouteContext = {
   recordType: DetailRecordType | null;
   links: Record<string, string>;
@@ -211,6 +216,8 @@ export type SiteRouteContext = {
   redirectTo: string | null;
   companies: Record<string, SiteCompany>;
   currentCompanyId: number | null;
+  publicationPage: Required<SiteCrumb> | null;
+  neighbours: SitePostNeighbours | null;
 };
 
 export type SiteRouteContent = {

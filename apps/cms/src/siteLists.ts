@@ -12,7 +12,8 @@ import { automaticList, type ListedCollection } from "./automaticLists";
 import { DEFAULT_POST_LIMIT } from "./blocks/postShowcase";
 import { idOf, type Ref } from "./fields/link";
 import { listedWhere } from "./jobs";
-import { allQuery, clampLimit } from "./recordCards";
+import { allQuery, clampLimit, type RecordQuery } from "./recordCards";
+import { neighbourQueries, type NeighbourPost } from "./templateRender";
 
 type Doc = Record<string, unknown> & { id: number | string };
 
@@ -155,6 +156,25 @@ async function latestPosts(
       picked.flatMap((id) => docs.find((doc) => doc.id === id) ?? []),
     ]),
   );
+}
+
+export async function neighbourPosts(
+  request: Omit<ListRequest, "layout">,
+  post: NeighbourPost,
+): Promise<{ previous: unknown; next: unknown }> {
+  const queries = neighbourQueries(post);
+  if (!queries) return { previous: null, next: null };
+  const full = { ...request, layout: [] };
+  const nearest = async ({ where, sort, limit }: RecordQuery) => {
+    const docs = await readCards(full, "posts", [where], sort, limit);
+    const others = docs.filter((doc) => !isCurrent(full, "posts", doc));
+    return (await shaped(full, "posts", others, 1))[0] ?? null;
+  };
+  const [previous, next] = await Promise.all([
+    nearest(queries.previous),
+    nearest(queries.next),
+  ]);
+  return { previous, next };
 }
 
 export async function withLists(request: ListRequest): Promise<unknown[]> {

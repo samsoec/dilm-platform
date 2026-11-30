@@ -590,12 +590,14 @@ describe("automatic lists", () => {
   });
 
   it.each([
-    ["jobs", "1", true],
-    ["jobs", "2", false],
-    ["posts", "1", false],
+    ["jobs", "1", "job", true],
+    ["jobs", "2", "job", false],
+    ["posts", "1", "job", false],
+    ["posts", "1", "post", true],
+    ["posts", "2", "post", false],
   ] as const)(
-    "refreshes a template listing jobs when %s of company %s change",
-    async (collection, tenant, expected) => {
+    "refreshes the right template when %s of company %s change (%s template)",
+    async (collection, tenant, recordType, expected) => {
       const { calls, revalidate } = recorder();
       const { req, find } = world();
       const base = find.getMockImplementation()!;
@@ -605,9 +607,12 @@ describe("automatic lists", () => {
               docs: [
                 {
                   id: 3,
-                  recordType: "job",
+                  recordType,
                   tenant: 1,
-                  layout: [{ blockType: "jobShowcase", source: "latest" }],
+                  layout:
+                    recordType === "job"
+                      ? [{ blockType: "jobShowcase", source: "latest" }]
+                      : [],
                 },
               ],
             } as never)
