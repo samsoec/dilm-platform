@@ -109,6 +109,35 @@ describe("Tabs", () => {
   });
 });
 
+describe("Tabs keyboard access", () => {
+  const tabs = [
+    { id: "a", label: "A" },
+    { id: "b", label: "B" },
+  ];
+
+  it("stays reachable when the selected id matches no tab", () => {
+    render(<Tabs idBase="t" label="Sections" tabs={tabs} selectedId="z" />);
+    expect(screen.getAllByRole("tab").map((tab) => tab.tabIndex)).toEqual([
+      0, -1,
+    ]);
+  });
+
+  it.each([{ altKey: true }, { metaKey: true }])(
+    "leaves browser shortcuts alone (%o)",
+    (modifier) => {
+      const onSelect = vi.fn();
+      render(
+        <Tabs idBase="t" label="Sections" tabs={tabs} onSelect={onSelect} />,
+      );
+      const first = screen.getAllByRole("tab")[0]!;
+      expect(fireEvent.keyDown(first, { key: "ArrowLeft", ...modifier })).toBe(
+        true,
+      );
+      expect(onSelect).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("FaqItem", () => {
   it("toggles aria-expanded and the answer", () => {
     render(<FaqItem title="Why?">Because.</FaqItem>);
@@ -157,6 +186,22 @@ describe("LanguageSwitch", () => {
     ["career", "en", "/en/career"],
   ] as const)("maps %s to %s", (path, locale, expected) => {
     expect(switchLocaleHref(path, locale)).toBe(expected);
+  });
+
+  it("uses the other locale's own slug when it is given", () => {
+    render(
+      <LanguageSwitch
+        locale="en"
+        path="/en/about-us/overview"
+        alternates={{ id: "/tentang-kami/ikhtisar" }}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "id" }).getAttribute("href")).toBe(
+      "/id/tentang-kami/ikhtisar",
+    );
+    expect(screen.getByRole("link", { name: "en" }).getAttribute("href")).toBe(
+      "/en/about-us/overview",
+    );
   });
 
   it("links the same page in the other locale", () => {

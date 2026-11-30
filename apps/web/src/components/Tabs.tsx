@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { FOCUS_RING, WHOLE_PIXEL_HEIGHT, WHOLE_PIXEL_WIDTH } from "./classes";
+import { tabId, tabPanelProps } from "./tabIds";
 
 export type TabItemProps = ComponentProps<"button"> & {
   selected?: boolean;
@@ -22,7 +23,7 @@ export function TabItem({
 }: TabItemProps) {
   const paint = selected
     ? "bg-surface-brand text-text-invert"
-    : "bg-surface-subtle text-text-default hover:bg-surface-brand-subtle";
+    : "text-text-default hover:bg-surface-brand-subtle";
   return (
     <button
       type="button"
@@ -38,18 +39,6 @@ export function TabItem({
 export type Tab = { id: string; label: string; icon?: ReactNode };
 
 export type TabsOrientation = "horizontal" | "vertical";
-
-export function tabId(idBase: string, id: string) {
-  return `${idBase}-tab-${id}`;
-}
-
-export function tabPanelProps(idBase: string, id: string) {
-  return {
-    role: "tabpanel",
-    id: `${idBase}-panel-${id}`,
-    "aria-labelledby": tabId(idBase, id),
-  } as const;
-}
 
 const STEPS: Record<TabsOrientation, Record<string, number>> = {
   horizontal: { ArrowLeft: -1, ArrowRight: 1 },
@@ -75,6 +64,9 @@ export function Tabs({
 }) {
   const [ownId, setOwnId] = useState(defaultSelectedId ?? tabs[0]?.id);
   const selected = selectedId ?? ownId;
+  const focusable = tabs.some((tab) => tab.id === selected)
+    ? selected
+    : tabs[0]?.id;
 
   function select(id: string) {
     setOwnId(id);
@@ -82,6 +74,7 @@ export function Tabs({
   }
 
   function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (event.altKey || event.metaKey) return;
     const step = STEPS[orientation][event.key];
     let next: number;
     if (step !== undefined) next = (index + step + tabs.length) % tabs.length;
@@ -110,7 +103,7 @@ export function Tabs({
           role="tab"
           aria-selected={tab.id === selected}
           aria-controls={tabPanelProps(idBase, tab.id).id}
-          tabIndex={tab.id === selected ? 0 : -1}
+          tabIndex={tab.id === focusable ? 0 : -1}
           selected={tab.id === selected}
           icon={tab.icon}
           onClick={() => select(tab.id)}

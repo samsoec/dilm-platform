@@ -27,7 +27,7 @@ export function pageSlots(
 const LABEL = `w-6xlarge text-center ${WHOLE_PIXEL_HEIGHT}`;
 
 const ITEM =
-  "inline-flex size-8xlarge items-center justify-center rounded-xlarge text-body-2-bold";
+  "inline-flex size-7xlarge layout:size-8xlarge items-center justify-center rounded-xlarge text-body-2-bold";
 
 export function PaginationItem({
   current = false,

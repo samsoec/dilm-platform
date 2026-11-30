@@ -1,9 +1,17 @@
+import type { SiteSitemapEntry } from "@dilm/shared-types";
+
 import { getDictionary, localizedHref } from "@/i18n";
 import { isLocale, LOCALES, type Locale } from "@/tenant/locales";
 
 import { GlobeIcon } from "./icons";
 
-export function switchLocaleHref(path: string, locale: Locale): string {
+export function switchLocaleHref(
+  path: string,
+  locale: Locale,
+  alternates?: SiteSitemapEntry["alternates"],
+): string {
+  const alternate = alternates?.[locale];
+  if (alternate !== undefined) return localizedHref(locale, alternate);
   const segments = path.split("/").filter(Boolean);
   if (isLocale(segments[0] ?? "")) segments.shift();
   return localizedHref(locale, segments.join("/"));
@@ -12,9 +20,12 @@ export function switchLocaleHref(path: string, locale: Locale): string {
 export function LanguageSwitch({
   locale,
   path,
+  alternates,
 }: {
   locale: Locale;
   path: string;
+  // TODO(DILM-231): the navbar supplies the current page's alternates.
+  alternates?: SiteSitemapEntry["alternates"];
 }) {
   return (
     <nav
@@ -26,7 +37,7 @@ export function LanguageSwitch({
         {LOCALES.map((option) => (
           <li key={option}>
             <a
-              href={switchLocaleHref(path, option)}
+              href={switchLocaleHref(path, option, alternates)}
               hrefLang={option}
               lang={option}
               aria-current={option === locale ? "true" : undefined}
