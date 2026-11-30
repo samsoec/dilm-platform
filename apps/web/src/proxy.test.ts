@@ -23,6 +23,14 @@ describe("proxy", () => {
     );
   });
 
+  it("rewrites /sitemap.xml to the sitemap route of each host", () => {
+    for (const tenant of ["indoacid", "likutelaga"]) {
+      const response = call(`${tenant}.localhost:3001`, "/sitemap.xml");
+      expect(rewriteOf(response)).toBe(`/${tenant}/sitemap.xml`);
+    }
+    expect(call("unknown.example", "/sitemap.xml").status).toBe(404);
+  });
+
   it("rewrites the same path to a different internal route per tenant", () => {
     const a = call("indoacid.localhost:3001");
     const b = call("duniakimia.localhost:3001");

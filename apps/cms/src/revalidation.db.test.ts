@@ -150,6 +150,7 @@ describe.skipIf(!database)(
         tags: [
           "route:duniakimia:en:/press-kit",
           "route:duniakimia:id:/press-kit",
+          "sitemap:duniakimia",
         ],
         purge: [
           {
@@ -246,6 +247,7 @@ describe.skipIf(!database)(
         tags: [
           "route:duniakimia:en:/media-kit",
           "route:duniakimia:id:/media-kit",
+          "sitemap:duniakimia",
         ],
       });
       await payload.update({
@@ -287,6 +289,9 @@ describe.skipIf(!database)(
       expect(changes()[0].tags).toEqual([
         "route:shared:en:/products-and-solutions",
         "route:shared:id:/products-and-solutions",
+        "sitemap:duniakimia",
+        "sitemap:indoacid",
+        "sitemap:likutelaga",
       ]);
       expect(
         [...new Set(changes()[0].purge.map((purge) => purge.host))].sort(),
@@ -486,9 +491,9 @@ describe.skipIf(!database)(
           "route:indoacid:en:/about-us/overview",
         ]),
       );
-      expect(referencing.tags.every((tag) => tag.startsWith("route:"))).toBe(
-        true,
-      );
+      expect(
+        referencing.tags.filter((tag) => !/^(route|sitemap):/.test(tag)),
+      ).toEqual([]);
     });
 
     it("tags a published post and its lists, then moves it with its category once", async () => {

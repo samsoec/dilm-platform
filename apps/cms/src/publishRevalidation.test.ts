@@ -262,7 +262,7 @@ describe("revalidateOnLiveChange", () => {
     expect(calls[0]).toMatchObject({
       collection: "pages",
       reason: "publish",
-      tags: ["route:duniakimia:en:/about"],
+      tags: ["route:duniakimia:en:/about", "sitemap:duniakimia"],
       purge: [
         { host: "duniakimiautama.com", pathPrefix: "/en/about", exact: true },
       ],
@@ -310,7 +310,12 @@ describe("revalidateOnLiveChange", () => {
       "indonesianacidsindustry.com",
       "likutelaga.com",
     ]);
-    expect(calls[0].tags).toEqual(["route:shared:en:/terms"]);
+    expect(calls[0].tags).toEqual([
+      "route:shared:en:/terms",
+      "sitemap:duniakimia",
+      "sitemap:indoacid",
+      "sitemap:likutelaga",
+    ]);
   });
 
   it("adds the routes that reference a published record", async () => {
@@ -483,7 +488,7 @@ describe("revalidateOnLiveChange", () => {
     expect(logger.error).toHaveBeenCalledTimes(1);
     expect(logger.error.mock.calls[0][0]).toMatchObject({
       collection: "pages",
-      tags: ["route:duniakimia:en:/a"],
+      tags: ["route:duniakimia:en:/a", "sitemap:duniakimia"],
     });
     expect(statuses[0]).toMatchObject({ status: "failed" });
   });
@@ -761,7 +766,12 @@ describe("template revalidation", () => {
       collection: "products",
       reason: "template",
     });
-    expect(calls[0].tags).toEqual(["route:shared:en:/products/bleach"]);
+    expect(calls[0].tags).toEqual([
+      "route:shared:en:/products/bleach",
+      "sitemap:duniakimia",
+      "sitemap:indoacid",
+      "sitemap:likutelaga",
+    ]);
     expect(calls[0].purge).toHaveLength(6);
     expect(new Set(calls[0].purge.map((entry) => entry.host)).size).toBe(3);
     expect(calls[0].purge[0].pathPrefix).toMatch(
@@ -782,7 +792,10 @@ describe("template revalidation", () => {
       "detail-templates",
       { id: 4 },
     );
-    expect(calls[0].tags).toEqual(["route:duniakimia:en:/career/chemist"]);
+    expect(calls[0].tags).toEqual([
+      "route:duniakimia:en:/career/chemist",
+      "sitemap:duniakimia",
+    ]);
     expect(
       calls[0].purge.every((entry) => entry.host === "duniakimiautama.com"),
     ).toBe(true);
@@ -922,6 +935,9 @@ describe("tenant-settings referrers", () => {
     expect(calls[0].tags).toEqual([
       "route:duniakimia:en:/about",
       "route:shared:en:/group",
+      "sitemap:duniakimia",
+      "sitemap:indoacid",
+      "sitemap:likutelaga",
     ]);
     expect(calls[0].tags.some((tag) => tag.startsWith("layout:"))).toBe(false);
   });

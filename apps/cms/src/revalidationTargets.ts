@@ -1,4 +1,4 @@
-import { routeTag } from "@dilm/shared-types";
+import { routeTag, sitemapTag } from "@dilm/shared-types";
 
 import { CATEGORY_PREFIX_PATHS, localeCodes } from "./paths";
 import type {
@@ -85,6 +85,7 @@ export class Collector {
       routeTag(row.tenant === null ? null : slug, row.locale, row.path),
     );
     for (const tenant of hostsFor(row.tenant, tenants)) {
+      this.tags.add(sitemapTag(tenant.slug));
       this.addPurge({
         host: tenant.host,
         pathPrefix: publicPath(row.locale, row.path),
@@ -242,6 +243,7 @@ export function templateChange(
   }
   const prefixes = templateBasePaths(recordType, bases);
   for (const host of audience) {
+    collector.tags.add(sitemapTag(host.slug));
     for (const [locale, base] of Object.entries(prefixes)) {
       collector.addPurge({
         host: host.host,
