@@ -12,7 +12,11 @@ import type {
 import { normalizeDomain } from "./fields/linkResolve";
 import { refId, scopedReq } from "./pageRules";
 import { jobBasePaths, recordBasePaths } from "./recordBases";
-import type { RevalidationChange, Revalidator } from "./revalidation";
+import {
+  layoutChange,
+  type RevalidationChange,
+  type Revalidator,
+} from "./revalidation";
 import {
   recordRefreshStatus,
   removeRefreshStatus,
@@ -516,10 +520,79 @@ export function revalidateTemplateOnDelete(
   };
 }
 
+type CompanySettings = {
+  brand?: {
+    legalName?: unknown;
+    address?: unknown;
+    logoOnLight?: Parameters<typeof refId>[0];
+    logoOnDark?: Parameters<typeof refId>[0];
+  } | null;
+  contactEmail?: unknown;
+  contactPhone?: unknown;
+  waLink?: unknown;
+  profile?: {
+    coverImage?: Parameters<typeof refId>[0];
+    mapLocation?: { latitude?: unknown; longitude?: unknown } | null;
+    googleMapsUrl?: unknown;
+  } | null;
+};
+
+function shownCompanyDetails(settings: CompanySettings | undefined): string {
+  const { brand, profile } = settings ?? {};
+  return JSON.stringify(
+    [
+      brand?.legalName,
+      brand?.address,
+      refId(brand?.logoOnLight),
+      refId(brand?.logoOnDark),
+      settings?.contactEmail,
+      settings?.contactPhone,
+      settings?.waLink,
+      refId(profile?.coverImage),
+      profile?.mapLocation?.latitude,
+      profile?.mapLocation?.longitude,
+      profile?.googleMapsUrl,
+    ].map((value) => (value === "" ? null : (value ?? null))),
+  );
+}
+
+export function revalidateCompanyIdentity(
+  revalidator: Revalidator,
+): CollectionAfterChangeHook {
+  return async ({ doc, previousDoc, operation, req, collection }) => {
+    if (
+      operation !== "update" ||
+      (doc.name === previousDoc?.name && doc.domain === previousDoc?.domain)
+    ) {
+      return doc;
+    }
+    try {
+      const { payload } = req;
+      const tenants = await loadTenants(payload, req);
+      await deliver({
+        revalidator,
+        payload,
+        req,
+        change: mergeChanges(
+          tenants.map((tenant) => layoutChange(tenant)),
+          collection.slug,
+          "settings",
+        ),
+      });
+    } catch (error) {
+      req.payload.logger.error(
+        { err: error, collection: collection.slug, id: doc.id },
+        "Site refresh could not start; the save stands and the site refreshes when the cache expires",
+      );
+    }
+    return doc;
+  };
+}
+
 export function revalidateEntityReferrers(
   revalidator: Revalidator,
 ): CollectionAfterChangeHook {
-  return async ({ doc, req, collection }) => {
+  return async ({ doc, previousDoc, req, collection }) => {
     const subject = doc as RevalidatableDoc & {
       tenant?: Parameters<typeof refId>[0];
     };
@@ -532,9 +605,18 @@ export function revalidateEntityReferrers(
             { collection: "tenants", id: tenantId },
           ])
         : [];
-      if (changes.length === 0 && found.length === 0) return doc;
+      const shownChanged =
+        tenantId !== undefined &&
+        shownCompanyDetails(previousDoc) !== shownCompanyDetails(doc);
+      if (changes.length === 0 && found.length === 0 && !shownChanged) {
+        return doc;
+      }
       const tenants = await loadTenants(payload, req);
+      const others = shownChanged
+        ? tenants.filter((tenant) => tenant.id !== tenantId)
+        : [];
       const parts = [
+        ...others.map((tenant) => layoutChange(tenant)),
         ...(changes.length > 0
           ? [documentChange(changes, [], tenants, collection.slug, "move")]
           : []),

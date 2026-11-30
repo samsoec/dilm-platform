@@ -10,7 +10,6 @@ import type {
 } from "payload";
 
 import { hasAnyRole, isSuperAdmin, tenantContentAccess } from "./access";
-import { Tenants } from "./collections/Tenants";
 
 export type TenantScope = NonNullable<
   MultiTenantPluginConfig["collections"][CollectionSlug]
@@ -118,7 +117,7 @@ export function withSuperAdminAuthors({
 
 export function multiTenant(collections: CollectionConfig[]): Plugin {
   const plugin = multiTenantPlugin({
-    tenantsSlug: Tenants.slug,
+    tenantsSlug: "tenants",
     collections: tenantScopedCollections(collections),
     userHasAccessToAllTenants: isSuperAdmin,
     usersAccessResultOverride: withSuperAdminAuthors,

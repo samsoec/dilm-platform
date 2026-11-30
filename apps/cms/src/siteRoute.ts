@@ -32,11 +32,14 @@ import { hasRedirect } from "./pageRules";
 import { REDIRECTS_SLUG } from "./redirects";
 import { cardFor, type RecordCollection, type RecordDoc } from "./recordCards";
 import { ROUTABLE_COLLECTIONS, type RoutableCollection } from "./routeIndex";
+import { withCompanies } from "./siteCompanies";
 import {
   heroCrumbs,
   highlightDocs,
   type BasePageCrumb,
 } from "./templateRender";
+
+export const SITE_ROUTE_MAX_READS = 5;
 
 type Data = Record<string, unknown>;
 
@@ -586,8 +589,12 @@ export async function readSiteRoute(
   const shown =
     collection === "posts"
       ? withoutCurrentPost(rows as unknown[], doc.id as Ref)
-      : rows;
-  const layout = record ? withTokens(shown, doc, scope.locale) : shown;
+      : (rows as unknown[]);
+  const { layout, companies, currentCompanyId } = await withCompanies(
+    payload,
+    scope,
+    record ? (withTokens(shown, doc, scope.locale) as unknown[]) : shown,
+  );
 
   const breadcrumbs =
     record && record.recordType !== "category"
@@ -614,6 +621,8 @@ export async function readSiteRoute(
       redirectTo: redirects
         ? await resolveRedirect(shaping, shaped.redirectTo as Data)
         : null,
+      companies,
+      currentCompanyId,
     },
     tags: [layoutTag(scope.tenant), routeTag(owner, scope.locale, path)],
   } as unknown as SiteRoute;

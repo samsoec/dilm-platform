@@ -20,6 +20,7 @@ import { TenantSettings } from "./collections/TenantSettings";
 import {
   beginLiveChange,
   liveChanges,
+  revalidateCompanyIdentity,
   revalidateEntityReferrers,
   revalidateOnDelete,
   revalidateOnLiveChange,
@@ -808,6 +809,62 @@ describe("tenant-settings referrers", () => {
       "route:shared:en:/group",
     ]);
     expect(calls[0].tags.some((tag) => tag.startsWith("layout:"))).toBe(false);
+  });
+
+  it("refreshes the other sites when a shown company detail changes", async () => {
+    const { calls, revalidate } = recorder();
+    const { req } = world({ routes: [] });
+    const settings = { id: 10, tenant: 2, contactPhone: "+62 21 1" };
+    await revalidateEntityReferrers({ revalidate })({
+      doc: { ...settings, contactPhone: "+62 21 2" },
+      previousDoc: settings,
+      req,
+      collection: { slug: "tenant-settings" },
+    } as never);
+    expect(calls[0].tags.length).toBeGreaterThan(0);
+    expect(calls[0].tags.every((tag) => tag.startsWith("layout:"))).toBe(true);
+    expect(calls[0].tags).not.toContain("layout:duniakimia");
+    expect(calls[0].purge.length).toBeGreaterThan(0);
+  });
+
+  it("leaves the other sites alone when only private settings change", async () => {
+    const { revalidate } = recorder();
+    const { req } = world({ routes: [] });
+    const settings = {
+      id: 10,
+      tenant: 2,
+      brand: { logoOnLight: 5 },
+      recruiterEmail: "a@example.test",
+    };
+    await revalidateEntityReferrers({ revalidate })({
+      doc: {
+        ...settings,
+        brand: { logoOnLight: { id: 5 }, legalName: "" },
+        recruiterEmail: "b@example.test",
+      },
+      previousDoc: settings,
+      req,
+      collection: { slug: "tenant-settings" },
+    } as never);
+    expect(revalidate).not.toHaveBeenCalled();
+  });
+
+  it("refreshes every site when a company is renamed", async () => {
+    const { calls, revalidate } = recorder();
+    const { req } = world({ routes: [] });
+    const rename = (name: string) =>
+      revalidateCompanyIdentity({ revalidate })({
+        doc: { id: 2, name, domain: "a.com" },
+        previousDoc: { id: 2, name: "Old", domain: "a.com" },
+        operation: "update",
+        req,
+        collection: { slug: "tenants" },
+      } as never);
+    await rename("Old");
+    expect(revalidate).not.toHaveBeenCalled();
+    await rename("New");
+    expect(calls[0].tags).toContain("layout:duniakimia");
+    expect(calls[0].tags.length).toBeGreaterThan(1);
   });
 
   it("stays silent when no route references the company", async () => {

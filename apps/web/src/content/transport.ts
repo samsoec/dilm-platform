@@ -56,6 +56,8 @@ function routeFixtures(scope: SiteScope): [string, unknown][] {
       links: {},
       breadcrumbs: [],
       redirectTo: null,
+      companies: {},
+      currentCompanyId: null,
     },
     tags: [],
   } as unknown as SiteRoute;

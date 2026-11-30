@@ -12,6 +12,8 @@ import {
 } from "../admin/brandColor";
 import { navGroup } from "../admin/navGroups";
 import { localization } from "../localization";
+import { revalidateCompanyIdentity } from "../publishRevalidation";
+import { siteRevalidator } from "../revalidation";
 import { collectionLabels } from "../admin/labels";
 
 const COMPONENTS = "/admin/components/companies";
@@ -39,6 +41,9 @@ export const Tenants: CollectionConfig = {
     },
   },
   defaultSort: "name",
+  hooks: {
+    afterChange: [revalidateCompanyIdentity(siteRevalidator)],
+  },
   custom: {
     nav: { icon: "domain", order: 2 },
   },

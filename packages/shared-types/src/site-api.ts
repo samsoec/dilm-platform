@@ -177,11 +177,34 @@ export type SiteBlocks = NonNullable<Page["layout"]>;
 
 export type SiteCrumb = { label: string; href?: string };
 
+export type SiteCompany = {
+  id: number;
+  slug: string;
+  name: string;
+  domain: string;
+  brand: Pick<
+    SiteBrand,
+    "legalName" | "address" | "logoOnLight" | "logoOnDark"
+  >;
+  contact: {
+    email: string | null;
+    phone: string | null;
+    waLink: string | null;
+  };
+  profile: {
+    coverImage: SiteMedia | null;
+    mapLocation: { latitude: number | null; longitude: number | null };
+    googleMapsUrl: string | null;
+  };
+};
+
 export type SiteRouteContext = {
   recordType: DetailRecordType | null;
   links: Record<string, string>;
   breadcrumbs: SiteCrumb[];
   redirectTo: string | null;
+  companies: Record<string, SiteCompany>;
+  currentCompanyId: number | null;
 };
 
 export type SiteRouteContent = {
