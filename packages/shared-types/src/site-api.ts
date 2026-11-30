@@ -3,6 +3,7 @@ import type {
   Footer,
   Header,
   Job,
+  JobListingBlock,
   Media,
   Page,
   Post,
@@ -173,7 +174,12 @@ export type SiteRouteKind = keyof SiteRouteDocs;
 
 type SiteRouteDoc<T> = Omit<T, "layout" | "updatedBy" | "trashedBy">;
 
-export type SiteBlocks = NonNullable<Page["layout"]>;
+type PageBlock = NonNullable<Page["layout"]>[number];
+
+export type SiteBlock =
+  Exclude<PageBlock, JobListingBlock> | (JobListingBlock & { items: Job[] });
+
+export type SiteBlocks = SiteBlock[];
 
 export type SiteCrumb = { label: string; href?: string };
 

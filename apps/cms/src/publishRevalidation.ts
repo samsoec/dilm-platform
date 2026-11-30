@@ -9,11 +9,13 @@ import type {
   Where,
 } from "payload";
 
+import { LIST_REF, listedCollections } from "./automaticLists";
 import { normalizeDomain } from "./fields/linkResolve";
 import { refId, scopedReq } from "./pageRules";
 import { jobBasePaths, recordBasePaths } from "./recordBases";
 import {
   layoutChange,
+  layoutTag,
   type RevalidationChange,
   type Revalidator,
 } from "./revalidation";
@@ -185,6 +187,129 @@ async function referrers(
   }));
 }
 
+const COMPANY_LISTS: readonly string[] = ["jobs", "posts"];
+
+function listAudience(
+  changes: DocumentChange[],
+  collection: string,
+  tenants: Tenant[],
+): Tenant[] {
+  const own = changes.filter((change) => change.collection === collection);
+  if (own.length === 0) return [];
+  if (!COMPANY_LISTS.includes(collection)) return tenants;
+  const owners = new Set(
+    own.flatMap((change) =>
+      [...change.before, ...change.after].map((row) => row.tenant),
+    ),
+  );
+  return tenants.filter((tenant) => owners.has(tenant.id));
+}
+
+async function changeReferrers(
+  payload: Payload,
+  req: Request,
+  changes: DocumentChange[],
+  tenants: Tenant[],
+) {
+  const collections = [...new Set(changes.map((change) => change.collection))];
+  const targets = [
+    ...changes.map(({ collection, id }) => ({ collection, id })),
+    ...collections
+      .filter((collection) => !COMPANY_LISTS.includes(collection))
+      .map((collection) => ({ collection: LIST_REF, id: collection })),
+  ];
+  const found = [await referrers(payload, req, targets)];
+  for (const collection of collections) {
+    if (!COMPANY_LISTS.includes(collection)) continue;
+    const audience = listAudience(changes, collection, tenants).map(
+      (tenant) => tenant.id,
+    );
+    if (audience.length === 0) continue;
+    const listing = await referrers(payload, req, [
+      { collection: LIST_REF, id: collection },
+    ]);
+    found.push(
+      listing.flatMap((page) =>
+        audience
+          .filter((id) => page.tenant === null || page.tenant === id)
+          .map((id) => ({ ...page, tenant: id })),
+      ),
+    );
+  }
+  return found.flat();
+}
+
+const LISTING_TEMPLATES = [
+  { kind: "shared", collection: "shared-detail-templates" },
+  { kind: "tenant", collection: "detail-templates" },
+] as const;
+
+type ListingTemplate = TemplateDoc & { layout?: unknown };
+
+async function listingTemplateChanges(
+  payload: Payload,
+  req: Request,
+  changes: DocumentChange[],
+  tenants: Tenant[],
+): Promise<RevalidationChange[]> {
+  const listable: string[] = Object.values(TEMPLATE_COLLECTION);
+  if (!changes.some((change) => listable.includes(change.collection))) {
+    return [];
+  }
+  const parts: RevalidationChange[] = [];
+  for (const { kind, collection } of LISTING_TEMPLATES) {
+    const { docs } = await payload.find({
+      collection,
+      where: { _status: { equals: "published" } },
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: true,
+      req: scopedReq(req),
+    });
+    for (const template of docs as unknown as ListingTemplate[]) {
+      const tenant = refId(template.tenant);
+      const audience = listedCollections(template.layout)
+        .flatMap((listed) => listAudience(changes, listed, tenants))
+        .filter((entry) => kind === "shared" || entry.id === tenant);
+      if (audience.length === 0) continue;
+      const change = await templateRevalidation(payload, req, kind, {
+        recordType: String(template.recordType),
+        tenant,
+      });
+      if (!change) continue;
+      const hosts = new Set(audience.map((entry) => entry.host));
+      parts.push({
+        ...change,
+        tags: audience.map((entry) => layoutTag(entry.slug)),
+        purge: change.purge.filter((purge) => hosts.has(purge.host)),
+      });
+    }
+  }
+  return parts;
+}
+
+async function recordChange(
+  payload: Payload,
+  req: Request,
+  changes: DocumentChange[],
+  collection: string,
+  reason: RevalidationChange["reason"],
+): Promise<RevalidationChange> {
+  const tenants = await loadTenants(payload, req);
+  const found = await changeReferrers(payload, req, changes, tenants);
+  const own = documentChange(changes, found, tenants, collection, reason);
+  const templates = await listingTemplateChanges(
+    payload,
+    req,
+    changes,
+    tenants,
+  );
+  return templates.length > 0
+    ? mergeChanges([own, ...templates], collection, reason)
+    : own;
+}
+
 async function deliver({
   revalidator,
   payload,
@@ -274,21 +399,10 @@ export function revalidateOnLiveChange(
       const own = changes.find(
         (change) => change.collection === collection.slug,
       );
-      const [tenants, found] = await Promise.all([
-        loadTenants(payload, req),
-        referrers(
-          payload,
-          req,
-          changes.map(({ collection: target, id: targetId }) => ({
-            collection: target,
-            id: targetId,
-          })),
-        ),
-      ]);
-      const change = documentChange(
+      const change = await recordChange(
+        payload,
+        req,
         changes,
-        found,
-        tenants,
         collection.slug,
         own?.reason ?? changes[0].reason,
       );
@@ -327,21 +441,10 @@ export function revalidateOnDelete(
         docId: key,
       });
       if (changes.length === 0) return doc;
-      const [tenants, found] = await Promise.all([
-        loadTenants(payload, req),
-        referrers(
-          payload,
-          req,
-          changes.map(({ collection: target, id: targetId }) => ({
-            collection: target,
-            id: targetId,
-          })),
-        ),
-      ]);
-      const change = documentChange(
+      const change = await recordChange(
+        payload,
+        req,
         changes,
-        found,
-        tenants,
         collection.slug,
         "delete",
       );
@@ -650,19 +753,11 @@ export function revalidateRoutingMoves(
       const { payload } = req;
       const { changes } = liveChanges(takeRouteChanges(req));
       if (changes.length === 0) return doc;
-      const [tenants, found] = await Promise.all([
-        loadTenants(payload, req),
-        referrers(
-          payload,
-          req,
-          changes.map(({ collection, id }) => ({ collection, id })),
-        ),
-      ]);
       await deliver({
         revalidator,
         payload,
         req,
-        change: documentChange(changes, found, tenants, global.slug, "move"),
+        change: await recordChange(payload, req, changes, global.slug, "move"),
       });
     } catch (error) {
       req.payload.logger.error(

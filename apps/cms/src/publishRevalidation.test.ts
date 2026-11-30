@@ -36,6 +36,7 @@ import { recordBaseSources } from "./recordBases";
 import {
   removeRouteRows,
   removeRoutes,
+  routeRows,
   syncRoutes,
   writeRouteRows,
 } from "./routeIndex";
@@ -517,6 +518,115 @@ describe("revalidateOnLiveChange", () => {
     expect(revalidate).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("automatic lists", () => {
+  const stored = {
+    ...routeRows("shared-pages", {
+      id: 8,
+      _status: "published",
+      path: "/catalogue",
+      layout: [{ blockType: "productShowcase", source: "all" }],
+    })[0]!,
+    id: 1,
+    doc: { relationTo: "shared-pages", value: 8 },
+  };
+
+  it.each([
+    ["publish", [], [snap(null, "/our-products/alum")]],
+    ["unpublish", [snap(null, "/our-products/alum")], []],
+  ])("refreshes the pages listing a record on %s", async (_, before, after) => {
+    const { calls, revalidate } = recorder();
+    const { req } = world({ routes: [stored] as never });
+    req.context.routeChanges = [noted("products", "5", before, after)];
+    await runChange(
+      publishHook({ revalidate }),
+      req,
+      { id: 5, _status: after.length ? "published" : "draft" },
+      "products",
+    );
+    expect(calls[0]!.tags).toContain("route:shared:en:/catalogue");
+    expect(calls[0]!.purge).toContainEqual({
+      host: "likutelaga.com",
+      pathPrefix: "/en/catalogue",
+      exact: true,
+    });
+  });
+
+  it("refreshes a job list only on the job's own company", async () => {
+    const { calls, revalidate } = recorder();
+    const shared = {
+      ...routeRows("shared-pages", {
+        id: 8,
+        _status: "published",
+        path: "/openings",
+        layout: [{ blockType: "jobListing" }],
+      })[0]!,
+      id: 1,
+      doc: { relationTo: "shared-pages", value: 8 },
+    };
+    const other = {
+      ...shared,
+      id: 2,
+      tenant: "2",
+      path: "/career",
+      doc: { relationTo: "pages", value: 9 },
+    };
+    const { req } = world({ routes: [shared, other] as never });
+    req.context.routeChanges = [
+      noted("jobs", "5", [], [snap("1", "/career/chemist")]),
+    ];
+    await runChange(
+      publishHook({ revalidate }),
+      req,
+      { id: 5, _status: "published" },
+      "jobs",
+    );
+    expect(calls[0]!.purge.map((purge) => purge.pathPrefix)).toContain(
+      "/en/openings",
+    );
+    expect(new Set(calls[0]!.purge.map((purge) => purge.host)).size).toBe(1);
+    expect(calls[0]!.tags.join()).not.toContain("/career:");
+  });
+
+  it.each([
+    ["jobs", "1", true],
+    ["jobs", "2", false],
+    ["posts", "1", false],
+  ] as const)(
+    "refreshes a template listing jobs when %s of company %s change",
+    async (collection, tenant, expected) => {
+      const { calls, revalidate } = recorder();
+      const { req, find } = world();
+      const base = find.getMockImplementation()!;
+      find.mockImplementation(async (args) =>
+        args.collection === "detail-templates"
+          ? ({
+              docs: [
+                {
+                  id: 3,
+                  recordType: "job",
+                  tenant: 1,
+                  layout: [{ blockType: "jobShowcase", source: "latest" }],
+                },
+              ],
+            } as never)
+          : base(args),
+      );
+      req.context.routeChanges = [
+        noted(collection, "5", [], [snap(tenant, "/x")]),
+      ];
+      await runChange(
+        publishHook({ revalidate }),
+        req,
+        { id: 5, _status: "published" },
+        collection,
+      );
+      expect(calls[0]!.tags.some((tag) => tag.startsWith("layout:"))).toBe(
+        expected,
+      );
+    },
+  );
 });
 
 describe("revalidateOnDelete", () => {
