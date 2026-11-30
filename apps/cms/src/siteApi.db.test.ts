@@ -408,7 +408,8 @@ describe.skipIf(!database)(
         ).length;
 
       const shared = await readSiteRoute(payload, scope, "/group");
-      expect(reads()).toBe(2);
+      expect(reads()).toBe(3);
+      expect(shared!.context.publicationPage).toBeNull();
       const [hero, products, posts] = shared!.layout as unknown as Record<
         string,
         never
@@ -491,7 +492,10 @@ describe.skipIf(!database)(
         scope,
         "/category/news/hello",
       );
-      expect(article).toMatchObject({ kind: "post" });
+      expect(article).toMatchObject({
+        kind: "post",
+        context: { publicationPage: null, breadcrumbs: [{ label: "Hello" }] },
+      });
       expect(
         (
           article!.layout[0] as unknown as {
@@ -750,6 +754,47 @@ describe.skipIf(!database)(
         ).length,
       ).toBeLessThanOrEqual(SITE_ROUTE_MAX_READS);
       find.mockRestore();
+
+      const publication = await create("pages", {
+        tenant: own,
+        title: "Publication",
+        slug: "publication",
+      });
+      await payload.update({
+        collection: "tenant-settings",
+        id: settings.docs[0]!.id,
+        data: {
+          routing: {
+            careerPage: careers.id,
+            publicationPage: publication.id,
+          },
+        } as never,
+        overrideAccess: true,
+      });
+      const postFind = vi.spyOn(payload, "find");
+      const middle = await readSiteRoute(
+        payload,
+        { tenant: "likutelaga", locale: "en" },
+        "/category/topic/topic-new",
+      );
+      expect(
+        postFind.mock.calls.filter(
+          ([args]) => !(args as { currentDepth?: number }).currentDepth,
+        ).length,
+      ).toBeLessThanOrEqual(SITE_ROUTE_MAX_READS);
+      postFind.mockRestore();
+      expect(middle!.context.breadcrumbs).toEqual([
+        { label: "Publication", href: "/publication" },
+        { label: "Topic new" },
+      ]);
+      expect(middle!.context.publicationPage).toEqual({
+        label: "Publication",
+        href: "/publication",
+      });
+      expect(middle!.context.neighbours).toMatchObject({
+        previous: { title: "Topic old" },
+        next: { title: "Aside newest" },
+      });
 
       const [products, solutions, showcase, listing, two, one] = page!
         .layout as unknown as { items: Record<string, unknown>[] }[];

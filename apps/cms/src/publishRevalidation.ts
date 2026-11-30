@@ -269,7 +269,11 @@ async function listingTemplateChanges(
     });
     for (const template of docs as unknown as ListingTemplate[]) {
       const tenant = refId(template.tenant);
-      const audience = listedCollections(template.layout)
+      const neighbouring =
+        kind === "tenant" && template.recordType === "post" ? ["posts"] : [];
+      const audience = [
+        ...new Set([...listedCollections(template.layout), ...neighbouring]),
+      ]
         .flatMap((listed) => listAudience(changes, listed, tenants))
         .filter((entry) => kind === "shared" || entry.id === tenant);
       if (audience.length === 0) continue;

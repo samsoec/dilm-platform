@@ -69,6 +69,7 @@ function matches(doc: Doc, where: Doc): boolean {
     if ("greater_than" in rule) {
       return String(value) > String(rule.greater_than);
     }
+    if ("less_than" in rule) return String(value) < String(rule.less_than);
     return String(value) === String(rule.equals);
   });
 }
@@ -205,7 +206,7 @@ describe("readSiteRoute", () => {
     ["/our-products/p1", "product", 3],
     ["/our-solutions/s", "solution", 3],
     ["/career/engineer", "job", 3],
-    ["/category/news/hello", "post", 3],
+    ["/category/news/hello", "post", 4],
     ["/category/news", "category", 3],
   ])("resolves %s as a %s in %i reads", async (path, kind, reads) => {
     const { payload, find } = world();
@@ -437,8 +438,14 @@ describe("readSiteRoute company sections", () => {
       { blockType: "contactInquiry" },
     ];
     const { payload, find } = world({
-      "shared-detail-templates": [
-        { id: 1, recordType: "product", _status: "published", layout },
+      "detail-templates": [
+        {
+          id: 4,
+          recordType: "post",
+          tenant: liku,
+          _status: "published",
+          layout: [{ blockType: "publicationHero" }, ...layout],
+        },
       ],
       tenants,
       "tenant-settings": settings,
@@ -448,11 +455,130 @@ describe("readSiteRoute company sections", () => {
           path: "/category/news/hello",
           _status: "published",
           tenant: liku,
+          publishedAt: "2026-01-02T00:00:00.000Z",
+        },
+        {
+          id: 51,
+          path: "/category/news/older",
+          primaryCategory: 70,
+          _status: "published",
+          tenant: liku,
+          publishedAt: "2026-01-01T00:00:00.000Z",
         },
       ],
     });
-    await readSiteRoute(payload, scope, "/our-products/p1");
+    await readSiteRoute(payload, scope, "/category/news/hello");
     expect(find).toHaveBeenCalledTimes(SITE_ROUTE_MAX_READS);
+  });
+});
+
+describe("readSiteRoute post navigation", () => {
+  const publication = {
+    id: 80,
+    title: "Publication",
+    path: "/publication",
+    _status: "published",
+    tenant: 1,
+  };
+  const settings = (page: unknown) => [
+    { tenant: liku, routing: { publicationPage: page } },
+  ];
+  const story = (id: number, day: string, over: Doc = {}) => ({
+    id,
+    title: `Post ${id}`,
+    path: `/category/news/p${id}`,
+    _status: "published",
+    tenant: liku,
+    publishedAt: `2026-01-${day}T00:00:00.000Z`,
+    ...over,
+  });
+  const current = story(50, "05", { path: "/category/news/hello" });
+  const read = (over: Record<string, Doc[]> = {}) => {
+    const built = world({
+      posts: [current],
+      "tenant-settings": settings(publication),
+      ...over,
+    });
+    return readSiteRoute(built.payload, scope, "/category/news/hello");
+  };
+
+  it("starts the breadcrumb at the Publication page", async () => {
+    const found = await read();
+    expect(found!.context.breadcrumbs).toEqual([
+      { label: "Publication", href: "/publication" },
+      { label: current.title },
+    ]);
+    expect(found!.context.publicationPage).toEqual({
+      label: "Publication",
+      href: "/publication",
+    });
+  });
+
+  it.each([
+    ["unset", null],
+    ["not populated because it is unpublished", 80],
+    ["a draft", { ...publication, _status: "draft" }],
+    ["trashed", { ...publication, deletedAt: "2026-01-01" }],
+    ["another company's", { ...publication, tenant: 2 }],
+  ])("leaves the link out when the page is %s", async (_, page) => {
+    const found = await read({ "tenant-settings": settings(page) });
+    expect(found!.context.publicationPage).toBeNull();
+    expect(found!.context.breadcrumbs).toEqual([{ label: current.title }]);
+  });
+
+  it("gives the Publication hero its All tab link", async () => {
+    const found = await read({
+      "detail-templates": [
+        {
+          id: 5,
+          recordType: "category",
+          tenant: liku,
+          _status: "published",
+          layout: [{ blockType: "publicationHero" }],
+        },
+      ],
+      routes: [route("categories", { id: 60 }, "/category/news/hello", liku)],
+      categories: [{ id: 60, name: "News" }],
+    });
+    expect(found!.context.publicationPage?.href).toBe("/publication");
+    expect(found!.context.neighbours).toBeNull();
+  });
+
+  it("does not look for the Publication page where nothing links to it", async () => {
+    const { payload, find } = world({
+      "tenant-settings": settings(publication),
+    });
+    const found = await readSiteRoute(payload, scope, "/");
+    expect(found!.context).toMatchObject({
+      publicationPage: null,
+      neighbours: null,
+    });
+    expect(find).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns the company's posts on either side, with their links", async () => {
+    const found = await read({
+      posts: [
+        current,
+        story(51, "04"),
+        story(52, "06"),
+        story(53, "04", { _status: "draft" }),
+        story(54, "06", { tenant: dku }),
+      ],
+    });
+    expect(found!.context.neighbours).toMatchObject({
+      previous: { id: 51 },
+      next: { id: 52 },
+    });
+    expect(found!.context.links).toMatchObject({
+      "posts:51": "/category/news/p51",
+      "posts:52": "/category/news/p52",
+    });
+  });
+
+  it("answers null at both ends for the only post", async () => {
+    const found = await read();
+    expect(found!.context.neighbours).toEqual({ previous: null, next: null });
   });
 });
 
