@@ -8,6 +8,7 @@ import { PRIVACY_POLICY_VERSION_START } from "./consent/privacyPolicyVersion";
 import { findPublished, readSiteJob, readSiteTenant } from "./siteApi";
 import { readSiteLayout } from "./siteLayout";
 import { SITE_ROUTE_MAX_READS, readSiteRoute } from "./siteRoute";
+import { readSiteSitemap } from "./siteSitemap";
 import { seedTenants } from "./seed/tenants";
 
 const PDF = Buffer.from(
@@ -858,6 +859,110 @@ describe.skipIf(!database)(
         locale: "en",
       });
       expect(docs.map((doc) => doc.title)).toEqual(["Live"]);
+    });
+
+    it("lists each company's own and shared pages in its sitemap", async () => {
+      const create = (collection: string, data: object, draft = false) =>
+        payload.create({
+          collection,
+          data: { _status: draft ? "draft" : "published", ...data },
+          draft,
+          overrideAccess: true,
+        } as never) as unknown as Promise<{ id: number }>;
+      const shared = await create("shared-pages", {
+        title: "Sitemap terms",
+        slug: "sitemap-terms",
+      });
+      await payload.update({
+        collection: "shared-pages",
+        id: shared.id,
+        locale: "id",
+        data: { title: "Syarat", slug: "sitemap-syarat" } as never,
+        overrideAccess: true,
+      });
+      for (const tenant of ["likutelaga", "duniakimia"]) {
+        await create("pages", {
+          tenant: tenantId[tenant],
+          title: `Investor ${tenant}`,
+          slug: `sitemap-${tenant}`,
+        });
+      }
+      await create(
+        "pages",
+        {
+          tenant: tenantId.likutelaga,
+          title: "Unseen",
+          slug: "sitemap-draft",
+        },
+        true,
+      );
+      await create("pages", {
+        tenant: tenantId.likutelaga,
+        title: "Container",
+        slug: "sitemap-container",
+        redirectTo: {
+          type: "reference",
+          reference: {
+            relationTo: "shared-pages",
+            value: shared.id,
+          },
+        },
+      });
+      await create("jobs", {
+        tenant: tenantId.likutelaga,
+        title: "Closed role",
+        slug: "sitemap-closed",
+        closingDate: "2020-01-01T00:00:00.000Z",
+        status: "closed",
+      });
+      const paths = async (tenant: "likutelaga" | "duniakimia") => {
+        const found = await readSiteSitemap(payload, { tenant, locale: "en" });
+        return found!.entries.filter((entry) =>
+          entry.path.includes("sitemap-"),
+        );
+      };
+      const withoutTemplate = await paths("likutelaga");
+      expect(withoutTemplate.map((entry) => entry.path)).not.toContainEqual(
+        expect.stringContaining("sitemap-closed"),
+      );
+      const template = await payload.find({
+        collection: "detail-templates",
+        where: {
+          and: [
+            { tenant: { equals: tenantId.likutelaga } },
+            { recordType: { equals: "job" } },
+          ],
+        },
+        overrideAccess: true,
+      });
+      if (template.docs[0]) {
+        await payload.update({
+          collection: "detail-templates",
+          id: template.docs[0].id,
+          data: { _status: "published" } as never,
+          overrideAccess: true,
+        });
+      } else {
+        await create("detail-templates", {
+          tenant: tenantId.likutelaga,
+          recordType: "job",
+        });
+      }
+
+      const liku = await paths("likutelaga");
+      expect(liku.map((entry) => entry.path)).toEqual([
+        expect.stringContaining("sitemap-closed"),
+        "/sitemap-likutelaga",
+        "/sitemap-terms",
+      ]);
+      expect(liku.at(-1)!.alternates).toEqual({
+        en: "/sitemap-terms",
+        id: "/sitemap-syarat",
+      });
+      expect((await paths("duniakimia")).map((entry) => entry.path)).toEqual([
+        "/sitemap-duniakimia",
+        "/sitemap-terms",
+      ]);
     });
   },
 );

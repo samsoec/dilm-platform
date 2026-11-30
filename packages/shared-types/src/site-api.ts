@@ -245,6 +245,19 @@ export function siteLinkKey(collection: string, id: number | string): string {
   return `${collection}:${id}`;
 }
 
+export const SITE_SITEMAP_ENDPOINT = "sitemap";
+
+export type SiteSitemapEntry = {
+  path: string;
+  alternates: Partial<Record<SiteLocale, string>>;
+};
+
+export type SiteSitemap = SiteScope & { entries: SiteSitemapEntry[] };
+
+export function sitemapTag(tenant: string): string {
+  return `sitemap:${tenant}`;
+}
+
 export function layoutTag(tenant: string): string {
   return `layout:${tenant}`;
 }

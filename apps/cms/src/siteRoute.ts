@@ -57,7 +57,7 @@ const KINDS: Record<RoutableCollection, SiteRouteKind> = {
   categories: "category",
 };
 
-const RECORDS: Partial<
+export const RECORDS: Partial<
   Record<
     RoutableCollection,
     { recordType: DetailRecordType; shared: boolean; base?: string }

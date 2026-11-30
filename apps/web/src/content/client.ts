@@ -6,11 +6,13 @@ import {
   SITE_PREVIEW_HEADER,
   SITE_REDIRECT_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
+  SITE_SITEMAP_ENDPOINT,
   layoutTag,
   parentSitePath,
   routeTag,
   siteEndpointPath,
   sitePreviewSubject,
+  sitemapTag,
   type SiteEnvelope,
   type SiteLayout,
   type SiteLayoutContent,
@@ -19,6 +21,8 @@ import {
   type SiteRedirectLookup,
   type SiteRoute,
   type SiteScope,
+  type SiteSitemap,
+  type SiteSitemapEntry,
   type SiteTenant,
   type TenantSlug,
 } from "@dilm/shared-types";
@@ -197,6 +201,20 @@ export async function getLayout(
     options,
   );
   return { header, footer, brand };
+}
+
+export async function getSitemap(
+  tenant: TenantSlug,
+  locale: SiteLocale,
+  options?: ReadOptions,
+): Promise<SiteSitemapEntry[]> {
+  const { entries } = await readSite<SiteSitemap>(
+    SITE_SITEMAP_ENDPOINT,
+    { tenant, locale },
+    options,
+    { tags: [layoutTag(tenant), sitemapTag(tenant)] },
+  );
+  return entries;
 }
 
 export type RouteReadOptions = ReadOptions & { previewSecret?: string };

@@ -77,7 +77,11 @@ describe("a page change", () => {
     ).toEqual({
       collection: "pages",
       reason: "publish",
-      tags: ["route:duniakimia:en:/about", "route:duniakimia:id:/tentang"],
+      tags: [
+        "route:duniakimia:en:/about",
+        "route:duniakimia:id:/tentang",
+        "sitemap:duniakimia",
+      ],
       purge: [
         { host: "duniakimiautama.com", pathPrefix: "/en/about", exact: true },
         { host: "duniakimiautama.com", pathPrefix: "/id/tentang", exact: true },
@@ -99,7 +103,12 @@ describe("a page change", () => {
       [],
       TENANTS,
     );
-    expect(change.tags).toEqual(["route:shared:en:/terms"]);
+    expect(change.tags).toEqual([
+      "route:shared:en:/terms",
+      "sitemap:duniakimia",
+      "sitemap:indoacid",
+      "sitemap:likutelaga",
+    ]);
     expect(change.purge).toHaveLength(3);
     expect(hosts(change.purge)).toEqual(ALL_HOSTS);
     expect(
@@ -124,7 +133,10 @@ describe("a page change", () => {
     expect(change.purge).toEqual([
       { host: "duniakimiautama.com", pathPrefix: "/en/", exact: true },
     ]);
-    expect(change.tags).toEqual(["route:duniakimia:en:/"]);
+    expect(change.tags).toEqual([
+      "route:duniakimia:en:/",
+      "sitemap:duniakimia",
+    ]);
   });
 
   it("revalidates both the old and the new path when a page moves", () => {
@@ -144,6 +156,7 @@ describe("a page change", () => {
     expect(change.tags).toEqual([
       "route:duniakimia:en:/media",
       "route:duniakimia:en:/press",
+      "sitemap:duniakimia",
     ]);
     expect(change.purge.map((entry) => entry.pathPrefix)).toEqual([
       "/en/media",
@@ -167,7 +180,7 @@ describe("a page change", () => {
     );
     expect(change).toMatchObject({
       reason: "unpublish",
-      tags: ["route:duniakimia:en:/press"],
+      tags: ["route:duniakimia:en:/press", "sitemap:duniakimia"],
     });
   });
 
@@ -208,6 +221,9 @@ describe("a record change", () => {
       "list:likutelaga:products",
       "route:shared:en:/products/bleach",
       "route:shared:id:/produk/bleach",
+      "sitemap:duniakimia",
+      "sitemap:indoacid",
+      "sitemap:likutelaga",
     ]);
     expect(hosts(change.purge)).toEqual(ALL_HOSTS);
     expect(change.purge).toHaveLength(6);
@@ -240,6 +256,7 @@ describe("a record change", () => {
       "list:all:jobs",
       "list:duniakimia:jobs",
       "route:duniakimia:en:/career/chemist",
+      "sitemap:duniakimia",
     ]);
     expect(hosts(change.purge)).toEqual(["duniakimiautama.com"]);
   });
@@ -262,6 +279,7 @@ describe("a record change", () => {
       "list:all:posts",
       "list:likutelaga:posts",
       "route:likutelaga:en:/category/news/opening",
+      "sitemap:likutelaga",
     ]);
     expect(hosts(change.purge)).toEqual(["likutelaga.com"]);
   });
@@ -318,7 +336,7 @@ describe("a record change", () => {
       reason: "move" as const,
     }));
     const change = documentChange(moved, [], TENANTS);
-    expect(change.tags).toHaveLength(1002);
+    expect(change.tags).toHaveLength(1003);
     expect(new Set(change.tags).size).toBe(change.tags.length);
     expect(change.purge).toHaveLength(1000);
   });
@@ -332,7 +350,10 @@ describe("a record change", () => {
       [{ tenant: "2", paths: { en: "/a" } }],
       TENANTS,
     );
-    expect(twice.tags).toEqual(["route:duniakimia:en:/a"]);
+    expect(twice.tags).toEqual([
+      "route:duniakimia:en:/a",
+      "sitemap:duniakimia",
+    ]);
     expect(twice.purge).toHaveLength(1);
   });
 });
@@ -371,6 +392,9 @@ describe("a template change", () => {
       "route:shared:en:/products/acid",
       "route:shared:en:/products/bleach",
       "route:shared:id:/produk/bleach",
+      "sitemap:duniakimia",
+      "sitemap:indoacid",
+      "sitemap:likutelaga",
     ]);
     expect(change.purge).toHaveLength(6);
     expect(hosts(change.purge)).toEqual(ALL_HOSTS);
@@ -393,7 +417,10 @@ describe("a template change", () => {
       },
       TENANTS,
     );
-    expect(change.tags).toEqual(["route:duniakimia:en:/career/chemist"]);
+    expect(change.tags).toEqual([
+      "route:duniakimia:en:/career/chemist",
+      "sitemap:duniakimia",
+    ]);
     expect(change.purge).toEqual([
       { host: "duniakimiautama.com", pathPrefix: "/en/career/" },
       { host: "duniakimiautama.com", pathPrefix: "/id/karier/" },
@@ -424,7 +451,7 @@ describe("a template change", () => {
       TENANTS,
     );
     expect(change.purge).toEqual([]);
-    expect(change.tags).toHaveLength(3);
+    expect(change.tags).toHaveLength(6);
   });
 
   it("never purges a prefix of just the locale", () => {
@@ -451,6 +478,9 @@ describe("referrers and merging", () => {
       "route:duniakimia:en:/about",
       "route:shared:en:/group",
       "route:shared:id:/grup",
+      "sitemap:duniakimia",
+      "sitemap:indoacid",
+      "sitemap:likutelaga",
     ]);
     expect(hosts(change.purge)).toEqual(ALL_HOSTS);
   });
@@ -470,7 +500,10 @@ describe("referrers and merging", () => {
     const collector = new Collector();
     collector.addRoute(row("2", "/a"), TENANTS);
     collector.addRoute(row("2", "/a"), TENANTS);
-    expect(collector.build("pages", "update").tags).toHaveLength(1);
+    expect(collector.build("pages", "update").tags).toEqual([
+      "route:duniakimia:en:/a",
+      "sitemap:duniakimia",
+    ]);
     expect(collector.empty).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import {
   SITE_LAYOUT_ENDPOINT,
   SITE_REDIRECT_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
+  SITE_SITEMAP_ENDPOINT,
   emptySiteLayout,
   siteEndpointPath,
   type SiteEnvelope,
@@ -11,6 +12,7 @@ import {
   type SiteRedirectLookup,
   type SiteRoute,
   type SiteScope,
+  type SiteSitemap,
   type SiteTenant,
 } from "@dilm/shared-types";
 
@@ -67,7 +69,12 @@ function routeFixtures(scope: SiteScope): [string, unknown][] {
     path: FIXTURE_LEGACY_PATH,
     redirect: { to: "/", status: 301 },
   };
+  const sitemap: SiteSitemap = {
+    ...scope,
+    entries: [{ path: "/", alternates: { en: "/", id: "/" } }],
+  };
   return [
+    [siteEndpointPath(SITE_SITEMAP_ENDPOINT, scope), sitemap],
     [siteEndpointPath(SITE_ROUTE_ENDPOINT, scope, { path: home.path }), home],
     [
       siteEndpointPath(SITE_REDIRECT_ENDPOINT, scope, { path: moved.path }),

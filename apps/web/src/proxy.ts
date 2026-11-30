@@ -63,11 +63,11 @@ export function proxy(request: NextRequest) {
     url.pathname = `/${DEFAULT_LOCALE}`;
     return withSecurityHeaders(NextResponse.redirect(url, 307));
   }
-  if (pathname === "/robots.txt") {
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") {
     url.pathname = internalPath(tenant, pathname);
-    const robotsHeaders = new Headers(request.headers);
-    robotsHeaders.set(TENANT_HEADER, tenant);
-    return NextResponse.rewrite(url, { request: { headers: robotsHeaders } });
+    const fileHeaders = new Headers(request.headers);
+    fileHeaders.set(TENANT_HEADER, tenant);
+    return NextResponse.rewrite(url, { request: { headers: fileHeaders } });
   }
   const segment = pathname.split("/")[1] ?? "";
   if (segment === MEDIA_PREFIX && fixtureModeEnabled(process.env)) {
