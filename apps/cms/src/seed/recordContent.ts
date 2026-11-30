@@ -39,7 +39,7 @@ export const POSTS: PostSeed[] = [
       "DILM's new eco-friendly headquarters reflects commitment to innovation and sustainability.",
     category: "company-news",
     date: "2026-10-12",
-    image: "publication-card-1",
+    image: "publication-card-10",
   },
   {
     slug: "carbon-neutrality-goal-set-for-2040",
@@ -48,7 +48,7 @@ export const POSTS: PostSeed[] = [
       "DILM commits to offsetting all carbon emissions and investing in green technologies.",
     category: "sustainability",
     date: "2026-09-30",
-    image: "publication-card-2",
+    image: "publication-card-9",
   },
   {
     slug: "dilm-hosts-annual-innovation-hackathon",
@@ -57,7 +57,7 @@ export const POSTS: PostSeed[] = [
       "Employees collaborate to develop new solutions that boost sustainability and efficiency.",
     category: "events-and-activities",
     date: "2026-08-25",
-    image: "publication-card-3",
+    image: "publication-card-8",
   },
   {
     slug: "dilm-introduces-advanced-ai-systems",
@@ -66,7 +66,7 @@ export const POSTS: PostSeed[] = [
       "Implementation of AI-driven processes enhances productivity and quality control.",
     category: "company-news",
     date: "2026-07-19",
-    image: "publication-card-4",
+    image: "publication-card-7",
   },
   {
     slug: "water-conservation-efforts-achieve-major-milestone",
@@ -75,7 +75,7 @@ export const POSTS: PostSeed[] = [
       "DILM reduces water usage by 25% across all facilities through innovative recycling methods.",
     category: "sustainability",
     date: "2026-06-14",
-    image: "publication-card-5",
+    image: "publication-card-6",
   },
   {
     slug: "community-outreach-program-expands",
@@ -84,7 +84,7 @@ export const POSTS: PostSeed[] = [
       "DILM increases support for local education and health initiatives in underserved areas.",
     category: "events-and-activities",
     date: "2026-05-08",
-    image: "publication-card-6",
+    image: "publication-card-5",
   },
   {
     slug: "dilm-reports-record-quarterly-profits",
@@ -93,7 +93,7 @@ export const POSTS: PostSeed[] = [
       "Strong market demand and operational efficiency drive a 15% increase in quarterly earnings.",
     category: "company-news",
     date: "2026-04-02",
-    image: "publication-card-7",
+    image: "publication-card-4",
   },
   {
     slug: "dilm-launches-renewable-energy-initiative",
@@ -102,7 +102,7 @@ export const POSTS: PostSeed[] = [
       "The company commits to sourcing 60% of its energy needs from renewable sources by 2030.",
     category: "sustainability",
     date: "2026-03-10",
-    image: "publication-card-8",
+    image: "publication-card-3",
   },
   {
     slug: "annual-dilm-leadership-summit-2026",
@@ -111,7 +111,7 @@ export const POSTS: PostSeed[] = [
       "Executives and industry experts convene to discuss future trends and company growth strategies.",
     category: "events-and-activities",
     date: "2026-02-20",
-    image: "publication-card-9",
+    image: "publication-card-2",
   },
   {
     slug: "dilm-partners-with-global-tech-innovators",
@@ -120,7 +120,7 @@ export const POSTS: PostSeed[] = [
       "DILM announces a strategic partnership with leading technology firms to enhance digital transformation across its operations.",
     category: "company-news",
     date: "2026-01-15",
-    image: "publication-card-10",
+    image: "publication-card-1",
   },
   {
     slug: "global-shipping-trends-preparing-for-the-new-era-of-sustainability",
@@ -310,6 +310,11 @@ export function jobBody() {
       "Strong analytical and problem-solving skills.",
       "Good communication and collaboration skills.",
       "Ability to work independently and as part of a team.",
+    ]),
+    heading("h3", "Attention!"),
+    bullets([
+      "We never request any payment for our recruitment process.",
+      "Only shortlisted candidates will be contacted for the recruitment process.",
     ]),
   ]);
 }
