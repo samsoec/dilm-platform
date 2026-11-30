@@ -14,12 +14,14 @@ import {
   careerLayout,
   CATEGORY_SEED,
   categoryTemplate,
+  CONTACTS,
   contactLayout,
   homeLayout,
   investorLayout,
   jobTemplate,
   journeyLayout,
   legalLayout,
+  legalName,
   LEGAL_TITLES,
   managementLayout,
   overviewLayout,
@@ -35,6 +37,8 @@ import {
   type LegalPage,
   type SeedContext,
 } from "./pageContent";
+import { ensureSlotImages } from "./figmaImages";
+import { ensureJobs, ensurePosts } from "./records";
 
 export const placeholderFilename = (slug: TenantSlug) =>
   `seed-placeholder-${slug}.png`;
@@ -465,6 +469,31 @@ async function ensureTenantPages(
   return { career, publication, cookie: docs.cookie };
 }
 
+const SEED_PHONES: Record<TenantSlug, string> = {
+  duniakimia: "+62 711-311-772",
+  indoacid: "021-4602203",
+  likutelaga: "+62 313-951-670",
+};
+
+type StoredContact = {
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  brand?: Record<string, unknown> | null;
+};
+
+function missingContact(slug: TenantSlug, existing: object = {}) {
+  const { contactEmail, contactPhone, brand } = existing as StoredContact;
+  const blank = {
+    ...(brand?.legalName ? {} : { legalName: legalName(slug) }),
+    ...(brand?.address ? {} : { address: CONTACTS[slug].address }),
+  };
+  return {
+    ...(contactEmail ? {} : { contactEmail: CONTACTS[slug].email }),
+    ...(contactPhone ? {} : { contactPhone: SEED_PHONES[slug] }),
+    ...(Object.keys(blank).length > 0 ? { brand: { ...brand, ...blank } } : {}),
+  };
+}
+
 async function ensureTenantSettings(
   payload: Payload,
   slug: TenantSlug,
@@ -493,6 +522,7 @@ async function ensureTenantSettings(
       data: {
         tenant,
         siteName: TENANT_NAMES[slug],
+        ...missingContact(slug),
         routing,
         privacyPolicyVersion: PRIVACY_POLICY_VERSION_START,
       } as never,
@@ -502,7 +532,10 @@ async function ensureTenantSettings(
       id: created.id,
       locale: ID,
       depth: 0,
-      data: { siteName: created.siteName } as never,
+      data: {
+        siteName: created.siteName,
+        brand: { address: CONTACTS[slug].address },
+      } as never,
     });
     outcomes[label] = "created";
     return;
@@ -515,9 +548,14 @@ async function ensureTenantSettings(
       ? {}
       : { publicationPage: routing.publicationPage }),
   };
+  const contact = missingContact(slug, existing);
   const lacksVersion = !(existing as { privacyPolicyVersion?: string | null })
     .privacyPolicyVersion;
-  if (Object.keys(missing).length === 0 && !lacksVersion) {
+  if (
+    Object.keys(missing).length === 0 &&
+    !lacksVersion &&
+    Object.keys(contact).length === 0
+  ) {
     outcomes[label] = "skipped";
     return;
   }
@@ -525,7 +563,9 @@ async function ensureTenantSettings(
     collection: "tenant-settings",
     id: existing.id,
     depth: 0,
+    locale: EN,
     data: {
+      ...contact,
       ...(Object.keys(missing).length > 0 ? { routing: missing } : {}),
       ...(lacksVersion
         ? { privacyPolicyVersion: PRIVACY_POLICY_VERSION_START }
@@ -647,6 +687,8 @@ export async function seedPages(payload: Payload): Promise<SeedPagesResult> {
     )) as number;
   }
 
+  const slots = await ensureSlotImages(payload, tenants, outcomes);
+
   const base = { tenants, categories };
   const sharedCtx: SeedContext = { ...base, image: images[TENANT_SLUGS[0]] };
 
@@ -672,7 +714,21 @@ export async function seedPages(payload: Payload): Promise<SeedPagesResult> {
   );
 
   for (const slug of TENANT_SLUGS) {
-    const ctx: SeedContext = { ...base, image: images[slug], tenant: slug };
+    const posts = await ensurePosts(
+      payload,
+      slug,
+      tenants[slug],
+      categories,
+      slots[slug],
+      outcomes,
+    );
+    const ctx: SeedContext = {
+      ...base,
+      image: images[slug],
+      tenant: slug,
+      slots: slots[slug],
+      posts,
+    };
     const pages = await ensureTenantPages(payload, ctx, slug, outcomes);
     await ensureTenantSettings(payload, slug, tenants[slug], pages, outcomes);
     await ensureSiteMessages(
@@ -683,8 +739,8 @@ export async function seedPages(payload: Payload): Promise<SeedPagesResult> {
       outcomes,
     );
     const templates: [string, unknown[]][] = [
-      ["job", jobTemplate()],
-      ["post", postTemplate()],
+      ["job", jobTemplate(ctx)],
+      ["post", postTemplate(posts)],
       ["category", categoryTemplate(ctx)],
     ];
     for (const [recordType, layout] of templates) {
@@ -698,6 +754,7 @@ export async function seedPages(payload: Payload): Promise<SeedPagesResult> {
         `detail-templates:${slug}:${recordType}`,
       );
     }
+    await ensureJobs(payload, slug, tenants[slug], outcomes);
   }
 
   return { outcomes, missingTenants: [] };

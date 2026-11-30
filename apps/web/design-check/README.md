@@ -137,3 +137,21 @@ For each section the planner exports one entry per Figma frame width (`1920` and
   the other values.
 
 A hover or focus variant is its own target whose id ends in `hover` or `focus`.
+
+## Saved page content
+
+Fixture mode answers from `src/content/fixtures`, saved from a seeded CMS, so
+builds, tests and the design check always see the same content. Rebuild it after
+a seed or contract change with `scripts/export-site-fixtures.sh` and commit the
+result. It holds the layout and the Publication, publication post, Career, job,
+Contact Us and Terms pages for every company and language.
+
+The same run copies the images into `public/media` (gitignored), which only
+fixture mode serves. They are the Figma exports when
+`docs/design/figma/assets/images` has them, otherwise plain placeholders of the
+same size; the saved content does not differ. Without a run the images are
+missing, so pixel checks of sections with images need one first.
+
+The CMS has no endpoint yet for site messages (the 404 text) or for the posts
+listing, so neither is saved, and there are no search results or no results
+states.

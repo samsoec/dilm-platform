@@ -10,7 +10,10 @@ import { isConsentEmpty } from "../blocks/consentForm";
 import { FORM_MESSAGE_DEFAULTS } from "../blocks/formMessages";
 import { backfillFormMessages } from "../migrations/20261129_135533_form_messages";
 import { linkedPageIds } from "../siteMessages";
+import { IMAGE_SLOTS, slotFilename, type ImageSlot } from "./figmaImages";
 import { placeholderFilename, seedPages, type SeedPagesResult } from "./pages";
+import { POSTS } from "./recordContent";
+import { SEEDED_JOB_COUNT } from "./records";
 import { seedTenants } from "./tenants";
 
 const database = process.env.SEED_TEST_DATABASE;
@@ -121,6 +124,8 @@ describe.skipIf(!database)(
         "tenant-settings",
         "categories",
         "media",
+        "posts",
+        "jobs",
       ] as CollectionSlug[]) {
         const docs = await find(collection);
         out[collection] = docs.map(({ id, updatedAt }) => [id, updatedAt]);
@@ -446,7 +451,12 @@ describe.skipIf(!database)(
     it("uses a placeholder photo only where the schema demands one", async () => {
       const media = await find("media");
       expect(media.map(({ filename }) => filename).sort()).toEqual(
-        TENANT_SLUGS.map(placeholderFilename).sort(),
+        TENANT_SLUGS.flatMap((tenant) => [
+          placeholderFilename(tenant),
+          ...(Object.keys(IMAGE_SLOTS) as ImageSlot[]).map((slot) =>
+            slotFilename(tenant, slot),
+          ),
+        ]).sort(),
       );
       const heroes = (await page("duniakimia", "/career")).layout[0];
       expect(heroes.backgroundImage).toBeTypeOf("number");
@@ -455,6 +465,26 @@ describe.skipIf(!database)(
         (block: { blockType: string }) => block.blockType === "mediaText",
       );
       expect(mediaText!.points ?? []).toEqual([]);
+    });
+
+    it("gives every company published posts and jobs the pages show", async () => {
+      for (const tenant of TENANT_SLUGS) {
+        const where = { tenant: { equals: tenantId[tenant] } };
+        const posts = await find("posts", where);
+        const jobs = await find("jobs", where);
+        expect(posts).toHaveLength(POSTS.length);
+        expect(jobs).toHaveLength(SEEDED_JOB_COUNT);
+        for (const { _status, path } of [...posts, ...jobs]) {
+          expect(_status).toBe("published");
+          expect(path).toBeTruthy();
+        }
+        const listing = (await page(tenant, "/publication")).layout[1] as {
+          featured?: number;
+          highlights?: { items?: number[] };
+        } & Block;
+        expect(posts.map(({ id }) => id)).toContain(listing.featured);
+        expect(listing.highlights?.items).toHaveLength(5);
+      }
     });
 
     it("changes nothing when run again", async () => {

@@ -13,6 +13,9 @@ are needed at build time and pass through, empty by default:
 NEXT_PUBLIC_MEDIA_BASE_URL (the public media origin), which the browser image
 loader needs, and S3_PRIVATE_BUCKET (dilm-<stage>-cv-private), which the
 Content-Security-Policy needs so the browser may upload a CV straight to it.
+
+public/media holds the fixture images saved by scripts/export-site-fixtures.sh,
+which may not be published, so it is removed from the bundle's assets.
 TEXT
 }
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then usage; exit 0; fi
@@ -22,3 +25,4 @@ export RUNTIME_CONFIG_SOURCE=env
 export CMS_URL=http://build-only.invalid
 export NEXT_PUBLIC_MEDIA_BASE_URL="${NEXT_PUBLIC_MEDIA_BASE_URL:-}"
 pnpm exec open-next build
+rm -rf .open-next/assets/media

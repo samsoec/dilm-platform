@@ -11,6 +11,8 @@ import type {
   RichTextBlock,
   SiteMessage,
 } from "../payload-types";
+import type { ImageSlot, SlotImages } from "./figmaImages";
+import type { SeededPosts } from "./records";
 
 export type Lexical = NonNullable<RichTextBlock["body"]>;
 
@@ -35,6 +37,8 @@ export type SeedContext = {
   tenants: Record<TenantSlug, number>;
   categories: Record<CategorySlug, number>;
   tenant?: TenantSlug;
+  slots?: SlotImages;
+  posts?: SeededPosts;
 };
 
 export const CATEGORY_SEED = [
@@ -206,15 +210,20 @@ function onImage(image: number) {
 
 const NO_CTA = { link: { type: "internal" as const, newTab: false } };
 
+function slot(ctx: SeedContext, name: ImageSlot): number {
+  return ctx.slots?.[name] ?? ctx.image;
+}
+
 function hero(
   ctx: SeedContext,
   eyebrow: string,
   title: string,
   description: string,
+  backgroundImage = ctx.image,
 ): PageBlock {
   return {
     blockType: "pageHero",
-    backgroundImage: ctx.image,
+    backgroundImage,
     heading: head(eyebrow, title, description),
   };
 }
@@ -1324,6 +1333,7 @@ export function careerLayout(ctx: SeedContext): PageBlock[] {
       "Career",
       "Build What's Next With Us",
       "Join a growing ecosystem where diverse expertise, collaboration, and innovation come together to create meaningful impact.",
+      slot(ctx, "hero-career"),
     ),
     {
       blockType: "featureGrid",
@@ -1350,6 +1360,7 @@ export function careerLayout(ctx: SeedContext): PageBlock[] {
       markerStyle: "number",
       cardStyle: "plain",
       columns: "3",
+      bottomImage: slot(ctx, "life-at"),
       appearance: PLAIN,
     },
     {
@@ -1381,6 +1392,7 @@ export function contactLayout(ctx: SeedContext): PageBlock[] {
       "CONTACT US",
       "Let’s Start a Conversation",
       "Whether you have a product inquiry, business request, or need to learn more about our capabilities, our team is ready to connect and help you find the right way forward.",
+      slot(ctx, "hero-contact"),
     ),
     {
       blockType: "contactInquiry",
@@ -1439,13 +1451,20 @@ export function contactLayout(ctx: SeedContext): PageBlock[] {
 }
 
 export function publicationLayout(ctx: SeedContext): PageBlock[] {
-  return [publicationHero(ctx), publicationListing("all")];
+  return [publicationHero(ctx), publicationListing(ctx, "all")];
+}
+
+function highlighted(posts?: SeededPosts) {
+  return {
+    title: "Highlighted Updates",
+    ...(posts ? { items: posts.highlights } : {}),
+  };
 }
 
 function publicationHero(ctx: SeedContext): PageBlock & TemplateBlock {
   return {
     blockType: "publicationHero",
-    backgroundImage: ctx.image,
+    backgroundImage: slot(ctx, "hero-publication"),
     heading: head(
       "PUBLICATIONS",
       "Stories, Insights, and Company Updates",
@@ -1459,19 +1478,22 @@ function publicationHero(ctx: SeedContext): PageBlock & TemplateBlock {
 }
 
 function publicationListing(
+  ctx: SeedContext,
   source: "all" | "currentCategory",
 ): PageBlock & TemplateBlock {
   return {
     blockType: "postListing",
     source,
+    ...(source === "all" && ctx.posts ? { featured: ctx.posts.featured } : {}),
     pageSize: DEFAULT_PAGE_SIZE,
     resultsLabel: "Showing {count} results for “{query}”",
     emptyState: {
       title: "No Results Found for “{query}”",
-      description: "Try another keyword or browse all our updates.",
+      description:
+        "We couldn't find any publications matching your search. Try different keywords or explore our latest articles.",
       button: link("View All Publications", "/publication"),
     },
-    highlights: { title: "Highlighted Updates" },
+    highlights: highlighted(ctx.posts),
   } as PageBlock & TemplateBlock;
 }
 
@@ -1597,12 +1619,11 @@ export function legalLayout(ctx: SeedContext, kind: LegalPage): PageBlock[] {
         undefined,
         title,
         kind === "terms"
-          ? "Please read these Terms & Conditions carefully before using our website. By accessing or using this website, you acknowledge and agree to the terms outlined below."
+          ? "Please review the Terms & Conditions governing the use of our website, including important information about your rights, responsibilities, and access to our content and services."
           : `Please read this ${title} carefully before using our website.`,
         "left",
       ),
-      metaLabel: "Legal Information",
-      lastUpdatedLabel: "Last Updated",
+      metaLabel: title,
       lastUpdated: LEGAL_UPDATED,
     },
     {
@@ -1820,7 +1841,7 @@ function testimonialsSection(): TemplateBlock {
   };
 }
 
-export function jobTemplate(): TemplateBlock[] {
+export function jobTemplate(ctx?: SeedContext): TemplateBlock[] {
   return [
     {
       blockType: "recordHero",
@@ -1880,12 +1901,12 @@ export function jobTemplate(): TemplateBlock[] {
       source: "latest",
       limit: 3,
       buttons: [button("View All Opportunities", "/career", "text")],
-      appearance: PLAIN,
+      appearance: ctx ? onImage(slot(ctx, "other-opportunities")) : PLAIN,
     },
   ] as TemplateBlock[];
 }
 
-export function postTemplate(): TemplateBlock[] {
+export function postTemplate(posts?: SeededPosts): TemplateBlock[] {
   return [
     {
       blockType: "recordHero",
@@ -1893,7 +1914,7 @@ export function postTemplate(): TemplateBlock[] {
     },
     {
       blockType: "postArticle",
-      highlights: { title: "News & Updates" },
+      highlights: highlighted(posts),
       previousLabel: "Previous",
       nextLabel: "Next",
     },
@@ -1903,7 +1924,7 @@ export function postTemplate(): TemplateBlock[] {
 export function categoryTemplate(ctx: SeedContext): TemplateBlock[] {
   return [
     publicationHero(ctx) as unknown as TemplateBlock,
-    publicationListing("currentCategory") as unknown as TemplateBlock,
+    publicationListing(ctx, "currentCategory") as unknown as TemplateBlock,
   ];
 }
 
@@ -1914,7 +1935,10 @@ export function siteMessages(cookiePolicyId: number) {
       title: "Looks Like This Page Is Missing",
       description:
         "The page you're looking for may have been moved, removed, or is no longer available. Let's get you back on track.",
-      buttons: [{ link: link("Back to Homepage", "/") }],
+      buttons: [
+        { link: link("Back to Homepage", "/") },
+        { link: link("Contact Us", "/contact-us"), style: "text" as const },
+      ],
     },
     cookieBanner: {
       title: "We Value Your Privacy",

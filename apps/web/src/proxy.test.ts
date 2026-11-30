@@ -148,6 +148,23 @@ describe("proxy forwarded headers", () => {
   });
 });
 
+describe("saved fixture images", () => {
+  const path = "/media/seed-duniakimia-hero-career.jpg";
+
+  it("leaves them to the public folder in fixture mode", () => {
+    vi.stubEnv("CONTENT_TRANSPORT", "fixture");
+    const response = call("duniakimia.localhost", path);
+    vi.unstubAllEnvs();
+
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("treats the same path as a legacy address otherwise", () => {
+    expect(rewriteOf(call("duniakimia.localhost", path))).toContain("legacy");
+  });
+});
+
 describe("proxy security headers", () => {
   it("sets them on the redirect and the 404", () => {
     for (const res of [
