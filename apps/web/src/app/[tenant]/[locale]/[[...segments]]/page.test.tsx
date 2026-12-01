@@ -231,7 +231,10 @@ describe("catch-all page", () => {
     draft.isEnabled = true;
     vi.stubEnv("PREVIEW_SECRET", "secret");
     expect(await blocksOf(await open("indoacid"))).toEqual([
-      ["This section only shows on job pages. It won't appear here.", null],
+      [
+        'Preview only · "Job details" shows on job pages only. Visitors won\'t see anything here. This box appears in preview, never on the live site.',
+        null,
+      ],
       ["pageHero", "indoacid"],
     ]);
   });

@@ -1,6 +1,15 @@
 import { PREVIEW_PATH, signPreviewToken } from "@dilm/runtime-config/preview";
 import { DETAIL_TYPE_LABELS, type DetailRecordType } from "@dilm/shared-types";
 
+export {
+  LISTING_LABELS,
+  LISTING_NO_MATCH,
+  LISTING_SAMPLE_WORD,
+  LISTING_STATES,
+  listingQuery,
+  type ListingState,
+} from "@dilm/shared-types";
+
 export const PREVIEW_COLLECTIONS = [
   "pages",
   "shared-pages",
@@ -28,18 +37,6 @@ export const TEMPLATE_RECORD_COLLECTION: Record<string, string> = {
   category: "categories",
 };
 
-export const LISTING_STATES = ["initial", "search", "none"] as const;
-export type ListingState = (typeof LISTING_STATES)[number];
-
-export const LISTING_LABELS: Record<ListingState, string> = {
-  initial: "Initial",
-  search: "Search",
-  none: "No results",
-};
-
-export const LISTING_SAMPLE_WORD = "sample";
-export const LISTING_NO_MATCH = "no-match";
-
 export const PREVIEW_UNAVAILABLE_MESSAGE =
   "The site couldn't build the preview.";
 export const BUILDING_PREVIEW = "Building your preview…";
@@ -47,12 +44,6 @@ export const RECORD_TIP =
   "Tip: pick one with many variants to check the spec table.";
 export const LISTING_NOTE =
   'The switcher fills ?q= for you; "No results" uses a query that matches nothing.';
-
-export function listingQuery(state: ListingState): string | undefined {
-  if (state === "search") return LISTING_SAMPLE_WORD;
-  if (state === "none") return LISTING_NO_MATCH;
-  return undefined;
-}
 
 export function recordTypeLabel(type: string): string {
   return DETAIL_TYPE_LABELS[type as DetailRecordType] ?? type;

@@ -1,10 +1,12 @@
 import "server-only";
 
-import { TENANT_SLUGS } from "@dilm/shared-types";
+import { SHARED_PREVIEW_KINDS, TENANT_SLUGS } from "@dilm/shared-types";
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 
+import { PreviewBar } from "@/components/PreviewBar";
 import { SiteShell } from "@/components/SiteShell";
+import { previewHref, previewStamp } from "@/preview/links";
 import { readSeoDefaults } from "@/seo/defaults";
 import { buildMetadata } from "@/seo/metadata";
 import { isLocale } from "@/tenant/locales";
@@ -27,6 +29,7 @@ function scopeOf({ tenant, locale }: ContentParams) {
 
 export async function contentMetadata(
   params: ContentParams,
+  { draft = false }: { draft?: boolean } = {},
 ): Promise<Metadata> {
   const { tenant, locale } = scopeOf(params);
   return buildMetadata({
@@ -34,6 +37,7 @@ export async function contentMetadata(
     locale,
     segments: params.segments,
     defaults: await readSeoDefaults(tenant, locale),
+    draft,
   });
 }
 
@@ -45,10 +49,17 @@ export async function renderContent(
   const resolution = await resolveContent(tenant, locale, params.segments, {
     draft,
   });
-  if (resolution.type === "redirect") permanentRedirect(resolution.to);
+  const stamp = draft ? previewStamp() : "";
+  if (resolution.type === "redirect") {
+    if (draft && resolution.to.startsWith("/")) {
+      redirect(previewHref(resolution.to, stamp, query?.q));
+    }
+    permanentRedirect(resolution.to);
+  }
   if (resolution.type === "not-found") notFound();
   const { kind, path, doc, layout, context } = resolution.route;
-  return (
+  const named = doc as { title?: string | null; name?: string | null };
+  const page = (
     <SiteShell>
       <BlockList
         layout={layout}
@@ -67,5 +78,22 @@ export async function renderContent(
         }}
       />
     </SiteShell>
+  );
+  if (!draft) return page;
+  return (
+    <>
+      <PreviewBar
+        tenant={tenant}
+        locale={locale}
+        path={path}
+        itemName={named.title || named.name || path}
+        shared={SHARED_PREVIEW_KINDS.includes(kind)}
+        listing={layout.some((block) => block.blockType === "postListing")}
+        stamp={stamp}
+        q={query?.q}
+        alternates={context.alternates}
+      />
+      {page}
+    </>
   );
 }
