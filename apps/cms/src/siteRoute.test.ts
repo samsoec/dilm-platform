@@ -298,6 +298,28 @@ describe("readSiteRoute", () => {
     });
   });
 
+  it("lists the item's path per language for a draft only", async () => {
+    const { payload } = world({
+      pages: [
+        { id: 11, path: { en: "/new", id: "/baru" }, tenant: liku, layout: [] },
+      ],
+      routes: [
+        {
+          path: "/new",
+          locale: "en",
+          tenant: liku,
+          doc: { relationTo: "pages", value: 11 },
+        },
+      ],
+    });
+    const preview = await readSiteRoute(payload, scope, "/new", {
+      draft: true,
+    });
+    expect(preview?.context.alternates).toEqual({ en: "/new", id: "/baru" });
+    const live = await readSiteRoute(world().payload, scope, "/");
+    expect(live?.context).not.toHaveProperty("alternates");
+  });
+
   it("finds a never published page by path in draft mode only", async () => {
     const { payload } = world({
       pages: [{ id: 11, path: "/new", tenant: liku, layout: [] }],

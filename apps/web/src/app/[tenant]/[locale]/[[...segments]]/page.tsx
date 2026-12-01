@@ -19,7 +19,8 @@ export async function generateMetadata({
 }: {
   params: Promise<ContentParams>;
 }): Promise<Metadata> {
-  return contentMetadata(await params);
+  const { isEnabled } = await draftMode();
+  return contentMetadata(await params, { draft: isEnabled });
 }
 
 export default async function Page({

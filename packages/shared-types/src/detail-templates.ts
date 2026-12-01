@@ -72,6 +72,26 @@ export function wrongContextMessage(
   return `This section only shows on ${joinNames(names)} pages. It won't appear here.`;
 }
 
+const TEMPLATE_BLOCK_NAMES: Readonly<Record<string, string>> = {
+  recordHero: "Record hero",
+  productOverview: "Product overview",
+  productSpecifications: "Product specifications",
+  productApplications: "Product applications",
+  solutionImpact: "Solution impact",
+  solutionApplications: "Solution applications",
+  jobDetail: "Job details",
+  postArticle: "Post article",
+};
+
+export function previewOnlyMessage(blockType: string): string {
+  const types = templateBlockRecordTypes(blockType) ?? [];
+  const pages = joinNames(
+    types.map((type) => DETAIL_TYPE_LABELS[type].toLowerCase()),
+  );
+  const name = TEMPLATE_BLOCK_NAMES[blockType] ?? blockType;
+  return `Preview only · "${name}" shows on ${pages} pages only. Visitors won't see anything here. This box appears in preview, never on the live site.`;
+}
+
 export const MAX_HIGHLIGHTS = 5;
 
 export const HERO_ATTRIBUTES = {

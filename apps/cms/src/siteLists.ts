@@ -4,6 +4,7 @@ import {
   DEFAULT_JOB_LIMIT,
   MAX_JOB_ITEMS,
   MAX_POST_ITEMS,
+  type PostListingSource,
   type SiteScope,
 } from "@dilm/shared-types";
 
@@ -156,6 +157,86 @@ async function latestPosts(
       picked.flatMap((id) => docs.find((doc) => doc.id === id) ?? []),
     ]),
   );
+}
+
+export type PostSelection = {
+  source: PostListingSource;
+  categories: number[];
+  q: string;
+  page: number;
+  pageSize: number;
+  featured: number | null;
+};
+
+type CardsRequest = Omit<ListRequest, "layout" | "current">;
+
+export async function listPosts(
+  request: CardsRequest,
+  { source, categories, q, page, pageSize, featured }: PostSelection,
+) {
+  const full = {
+    ...request,
+    layout: [],
+    current: { collection: "posts", id: undefined },
+  };
+  const where = [published, ownTenant(request.scope)];
+  if (source !== "all") {
+    where.push({ primaryCategory: { in: categories } });
+  }
+  const index =
+    source !== "all" && categories.length === 0
+      ? []
+      : await read(full, "posts", {
+          where,
+          select: { path: true, title: true, excerpt: true },
+          sort: ["-publishedAt", "-id"],
+          depth: 0,
+        });
+  const lower = (value: string) =>
+    value.replace(/\s+/g, " ").toLocaleLowerCase(request.scope.locale);
+  const needle = lower(q);
+  const matching = index.filter(
+    (post) =>
+      post.path &&
+      (!needle ||
+        [post.title, post.excerpt].some((text) =>
+          lower(String(text ?? "")).includes(needle),
+        )),
+  );
+  const lead = q
+    ? undefined
+    : (matching.find((post) => post.id === featured) ?? matching[0]);
+  const listed = lead ? matching.filter((post) => post !== lead) : matching;
+  const pageCount = Math.max(1, Math.ceil(listed.length / pageSize));
+  const current = Math.min(page, pageCount);
+  const shown = listed.slice((current - 1) * pageSize, current * pageSize);
+  const first = current === 1 ? lead : undefined;
+  const wanted = [...(first ? [first] : []), ...shown].map((post) => post.id);
+  const docs = wanted.length
+    ? await readCards(
+        full,
+        "posts",
+        [...where, { id: { in: wanted } }],
+        "-publishedAt",
+      )
+    : [];
+  const cardsOf = (posts: Doc[]) =>
+    shaped(
+      full,
+      "posts",
+      posts.flatMap((post) => docs.find((doc) => doc.id === post.id) ?? []),
+    );
+  const [lede, items] = await Promise.all([
+    cardsOf(first ? [first] : []),
+    cardsOf(shown),
+  ]);
+  return {
+    featured: lede[0] ?? null,
+    items,
+    total: matching.length,
+    page: current,
+    pageCount,
+  };
 }
 
 export async function neighbourPosts(

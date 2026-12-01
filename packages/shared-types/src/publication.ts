@@ -21,6 +21,55 @@ export const MAX_POST_PAGE_SIZE = 50;
 export const CURRENT_CATEGORY_WARNING =
   '"This category" is for the Category template.';
 
+export const MAX_SEARCH_QUERY_LENGTH = 200;
+
+export function searchQuery(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_SEARCH_QUERY_LENGTH)
+    .trim();
+}
+
+export function listingPage(value: unknown): number {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+export type PostListingParamsInput = {
+  source: PostListingSource;
+  category?: number | readonly number[] | null;
+  q?: string | null;
+  page?: string | number | null;
+  pageSize?: number | null;
+  featured?: number | null;
+};
+
+export function postListingParams({
+  source,
+  category,
+  q,
+  page,
+  pageSize,
+  featured,
+}: PostListingParamsInput): Record<string, string> {
+  const categories =
+    source === "all" || category === null || category === undefined
+      ? []
+      : [category].flat();
+  const query = searchQuery(q);
+  const wanted = listingPage(page);
+  return {
+    source,
+    ...(categories.length ? { category: categories.join(",") } : {}),
+    pageSize: String(pageSize ?? DEFAULT_POST_PAGE_SIZE),
+    ...(featured ? { featured: String(featured) } : {}),
+    ...(query ? { q: query } : {}),
+    ...(wanted > 1 ? { page: String(wanted) } : {}),
+  };
+}
+
 type Count = number | null | undefined;
 
 const countOf = (value: unknown): number =>

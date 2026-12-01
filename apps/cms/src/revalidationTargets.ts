@@ -1,4 +1,4 @@
-import { routeTag, sitemapTag } from "@dilm/shared-types";
+import { listTag, routeTag, sitemapTag } from "@dilm/shared-types";
 
 import { CATEGORY_PREFIX_PATHS, localeCodes } from "./paths";
 import type {
@@ -39,13 +39,9 @@ export type Referrer = {
   paths: Record<string, string>;
 };
 
-export { routeTag };
+export { listTag, routeTag };
 
 const SHARED = "shared";
-
-export function listTag(scope: string, collection: string): string {
-  return `list:${scope}:${collection}`;
-}
 
 export function publicPath(locale: string, path: string): string {
   return path === "/" ? `/${locale}/` : `/${locale}${path}`;

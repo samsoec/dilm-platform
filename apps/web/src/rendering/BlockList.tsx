@@ -1,8 +1,4 @@
-import {
-  isBlockInContext,
-  templateBlockRecordTypes,
-  wrongContextMessage,
-} from "@dilm/shared-types";
+import { isBlockInContext, previewOnlyMessage } from "@dilm/shared-types";
 import type { ComponentType } from "react";
 
 import { blockComponents } from "./blocks";
@@ -20,8 +16,13 @@ export function BlockList({
     if (!isBlockInContext(block.blockType, context)) {
       if (!context.draft) return null;
       return (
-        <div key={key} role="note" data-preview-warning={block.blockType}>
-          {wrongContextMessage(templateBlockRecordTypes(block.blockType) ?? [])}
+        <div
+          key={key}
+          role="note"
+          data-preview-warning={block.blockType}
+          className="m-xxxlarge rounded-xlarge border-2 border-dashed border-border-warning bg-surface-warning p-xxxlarge text-body-3 text-text-default"
+        >
+          {previewOnlyMessage(block.blockType)}
         </div>
       );
     }
