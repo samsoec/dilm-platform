@@ -10,8 +10,6 @@ export const id = {
     language: "Bahasa",
   },
   errors: {
-    notFoundTitle: "Halaman tidak ditemukan",
-    notFoundBody: "Halaman yang Anda cari tidak tersedia.",
     genericTitle: "Terjadi kesalahan",
     retry: "Coba lagi",
   },

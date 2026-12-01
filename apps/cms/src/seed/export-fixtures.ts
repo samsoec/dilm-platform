@@ -20,6 +20,7 @@ import { getPayload } from "payload";
 import config from "../payload.config";
 import { siteOk } from "../siteApi";
 import { readSiteLayout } from "../siteLayout";
+import { readSiteMessages } from "../siteNotFound";
 import { handleSitePosts } from "../sitePosts";
 import { handleSiteRoute } from "../siteRouteRequest";
 import { PUBLIC_BUCKET_PREFIXES, publicBucketStorage } from "../storage";
@@ -115,7 +116,12 @@ async function listingAnswers(scope: SiteScope, routes: SiteRoute[]) {
 
 const exported = new Map<
   string,
-  { layout: unknown; routes: unknown[]; listings: unknown[] }
+  {
+    layout: unknown;
+    routes: unknown[];
+    listings: unknown[];
+    messages: unknown;
+  }
 >();
 for (const tenant of TENANT_SLUGS) {
   for (const locale of SITE_LOCALES) {
@@ -145,6 +151,12 @@ for (const tenant of TENANT_SLUGS) {
       layout: normaliseFixture(layout),
       routes: routes.map((route) => normaliseFixture(route)),
       listings: listings.map((listing) => normaliseFixture(listing)),
+      messages: normaliseFixture(
+        await answer(
+          siteOk(await readSiteMessages(payload, scope)),
+          `site messages of ${tenant} in ${locale}`,
+        ),
+      ),
     });
   }
 }
@@ -153,7 +165,12 @@ await mkdir(fixtureDir, { recursive: true });
 for (const [name, fixtures] of exported) {
   await writeFile(
     path.join(fixtureDir, `${name}.ts`),
-    fixtureModule(fixtures.layout, fixtures.routes, fixtures.listings),
+    fixtureModule(
+      fixtures.layout,
+      fixtures.routes,
+      fixtures.listings,
+      fixtures.messages,
+    ),
   );
 }
 

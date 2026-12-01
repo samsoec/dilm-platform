@@ -276,6 +276,17 @@ export function listTag(scope: string, collection: string): string {
   return `list:${scope}:${collection}`;
 }
 
+export const SITE_MESSAGES_ENDPOINT = "messages";
+
+export type SiteNotFound = {
+  code: string | null;
+  title: string;
+  description: string | null;
+  buttons: SiteButton[];
+};
+
+export type SiteMessages = SiteScope & { notFound: SiteNotFound | null };
+
 export const SITE_POSTS_ENDPOINT = "posts";
 
 export type SitePostListing = SiteScope & {
@@ -314,7 +325,8 @@ export function siteEndpointPath(
     locale: scope.locale,
     ...extra,
   });
-  return `${SITE_API_BASE}/${endpoint}?${params.toString()}`;
+  const query = params.toString().replaceAll("+", "%20");
+  return `${SITE_API_BASE}/${endpoint}?${query}`;
 }
 
 export function isSiteLocale(value: unknown): value is SiteLocale {

@@ -1,5 +1,6 @@
 import type {
   SiteLayout,
+  SiteMessages,
   SitePostListing,
   SiteRoute,
 } from "@dilm/shared-types";
@@ -7053,3 +7054,23 @@ export const listings = [
     },
   },
 ] satisfies { request: string; answer: Saved<SitePostListing> }[];
+
+export const messages = {
+  tenant: "duniakimia",
+  locale: "en",
+  notFound: {
+    code: "404",
+    title: "Looks Like This Page Is Missing",
+    description:
+      "The page you're looking for may have been moved, removed, or is no longer available. Let's get you back on track.",
+    buttons: [
+      { label: "Back to Homepage", href: "/", newTab: false, style: "primary" },
+      {
+        label: "Contact Us",
+        href: "/contact-us",
+        newTab: false,
+        style: "text",
+      },
+    ],
+  },
+} satisfies Saved<SiteMessages>;
