@@ -138,6 +138,15 @@ For each section the planner exports one entry per Figma frame width (`1920` and
 
 A hover or focus variant is its own target whose id ends in `hover` or `focus`.
 
+## Brand images
+
+The company marks and the membership image are raster artwork, so they are not
+committed. In the product they are CMS media (`brand.logoOnLight`,
+`brand.logoOnDark`). For the gallery, `design:check` crops them from
+`<packs>/assets/brand` into `public/media` before it builds; under `next dev`
+they appear after one `design:check` run. Without the source files the images
+are missing and their pixel checks fail.
+
 ## Card images
 
 The company logo and the management photo in the card entries are raster
