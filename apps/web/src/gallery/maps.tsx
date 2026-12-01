@@ -30,10 +30,12 @@ const pointers: PopupPointer[] = ["up", "down", "left", "right"];
 export const mapEntries: GalleryEntry[] = [
   {
     id: "components/map/asean-australia/default",
-    frame: "fit",
+    frame: "full",
     render: () => (
-      <div className="w-[3342px] bg-surface-brand">
-        <AseanAustraliaMap />
+      <div className="w-full overflow-x-auto">
+        <div className="w-[3342px] bg-surface-brand">
+          <AseanAustraliaMap />
+        </div>
       </div>
     ),
   },
@@ -42,6 +44,23 @@ export const mapEntries: GalleryEntry[] = [
     frame: "fit",
     render: () => <LocationMarker label="DKI Jakarta" active={active} />,
   })),
+  {
+    id: "components/map/location-marker/with-popup",
+    frame: "fit",
+    render: () => (
+      <div className="flex w-[30rem] flex-col items-start gap-xxxlarge">
+        <LocationMarker label="DKI Jakarta" active controls="gallery-popup" />
+        <LocationPopup
+          id="gallery-popup"
+          region="Jawa"
+          title="DKI Jakarta (HQ)"
+          companies={COMPANIES}
+          pointer="up"
+          locale="en"
+        />
+      </div>
+    ),
+  },
   ...pointers.map((pointer): GalleryEntry => ({
     id: `components/map/location-popup/${pointer}`,
     frame: "fit",

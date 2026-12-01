@@ -71,10 +71,10 @@ export function LocationPopup({
       id={id}
       role="group"
       aria-label={title}
-      className={`flex w-full ${LAYOUT[pointer]}`}
+      className={`flex w-full drop-shadow-[0_2px_12px_var(--color-effect-drop-shadow-level-1)] ${LAYOUT[pointer]}`}
     >
       <Pointer pointer={pointer} />
-      <div className="flex min-w-0 flex-1 flex-col gap-4xlarge rounded-xxxlarge bg-surface-default px-4xlarge pt-5xlarge pb-5xlarge shadow-level-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-4xlarge rounded-xxxlarge bg-surface-default px-4xlarge pt-5xlarge pb-5xlarge">
         <div className="flex flex-col gap-large">
           <p
             className={`text-caption-1 uppercase text-text-brand ${WHOLE_PIXEL_HEIGHT}`}

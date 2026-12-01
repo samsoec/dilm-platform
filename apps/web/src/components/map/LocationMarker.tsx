@@ -17,22 +17,26 @@ const RIPPLE_SIZES = {
 export function LocationMarker({
   label,
   active = false,
+  controls,
   className = "",
   ...props
 }: Omit<ComponentProps<"button">, "children" | "aria-label"> & {
   label: string;
   active?: boolean;
+  controls?: string;
 }) {
   const sizes = RIPPLE_SIZES[active ? "active" : "rest"];
   return (
     <button
       type="button"
       aria-label={label}
-      aria-expanded={active}
+      {...(controls === undefined
+        ? {}
+        : { "aria-controls": controls, "aria-expanded": active })}
       data-allow-clip
       data-allow-overlap
       {...props}
-      className={`group relative block size-[2rem] shrink-0 cursor-pointer rounded-full border-[2.847px] border-border-default ${FOCUS_RING} ${className}`}
+      className={`group relative block size-[2rem] shrink-0 cursor-pointer rounded-full shadow-[0_0_0_2.847px_var(--color-border-default)] ${FOCUS_RING} ${className}`}
     >
       {sizes.map((size) => (
         <span
