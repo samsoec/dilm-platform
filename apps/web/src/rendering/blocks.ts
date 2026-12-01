@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { PostListingSection } from "./PostListingSection";
 import { StubBlock } from "./StubBlock";
 import type { Block, BlockProps } from "./types";
 
@@ -40,7 +41,7 @@ export const blockComponents = {
   jobDetail: StubBlock,
   postArticle: StubBlock,
   publicationHero: StubBlock,
-  postListing: StubBlock,
+  postListing: PostListingSection,
 } satisfies {
   [K in Block["blockType"]]: ComponentType<
     BlockProps<Extract<Block, { blockType: K }>>

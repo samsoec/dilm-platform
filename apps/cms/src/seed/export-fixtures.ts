@@ -6,9 +6,13 @@ import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getRuntimeConfig } from "@dilm/runtime-config";
 import {
   SITE_LOCALES,
+  SITE_POSTS_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
+  postListingParams,
   siteEndpointPath,
   TENANT_SLUGS,
+  type PostListingBlock,
+  type SiteRoute,
   type SiteScope,
 } from "@dilm/shared-types";
 import { getPayload } from "payload";
@@ -16,6 +20,7 @@ import { getPayload } from "payload";
 import config from "../payload.config";
 import { siteOk } from "../siteApi";
 import { readSiteLayout } from "../siteLayout";
+import { handleSitePosts } from "../sitePosts";
 import { handleSiteRoute } from "../siteRouteRequest";
 import { PUBLIC_BUCKET_PREFIXES, publicBucketStorage } from "../storage";
 import {
@@ -31,6 +36,8 @@ const PAGE_PATHS = [
   "/contact-us",
   "/terms-and-conditions",
 ];
+
+const LISTING_STATES = [{}, { page: 2 }, { q: "DILM" }, { q: "zzz" }];
 
 const web = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -77,7 +84,39 @@ async function recordPath(
 
 const detailPost = POSTS.find((post) => post.role === "detail")!;
 
-const exported = new Map<string, { layout: unknown; routes: unknown[] }>();
+async function listingAnswers(scope: SiteScope, routes: SiteRoute[]) {
+  const blocks = routes
+    .flatMap((route) => route.layout)
+    .filter((block) => block.blockType === "postListing") as PostListingBlock[];
+  const listings: { request: string; answer: unknown }[] = [];
+  for (const block of blocks) {
+    const featured =
+      typeof block.featured === "object" ? block.featured?.id : block.featured;
+    for (const state of LISTING_STATES) {
+      const request = siteEndpointPath(
+        SITE_POSTS_ENDPOINT,
+        scope,
+        postListingParams({
+          source: block.source,
+          pageSize: block.pageSize,
+          featured,
+          ...state,
+        }),
+      );
+      const response = await handleSitePosts(
+        new Request(new URL(request, "http://cms.invalid")),
+        async () => payload,
+      );
+      listings.push({ request, answer: await answer(response, request) });
+    }
+  }
+  return listings;
+}
+
+const exported = new Map<
+  string,
+  { layout: unknown; routes: unknown[]; listings: unknown[] }
+>();
 for (const tenant of TENANT_SLUGS) {
   for (const locale of SITE_LOCALES) {
     const scope: SiteScope = { tenant, locale };
@@ -101,9 +140,11 @@ for (const tenant of TENANT_SLUGS) {
       );
       routes.push(await answer(response, request));
     }
+    const listings = await listingAnswers(scope, routes as SiteRoute[]);
     exported.set(`${tenant}.${locale}`, {
       layout: normaliseFixture(layout),
       routes: routes.map((route) => normaliseFixture(route)),
+      listings: listings.map((listing) => normaliseFixture(listing)),
     });
   }
 }
@@ -112,7 +153,7 @@ await mkdir(fixtureDir, { recursive: true });
 for (const [name, fixtures] of exported) {
   await writeFile(
     path.join(fixtureDir, `${name}.ts`),
-    fixtureModule(fixtures.layout, fixtures.routes),
+    fixtureModule(fixtures.layout, fixtures.routes, fixtures.listings),
   );
 }
 

@@ -47,7 +47,7 @@ export async function renderContent(
   });
   if (resolution.type === "redirect") permanentRedirect(resolution.to);
   if (resolution.type === "not-found") notFound();
-  const { kind, doc, layout, context } = resolution.route;
+  const { kind, path, doc, layout, context } = resolution.route;
   return (
     <SiteShell>
       <BlockList
@@ -56,10 +56,12 @@ export async function renderContent(
           tenant,
           locale,
           kind,
+          path,
           record: context.recordType ? doc : undefined,
           recordType: context.recordType,
           links: context.links,
           breadcrumbs: context.breadcrumbs,
+          publicationPage: context.publicationPage,
           query,
           draft,
         }}

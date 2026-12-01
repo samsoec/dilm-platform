@@ -3,12 +3,15 @@ import "server-only";
 import { signPreviewToken } from "@dilm/runtime-config/preview";
 import {
   SITE_LAYOUT_ENDPOINT,
+  SITE_POSTS_ENDPOINT,
   SITE_PREVIEW_HEADER,
   SITE_REDIRECT_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
   SITE_SITEMAP_ENDPOINT,
   layoutTag,
+  listTag,
   parentSitePath,
+  postListingParams,
   routeTag,
   siteEndpointPath,
   sitePreviewSubject,
@@ -16,7 +19,9 @@ import {
   type SiteEnvelope,
   type SiteLayout,
   type SiteLayoutContent,
+  type PostListingParamsInput,
   type SiteLocale,
+  type SitePostListing,
   type SiteRedirect,
   type SiteRedirectLookup,
   type SiteRoute,
@@ -215,6 +220,30 @@ export async function getSitemap(
     { tags: [layoutTag(tenant), sitemapTag(tenant)] },
   );
   return entries;
+}
+
+export type PostListingInput = SiteScope & PostListingParamsInput;
+
+export function getPostListing(
+  { tenant, locale, ...input }: PostListingInput,
+  options: ReadOptions = {},
+): Promise<SitePostListing> {
+  const params = postListingParams(input);
+  const requested = input.q !== undefined || input.page !== undefined;
+  return readSite<SitePostListing>(
+    SITE_POSTS_ENDPOINT,
+    { tenant, locale },
+    requested ? { ...options, cache: false } : options,
+    {
+      params,
+      key: Object.entries(params).map((entry) => entry.join("=")),
+      tags: [
+        layoutTag(tenant),
+        listTag(tenant, "posts"),
+        listTag(tenant, "categories"),
+      ],
+    },
+  );
 }
 
 export type RouteReadOptions = ReadOptions & { previewSecret?: string };

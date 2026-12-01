@@ -4,11 +4,14 @@ import type { AddressInfo } from "node:net";
 import type { Payload } from "payload";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import type { SitePostListing } from "@dilm/shared-types";
+
 import { PRIVACY_POLICY_VERSION_START } from "./consent/privacyPolicyVersion";
 import { findPublished, readSiteJob, readSiteTenant } from "./siteApi";
 import { readSiteLayout } from "./siteLayout";
 import { SITE_ROUTE_MAX_READS, readSiteRoute } from "./siteRoute";
 import { readSiteSitemap } from "./siteSitemap";
+import { handleSitePosts } from "./sitePosts";
 import { seedTenants } from "./seed/tenants";
 
 const PDF = Buffer.from(
@@ -838,6 +841,121 @@ describe.skipIf(!database)(
           "list:solutions",
         ]),
       );
+    });
+
+    it("searches and pages one company's published posts", async () => {
+      const create = (collection: string, data: object, draft = false) =>
+        payload.create({
+          collection,
+          data: { _status: draft ? "draft" : "published", ...data },
+          draft,
+          overrideAccess: true,
+        } as never) as unknown as Promise<{ id: number }>;
+      const desk = await create("categories", { name: "Desk", slug: "desk" });
+      const other = await create("categories", {
+        name: "Elsewhere",
+        slug: "elsewhere",
+      });
+      const post = (
+        title: string,
+        day: string,
+        more: Record<string, unknown> = {},
+        draft = false,
+      ) =>
+        create(
+          "posts",
+          {
+            tenant: tenantId.likutelaga,
+            title,
+            slug: title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-"),
+            primaryCategory: desk.id,
+            publishedAt: `2020-01-${day}T00:00:00.000Z`,
+            ...more,
+          },
+          draft,
+        );
+      const oldest = await post("Quartz oldest", "01");
+      await post("Excerpt only", "02", { excerpt: "About QUARTZ mining" });
+      await post("Quartz elsewhere", "03", { primaryCategory: other.id });
+      await post("Quartz draft", "04", {}, true);
+      await post("Quartz foreign", "05", { tenant: tenantId.duniakimia });
+      const translated = await post("Quartz newest", "06");
+      await payload.update({
+        collection: "posts",
+        id: translated.id,
+        locale: "id",
+        data: {
+          title: "Kuarsa terbaru",
+          slug: "kuarsa-terbaru",
+          _status: "published",
+        } as never,
+        overrideAccess: true,
+      });
+
+      const listing = async (query: string, locale = "en") => {
+        const response = await handleSitePosts(
+          new Request(
+            `http://cms.invalid/api/site/posts?tenant=likutelaga&locale=${locale}&${query}`,
+          ),
+          async () => payload,
+        );
+        const { data } = (await response.json()) as { data: SitePostListing };
+        return {
+          ...data,
+          lead: data.featured?.title ?? null,
+          titles: data.items.map((item) => item.title),
+        };
+      };
+      const inDesk = `source=currentCategory&category=${desk.id}`;
+      const mine = `source=categories&category=${desk.id},${other.id}`;
+
+      const searched = await listing(`${mine}&q=quartz`);
+      expect(searched.lead).toBeNull();
+      expect(searched.total).toBe(4);
+      expect(searched.titles).toEqual([
+        "Quartz newest",
+        "Quartz elsewhere",
+        "Excerpt only",
+        "Quartz oldest",
+      ]);
+      expect(searched.links[`posts:${oldest.id}`]).toContain("quartz-oldest");
+
+      expect((await listing(`${inDesk}&q=quartz`)).titles).toEqual([
+        "Quartz newest",
+        "Excerpt only",
+        "Quartz oldest",
+      ]);
+      expect(
+        (await listing(`${mine}&q=quartz&pageSize=3&page=2`)).titles,
+      ).toEqual(["Quartz oldest"]);
+      expect((await listing(`${mine}&q=%25`)).total).toBe(0);
+      expect(await listing(`${mine}&q=zzz`)).toMatchObject({
+        total: 0,
+        titles: [],
+        featured: null,
+      });
+      expect((await listing(`${mine}&q=kuarsa`, "id")).titles).toEqual([
+        "Kuarsa terbaru",
+      ]);
+      expect((await listing(`${mine}&q=quartz`, "id")).total).toBe(3);
+
+      const first = await listing(`${inDesk}&pageSize=1`);
+      expect([first.lead, first.titles, first.pageCount]).toEqual([
+        "Quartz newest",
+        ["Excerpt only"],
+        2,
+      ]);
+      const picked = await listing(`${inDesk}&featured=${oldest.id}`);
+      expect([picked.lead, picked.titles]).toEqual([
+        "Quartz oldest",
+        ["Quartz newest", "Excerpt only"],
+      ]);
+      const second = await listing(`${inDesk}&pageSize=1&page=2`);
+      expect([second.lead, second.titles]).toEqual([null, ["Quartz oldest"]]);
+
+      const everything = await listing("source=all&pageSize=50&q=foreign");
+      expect(everything.titles).toEqual([]);
+      expect((await listing("source=currentCategory")).total).toBe(0);
     });
 
     it("lists only published, non-trashed IR documents of the tenant and locale", async () => {
