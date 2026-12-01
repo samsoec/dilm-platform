@@ -46,7 +46,7 @@ const APPLICATION = {
   title: "Fertilizer & Agriculture",
   description:
     "Supporting chemical applications across fertilizer and agricultural production.",
-  chips: ["Sulfuric Acid (H2SO4)", "Phosphoric Acid"],
+  chips: ["Sulfuric Acid (H₂SO₄)", "Phosphoric Acid"],
   href: "/solutions/fertilizer-agriculture",
   locale: "en",
 } as const;
@@ -62,14 +62,15 @@ const SOLUTION = {
   locale: "en",
 } as const;
 
-function listing() {
+function listing(lifted = false) {
   return (
     <ProductListingCard
+      lifted={lifted}
       photo={null}
       overline="Sulfuric Chemical"
       title="Sulfuric Acid"
       description="Concentrations 98% technical grade for fertilizer and industrial use."
-      formula="H2SO4"
+      formula="H₂SO₄"
       variants="9 Variants"
       href="/products/sulfuric-acid"
       locale="en"
@@ -94,6 +95,7 @@ export const catalogCardEntries: GalleryEntry[] = [
       {...PRODUCT}
       eyebrow="Product Name"
       stats={FEATURE_STATS}
+      lifted
     />,
   ),
   entry(
@@ -104,7 +106,7 @@ export const catalogCardEntries: GalleryEntry[] = [
   entry(
     "components/card/product-highlight/hover",
     "w-[35rem]",
-    <ProductHighlightCard {...PRODUCT} stats={HIGHLIGHT_STATS} />,
+    <ProductHighlightCard {...PRODUCT} stats={HIGHLIGHT_STATS} lifted />,
   ),
   entry(
     "components/card/industry-application/variant-1",
@@ -124,7 +126,7 @@ export const catalogCardEntries: GalleryEntry[] = [
   {
     id: "components/card/product-listing/hover",
     frame: "fit",
-    render: () => <div className="w-[20rem] max-w-full">{listing()}</div>,
+    render: () => <div className="w-[20rem] max-w-full">{listing(true)}</div>,
   },
   entry(
     "components/card/report-download/default",
@@ -146,6 +148,7 @@ export const catalogCardEntries: GalleryEntry[] = [
       actionLabel="Download Report"
       href="/reports/indonesian-acids-industry"
       locale="en"
+      lifted
     />,
   ),
   entry(

@@ -27,7 +27,7 @@ export function CardLink({
     <a
       href={siteHref(locale, href)}
       data-lifted={lifted ? "" : undefined}
-      className={`group relative block w-full overflow-hidden rounded-xxxlarge ${FOCUS_RING} ${className}`}
+      className={`group relative block w-full rounded-xxxlarge ${FOCUS_RING} ${className}`}
     >
       {children}
     </a>

@@ -23,7 +23,7 @@ export function IndustrySectorCard({
 }) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <CardLink href={href} locale={locale} className="overflow-visible">
+    <CardLink href={href} locale={locale} className="">
       <div className="relative aspect-square w-full overflow-hidden rounded-xxxlarge bg-deep-blue-500">
         <CardPhoto
           photo={photo}
@@ -45,6 +45,7 @@ export function ReportDownloadCard({
   title,
   headingLevel = 3,
   actionLabel,
+  lifted,
   href,
   locale,
 }: {
@@ -52,6 +53,7 @@ export function ReportDownloadCard({
   title: string;
   headingLevel?: CardHeadingLevel;
   actionLabel: string;
+  lifted?: boolean;
   href: string;
   locale: Locale;
 }) {
@@ -60,7 +62,8 @@ export function ReportDownloadCard({
     <CardLink
       href={href}
       locale={locale}
-      className="aspect-[386/560] bg-surface-brand"
+      lifted={lifted}
+      className="aspect-[386/560] overflow-hidden bg-surface-brand"
     >
       <CardPhoto
         photo={photo}

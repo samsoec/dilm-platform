@@ -39,16 +39,23 @@ export function ProductListingCard({
   description,
   formula,
   variants,
+  lifted,
   href,
   locale,
 }: CatalogCardProps & {
   description: string;
   formula: string;
   variants: string;
+  lifted?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <CardLink href={href} locale={locale} className="bg-surface-default">
+    <CardLink
+      href={href}
+      locale={locale}
+      lifted={lifted}
+      className="overflow-hidden bg-surface-default"
+    >
       <div className="relative aspect-[320/212] w-full overflow-hidden">
         <CardPhoto
           photo={photo}
@@ -98,7 +105,7 @@ export function IndustryApplicationCard({
       href={href}
       locale={locale}
       lifted={lifted}
-      className="bg-surface-default"
+      className="overflow-hidden bg-surface-default"
     >
       <div className="relative aspect-[386/256] w-full overflow-hidden">
         <CardPhoto
@@ -146,7 +153,7 @@ export function SolutionIndustryCard({
       href={href}
       locale={locale}
       lifted={lifted}
-      className="aspect-[386/472] bg-deep-blue-500"
+      className="aspect-[386/472] overflow-hidden bg-deep-blue-500"
     >
       <CardPhoto
         photo={photo}

@@ -20,6 +20,7 @@ type ProductImageCardProps = {
   actionLabel: string;
   href: string;
   locale: Locale;
+  lifted?: boolean;
 };
 
 function ProductImageCard({
@@ -32,6 +33,7 @@ function ProductImageCard({
   actionLabel,
   href,
   locale,
+  lifted,
 }: ProductImageCardProps & {
   eyebrow?: string;
   compactLabelsOnHover: boolean;
@@ -41,7 +43,12 @@ function ProductImageCard({
     ? "text-caption-1 lift:text-caption-2"
     : "text-caption-1";
   return (
-    <CardLink href={href} locale={locale} className="aspect-square">
+    <CardLink
+      href={href}
+      locale={locale}
+      lifted={lifted}
+      className="aspect-square overflow-hidden"
+    >
       <CardPhoto
         photo={photo}
         fill="bg-dark-indigo-500"
