@@ -43,12 +43,19 @@ export function mediaFilenames(value: unknown): string[] {
   return [...names].sort();
 }
 
-export function fixtureModule(layout: unknown, routes: unknown[]): string {
+export function fixtureModule(
+  layout: unknown,
+  routes: unknown[],
+  listings: unknown[],
+  messages: unknown,
+): string {
   return [
-    'import type { SiteLayout, SiteRoute } from "@dilm/shared-types";',
+    'import type { SiteLayout, SiteMessages, SitePostListing, SiteRoute } from "@dilm/shared-types";',
     'import type { Saved } from "./saved";',
     `export const layout = ${JSON.stringify(layout)} satisfies SiteLayout;`,
     `export const routes = ${JSON.stringify(routes)} satisfies Saved<SiteRoute>[];`,
+    `export const listings = ${JSON.stringify(listings)} satisfies { request: string; answer: Saved<SitePostListing> }[];`,
+    `export const messages = ${JSON.stringify(messages)} satisfies Saved<SiteMessages>;`,
     "",
   ].join("\n\n");
 }

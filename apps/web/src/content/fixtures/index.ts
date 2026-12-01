@@ -1,8 +1,11 @@
 import {
   SITE_LAYOUT_ENDPOINT,
+  SITE_MESSAGES_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
   siteEndpointPath,
   type SiteLayout,
+  type SiteMessages,
+  type SitePostListing,
   type SiteRoute,
 } from "@dilm/shared-types";
 
@@ -13,7 +16,12 @@ import * as indoacidId from "./indoacid.id";
 import * as likutelagaEn from "./likutelaga.en";
 import * as likutelagaId from "./likutelaga.id";
 
-export type SavedSite = { layout: SiteLayout; routes: SiteRoute[] };
+export type SavedSite = {
+  layout: SiteLayout;
+  routes: SiteRoute[];
+  listings: { request: string; answer: SitePostListing }[];
+  messages: SiteMessages;
+};
 
 export const savedSites = [
   duniakimiaEn,
@@ -25,11 +33,18 @@ export const savedSites = [
 ] as unknown as SavedSite[];
 
 export function savedFixtures(): [string, unknown][] {
-  return savedSites.flatMap(({ layout, routes }): [string, unknown][] => [
-    [siteEndpointPath(SITE_LAYOUT_ENDPOINT, layout), layout],
-    ...routes.map((route): [string, unknown] => [
-      siteEndpointPath(SITE_ROUTE_ENDPOINT, route, { path: route.path }),
-      route,
-    ]),
-  ]);
+  return savedSites.flatMap(
+    ({ layout, routes, listings, messages }): [string, unknown][] => [
+      [siteEndpointPath(SITE_MESSAGES_ENDPOINT, messages), messages],
+      [siteEndpointPath(SITE_LAYOUT_ENDPOINT, layout), layout],
+      ...routes.map((route): [string, unknown] => [
+        siteEndpointPath(SITE_ROUTE_ENDPOINT, route, { path: route.path }),
+        route,
+      ]),
+      ...listings.map(({ request, answer }): [string, unknown] => [
+        request,
+        answer,
+      ]),
+    ],
+  );
 }

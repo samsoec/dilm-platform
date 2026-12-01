@@ -147,6 +147,16 @@ committed. In the product they are CMS media (`brand.logoOnLight`,
 they appear after one `design:check` run. Without the source files the images
 are missing and their pixel checks fail.
 
+## Card images
+
+The company logo and the management photo in the card entries are raster
+images, so they are not committed. In the product they are CMS media. For the
+gallery, `design:check` writes them from `<packs>/assets`
+(`brand/logo-dunia-kimia-light-surface.png`, cropped, and
+`images/management-profile.jpg`) into `public/media` before it builds; under
+`next dev` they appear after one `design:check` run. Without a source file the
+image is missing and its pixel check fails.
+
 ## Saved page content
 
 Fixture mode answers from `src/content/fixtures`, saved from a seeded CMS, so

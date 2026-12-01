@@ -37,6 +37,7 @@ export function buildMetadata(input: {
   defaults: SiteTenant["seo"];
   meta?: PageMeta;
   env?: Env;
+  draft?: boolean;
 }): Metadata {
   const { tenant, locale, segments = [], defaults, meta = {} } = input;
   const title = pick(meta.title, defaults.title) ?? TENANT_NAMES[tenant];
@@ -60,8 +61,9 @@ export function buildMetadata(input: {
       type: "website",
       images: image === undefined ? undefined : [{ url: image }],
     },
-    robots: isProductionStage(input.env ?? process.env)
-      ? { index: true, follow: true }
-      : { index: false, follow: false },
+    robots:
+      !input.draft && isProductionStage(input.env ?? process.env)
+        ? { index: true, follow: true }
+        : { index: false, follow: false },
   };
 }

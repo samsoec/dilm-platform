@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { REVALIDATE_PATH } from "@dilm/runtime-config";
-import { PUBLIC_FORM_PATH_PREFIX } from "@dilm/shared-types";
+import { PREVIEW_PATH } from "@dilm/runtime-config/preview";
+import { PREVIEW_PARAM, PUBLIC_FORM_PATH_PREFIX } from "@dilm/shared-types";
 
 import { fixtureModeEnabled } from "./content/fixtureMode";
 import { galleryEnabled, galleryRoute, isGalleryPath } from "./gallery/enabled";
@@ -39,6 +40,19 @@ function notFound() {
   );
 }
 
+const DRAFT_COOKIE = "__prerender_bypass";
+
+function privateInPreview(request: NextRequest, response: NextResponse) {
+  if (
+    request.cookies.has(DRAFT_COOKIE) ||
+    request.nextUrl.searchParams.has(PREVIEW_PARAM)
+  ) {
+    response.headers.set("cache-control", "private, no-store");
+    response.headers.set("x-robots-tag", "noindex, nofollow");
+  }
+  return response;
+}
+
 export function proxy(request: NextRequest) {
   const aliases = aliasesFromEnv();
   const tenant = resolveTenant(request.headers.get("host"), aliases);
@@ -49,6 +63,8 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   if (
     pathname === REVALIDATE_PATH ||
+    pathname === PREVIEW_PATH ||
+    pathname.startsWith(`${PREVIEW_PATH}/`) ||
     pathname.startsWith(PUBLIC_FORM_PATH_PREFIX)
   ) {
     const apiHeaders = new Headers(request.headers);
@@ -81,14 +97,18 @@ export function proxy(request: NextRequest) {
     }
     url.pathname = legacyPath(tenant, pathname);
     headers.set(LOCALE_HEADER, DEFAULT_LOCALE);
-    return withSecurityHeaders(
-      NextResponse.rewrite(url, { request: { headers } }),
+    return privateInPreview(
+      request,
+      withSecurityHeaders(NextResponse.rewrite(url, { request: { headers } })),
     );
   }
   const searching = QUERY_PARAMS.some((name) => url.searchParams.has(name));
   url.pathname = (searching ? queryPath : internalPath)(tenant, pathname);
   headers.set(LOCALE_HEADER, segment);
-  return NextResponse.rewrite(url, { request: { headers } });
+  return privateInPreview(
+    request,
+    NextResponse.rewrite(url, { request: { headers } }),
+  );
 }
 
 export const config = {

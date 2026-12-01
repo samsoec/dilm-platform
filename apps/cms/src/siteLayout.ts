@@ -18,8 +18,9 @@ import { idOf, type LinkData, type Ref } from "./fields/link";
 import { resolveLink } from "./fields/linkResolve";
 import type { Footer, Header, Media, TenantSetting } from "./payload-types";
 import { tenantIdOf } from "./siteApi";
+import { readSitePublicationPage } from "./sitePublication";
 
-type LayoutLink = LinkData & {
+export type LayoutLink = LinkData & {
   label?: string | null;
   newTab?: boolean | null;
 };
@@ -36,7 +37,7 @@ type ReferenceCollectionSlug = NonNullable<
   NonNullable<NonNullable<Header["cta"]>["link"]>["reference"]
 >["relationTo"];
 
-function text(value: string | null | undefined): string | null {
+export function text(value: string | null | undefined): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
 }
 
@@ -170,11 +171,16 @@ function toNavItem(
   return { type: "link", link: toLink(item.link) };
 }
 
-function toHeader(header: Header, toLink: ToLink): SiteHeader {
+function toHeader(
+  header: Header,
+  toLink: ToLink,
+  searchHref: string | null,
+): SiteHeader {
   const cta = header.cta;
   return {
     navItems: (header.navItems ?? []).map((item) => toNavItem(item, toLink)),
-    showSearch: header.showSearch === true,
+    showSearch: searchHref !== null,
+    searchHref,
     showLanguageSwitcher: header.showLanguageSwitcher !== false,
     cta: cta?.enabled
       ? { ...toLink(cta.link), style: cta.style ?? "primary" }
@@ -270,24 +276,14 @@ async function readDocuments(
   };
 }
 
-export async function readSiteLayout(
+export async function readSiteLinks(
   payload: Payload,
   scope: SiteScope,
-): Promise<SiteLayout> {
-  const empty = emptySiteLayout();
-  const tenantId = await tenantIdOf(payload, scope.tenant);
-  if (tenantId === null) return { ...scope, ...empty };
-  const documents = await readDocuments(payload, scope, tenantId);
-  const { header, footer, settings } = documents;
-  const [hrefs, mediaOf] = await Promise.all([
-    resolveHrefs(payload, scope, tenantId, linksOf(documents)),
-    readMedia(payload, scope, [
-      settings?.brand?.logoOnLight,
-      settings?.brand?.logoOnDark,
-      footer?.partOf?.enabled ? footer.partOf.logo : null,
-    ]),
-  ]);
-  const toLink: ToLink = (link) => {
+  tenantId: number,
+  links: LayoutLink[],
+): Promise<ToLink> {
+  const hrefs = await resolveHrefs(payload, scope, tenantId, links);
+  return (link) => {
     const key = link ? referenceKey(link) : null;
     const typed =
       link?.type === "external" ? link.externalUrl : link?.internalPath;
@@ -300,9 +296,33 @@ export async function readSiteLayout(
       newTab: link?.newTab === true,
     };
   };
+}
+
+export async function readSiteLayout(
+  payload: Payload,
+  scope: SiteScope,
+): Promise<SiteLayout> {
+  const empty = emptySiteLayout();
+  const tenantId = await tenantIdOf(payload, scope.tenant);
+  if (tenantId === null) return { ...scope, ...empty };
+  const documents = await readDocuments(payload, scope, tenantId);
+  const { header, footer, settings } = documents;
+  const [publication, toLink, mediaOf] = await Promise.all([
+    header?.showSearch === true
+      ? readSitePublicationPage(payload, scope)
+      : null,
+    readSiteLinks(payload, scope, tenantId, linksOf(documents)),
+    readMedia(payload, scope, [
+      settings?.brand?.logoOnLight,
+      settings?.brand?.logoOnDark,
+      footer?.partOf?.enabled ? footer.partOf.logo : null,
+    ]),
+  ]);
   return {
     ...scope,
-    header: header ? toHeader(header, toLink) : empty.header,
+    header: header
+      ? toHeader(header, toLink, publication?.paths[scope.locale] ?? null)
+      : empty.header,
     footer: footer ? toFooter(footer, toLink, mediaOf) : empty.footer,
     brand: settings ? toBrand(settings, mediaOf) : empty.brand,
   };

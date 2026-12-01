@@ -3,12 +3,16 @@ import "server-only";
 import { signPreviewToken } from "@dilm/runtime-config/preview";
 import {
   SITE_LAYOUT_ENDPOINT,
+  SITE_MESSAGES_ENDPOINT,
+  SITE_POSTS_ENDPOINT,
   SITE_PREVIEW_HEADER,
   SITE_REDIRECT_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
   SITE_SITEMAP_ENDPOINT,
   layoutTag,
+  listTag,
   parentSitePath,
+  postListingParams,
   routeTag,
   siteEndpointPath,
   sitePreviewSubject,
@@ -16,7 +20,11 @@ import {
   type SiteEnvelope,
   type SiteLayout,
   type SiteLayoutContent,
+  type PostListingParamsInput,
   type SiteLocale,
+  type SiteMessages,
+  type SiteNotFound,
+  type SitePostListing,
   type SiteRedirect,
   type SiteRedirectLookup,
   type SiteRoute,
@@ -26,6 +34,8 @@ import {
   type SiteTenant,
   type TenantSlug,
 } from "@dilm/shared-types";
+
+import { previewSecret } from "@/preview/secret";
 
 import { cachedRead } from "./cache";
 import { ContentError } from "./errors";
@@ -203,6 +213,19 @@ export async function getLayout(
   return { header, footer, brand };
 }
 
+export async function getNotFoundMessage(
+  tenant: TenantSlug,
+  locale: SiteLocale,
+  options?: ReadOptions,
+): Promise<SiteNotFound | null> {
+  const { notFound } = await readSite<SiteMessages>(
+    SITE_MESSAGES_ENDPOINT,
+    { tenant, locale },
+    options,
+  );
+  return notFound;
+}
+
 export async function getSitemap(
   tenant: TenantSlug,
   locale: SiteLocale,
@@ -215,6 +238,30 @@ export async function getSitemap(
     { tags: [layoutTag(tenant), sitemapTag(tenant)] },
   );
   return entries;
+}
+
+export type PostListingInput = SiteScope & PostListingParamsInput;
+
+export function getPostListing(
+  { tenant, locale, ...input }: PostListingInput,
+  options: ReadOptions = {},
+): Promise<SitePostListing> {
+  const params = postListingParams(input);
+  const requested = input.q !== undefined || input.page !== undefined;
+  return readSite<SitePostListing>(
+    SITE_POSTS_ENDPOINT,
+    { tenant, locale },
+    requested ? { ...options, cache: false } : options,
+    {
+      params,
+      key: Object.entries(params).map((entry) => entry.join("=")),
+      tags: [
+        layoutTag(tenant),
+        listTag(tenant, "posts"),
+        listTag(tenant, "categories"),
+      ],
+    },
+  );
 }
 
 export type RouteReadOptions = ReadOptions & { previewSecret?: string };
@@ -248,7 +295,7 @@ export async function getRoute(
     request.headers = {
       [SITE_PREVIEW_HEADER]: signPreviewToken(
         sitePreviewSubject(scope, path),
-        options.previewSecret ?? process.env.PREVIEW_SECRET ?? "",
+        options.previewSecret ?? (await previewSecret()),
       ),
     };
   }

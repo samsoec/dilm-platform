@@ -30,6 +30,36 @@ const reference = (relationTo: string, value: number, label: string) => ({
 });
 
 describe("readSiteLayout", () => {
+  const publication = {
+    id: 9,
+    title: "Publication",
+    path: "/publication",
+    tenant: 3,
+    _status: "published",
+  };
+
+  it.each([
+    [true, publication, "/publication"],
+    [false, publication, null],
+    [true, null, null],
+    [true, { ...publication, _status: "draft" }, null],
+    [true, { ...publication, tenant: 4 }, null],
+  ])(
+    "shows the search icon only with a Publication page (%s, %o)",
+    async (showSearch, publicationPage, href) => {
+      const { payload } = fakePayload({
+        tenants,
+        header: [{ id: 1, showSearch }],
+        "tenant-settings": [{ id: 1, tenant: 3, routing: { publicationPage } }],
+      });
+      const { header } = await readSiteLayout(payload, scope);
+      expect([header.showSearch, header.searchHref]).toEqual([
+        href !== null,
+        href,
+      ]);
+    },
+  );
+
   it("answers a safe empty layout when the documents are missing", async () => {
     const { payload } = fakePayload({ tenants });
     expect(await readSiteLayout(payload, scope)).toEqual({

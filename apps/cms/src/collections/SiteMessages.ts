@@ -7,7 +7,7 @@ import {
   ParagraphFeature,
 } from "@payloadcms/richtext-lexical";
 
-import { superAdmins } from "../access";
+import { readMembersOrSite, superAdmins } from "../access";
 import { collectionLabels } from "../admin/labels";
 import { navGroup } from "../admin/navGroups";
 import { LIVE_DOCUMENT_CONTROLS } from "../admin/shell";
@@ -59,6 +59,7 @@ export const SiteMessages = withTenantAccess(
     },
     custom: { nav: { icon: "campaign", order: 2 } },
     access: {
+      read: readMembersOrSite,
       delete: superAdmins,
     },
     versions: {

@@ -85,6 +85,7 @@ export type SiteNavItem =
 export type SiteHeader = {
   navItems: SiteNavItem[];
   showSearch: boolean;
+  searchHref: string | null;
   showLanguageSwitcher: boolean;
   cta: SiteButton | null;
 };
@@ -130,6 +131,7 @@ export function emptySiteLayout(): SiteLayoutContent {
     header: {
       navItems: [],
       showSearch: false,
+      searchHref: null,
       showLanguageSwitcher: true,
       cta: null,
     },
@@ -218,6 +220,7 @@ export type SiteRouteContext = {
   currentCompanyId: number | null;
   publicationPage: Required<SiteCrumb> | null;
   neighbours: SitePostNeighbours | null;
+  alternates?: Partial<Record<SiteLocale, string>>;
 };
 
 export type SiteRouteContent = {
@@ -270,6 +273,33 @@ export function routeTag(
   return `route:${tenant ?? "shared"}:${locale}:${path}`;
 }
 
+export function listTag(scope: string, collection: string): string {
+  return `list:${scope}:${collection}`;
+}
+
+export const SITE_MESSAGES_ENDPOINT = "messages";
+
+export type SiteNotFound = {
+  code: string | null;
+  title: string;
+  description: string | null;
+  buttons: SiteButton[];
+};
+
+export type SiteMessages = SiteScope & { notFound: SiteNotFound | null };
+
+export const SITE_POSTS_ENDPOINT = "posts";
+
+export type SitePostListing = SiteScope & {
+  query: string;
+  featured: SiteRouteDocs["post"] | null;
+  items: SiteRouteDocs["post"][];
+  total: number;
+  page: number;
+  pageCount: number;
+  links: Record<string, string>;
+};
+
 export function parentSitePath(path: string): string {
   return path.slice(0, path.lastIndexOf("/")) || "/";
 }
@@ -296,7 +326,8 @@ export function siteEndpointPath(
     locale: scope.locale,
     ...extra,
   });
-  return `${SITE_API_BASE}/${endpoint}?${params.toString()}`;
+  const query = params.toString().replaceAll("+", "%20");
+  return `${SITE_API_BASE}/${endpoint}?${query}`;
 }
 
 export function isSiteLocale(value: unknown): value is SiteLocale {

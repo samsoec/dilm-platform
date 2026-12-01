@@ -18,6 +18,8 @@ import {
   type SiteRouteKind,
   type SiteScope,
   type TokenRecord,
+  SITE_LOCALES,
+  type SiteRouteContext,
 } from "@dilm/shared-types";
 
 import { SITE_READ_CONTEXT } from "./access";
@@ -252,6 +254,31 @@ async function lookUpDraft(
     }
   }
   return null;
+}
+
+async function localizedPaths(
+  { payload }: Reading,
+  { collection, id }: Hit,
+): Promise<SiteRouteContext["alternates"]> {
+  const { docs } = await payload.find({
+    collection: collection as CollectionSlug,
+    where: { id: { equals: id } },
+    select: { path: true },
+    locale: "all",
+    draft: true,
+    depth: 0,
+    limit: 1,
+    pagination: false,
+    overrideAccess: true,
+  });
+  const path: unknown = (docs[0] as { path?: unknown } | undefined)?.path;
+  if (!isData(path)) return {};
+  return Object.fromEntries(
+    SITE_LOCALES.flatMap((locale) => {
+      const value = path[locale];
+      return typeof value === "string" && value ? [[locale, value]] : [];
+    }),
+  );
 }
 
 async function readPopulated(
@@ -540,6 +567,26 @@ function namedField(
   return found ? [found] : [];
 }
 
+function cardRequest(shaping: Shaping) {
+  return {
+    payload: shaping.payload,
+    scope: shaping.scope,
+    populate: SITE_ROUTE_POPULATE,
+    shape: (listed: ListedCollection, target: unknown) =>
+      shapeRelation(
+        shaping,
+        { type: "relationship", name: "items", relationTo: listed },
+        target,
+        0,
+      ),
+  };
+}
+
+export function publishedCards(payload: Payload, scope: SiteScope) {
+  const shaping: Shaping = { payload, scope, draft: false, links: {} };
+  return { request: cardRequest(shaping), links: shaping.links };
+}
+
 export async function readSiteRoute(
   payload: Payload,
   scope: SiteScope,
@@ -601,17 +648,8 @@ export async function readSiteRoute(
       ? withoutCurrentPost(rows as unknown[], doc.id as Ref)
       : (rows as unknown[]);
   const cards = {
-    payload,
-    scope,
+    ...cardRequest(shaping),
     current: { collection, id: hit.id },
-    populate: SITE_ROUTE_POPULATE,
-    shape: (listed: ListedCollection, target: unknown) =>
-      shapeRelation(
-        shaping,
-        { type: "relationship", name: "items", relationTo: listed },
-        target,
-        0,
-      ),
   };
   const filled = await withLists({
     ...cards,
@@ -644,6 +682,8 @@ export async function readSiteRoute(
         })
       : [];
 
+  const alternates = draft ? await localizedPaths(reading, hit) : undefined;
+
   const owner = hit.shared ? null : scope.tenant;
   return {
     ...scope,
@@ -664,6 +704,7 @@ export async function readSiteRoute(
         ? { label: publication.title, href: publication.paths[scope.locale] }
         : null,
       neighbours,
+      ...(alternates ? { alternates } : {}),
     },
     tags: [layoutTag(scope.tenant), routeTag(owner, scope.locale, path)],
   } as unknown as SiteRoute;

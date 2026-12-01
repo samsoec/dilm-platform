@@ -21,7 +21,12 @@ export function automaticList(row: unknown): ListedCollection | null {
   return !list.source || block?.source === list.source ? list.collection : null;
 }
 
+function listedBy(row: unknown): ListedCollection | null {
+  const blockType = (row as { blockType?: string } | null)?.blockType;
+  return blockType === "postListing" ? "posts" : automaticList(row);
+}
+
 export function listedCollections(layout: unknown): ListedCollection[] {
   if (!Array.isArray(layout)) return [];
-  return [...new Set(layout.flatMap((row) => automaticList(row) ?? []))];
+  return [...new Set(layout.flatMap((row) => listedBy(row) ?? []))];
 }

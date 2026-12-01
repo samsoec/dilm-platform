@@ -166,26 +166,38 @@ test("a path under /api/revalidate returns 404", async ({ request }) => {
   expect(response.status()).toBe(404);
 });
 
-const NOT_FOUND_TITLES = {
-  en: "Page not found",
-  id: "Halaman tidak ditemukan",
-} as const;
-
-for (const locale of LOCALES) {
-  test(`unmatched ${locale} path renders a localized noindex 404`, async ({
-    page,
-  }) => {
-    const response = await page.goto(
-      `${origin(TENANTS[0].slug)}/${locale}/does-not-exist`,
-    );
-    expect(response?.status()).toBe(404);
-    await expect(page.locator("h1")).toHaveText(NOT_FOUND_TITLES[locale]);
-    const robots = await page
-      .locator('meta[name="robots"]')
-      .evaluateAll((nodes) =>
-        nodes.map((node) => node.getAttribute("content")),
+for (const tenant of TENANTS.slice(0, 2)) {
+  for (const locale of LOCALES) {
+    test(`unmatched ${tenant.slug} ${locale} path renders the company noindex 404`, async ({
+      page,
+    }) => {
+      const response = await page.goto(
+        `${origin(tenant.slug)}/${locale}/does-not-exist`,
       );
-    expect(robots.length).toBeGreaterThan(0);
-    for (const content of robots) expect(content).toMatch(/noindex/);
-  });
+      expect(response?.status()).toBe(404);
+      await expect(page.locator("h1")).toHaveText(
+        "Looks Like This Page Is Missing",
+      );
+      await expect(
+        page.getByRole("link", { name: "Back to Homepage" }),
+      ).toHaveAttribute("href", `/${locale}`);
+      await expect(
+        page.getByRole("link", { name: "Contact Us" }),
+      ).toHaveAttribute("href", `/${locale}/contact-us`);
+      await expect(page.locator("header")).toHaveCount(1);
+      await expect(page.locator("footer")).toHaveCount(1);
+      await expect(page.locator('[data-slot="contact-band"]')).toHaveCount(0);
+      const robots = await page
+        .locator('meta[name="robots"]')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("content")),
+        );
+      expect(robots.length).toBeGreaterThan(0);
+      for (const content of robots) expect(content).toMatch(/noindex/);
+      const sitemap = await page.request.get("/sitemap.xml", {
+        headers: { host: TENANT_DOMAINS[tenant.slug] },
+      });
+      expect(await sitemap.text()).not.toContain("does-not-exist");
+    });
+  }
 }
