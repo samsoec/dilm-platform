@@ -540,6 +540,26 @@ function namedField(
   return found ? [found] : [];
 }
 
+function cardRequest(shaping: Shaping) {
+  return {
+    payload: shaping.payload,
+    scope: shaping.scope,
+    populate: SITE_ROUTE_POPULATE,
+    shape: (listed: ListedCollection, target: unknown) =>
+      shapeRelation(
+        shaping,
+        { type: "relationship", name: "items", relationTo: listed },
+        target,
+        0,
+      ),
+  };
+}
+
+export function publishedCards(payload: Payload, scope: SiteScope) {
+  const shaping: Shaping = { payload, scope, draft: false, links: {} };
+  return { request: cardRequest(shaping), links: shaping.links };
+}
+
 export async function readSiteRoute(
   payload: Payload,
   scope: SiteScope,
@@ -601,17 +621,8 @@ export async function readSiteRoute(
       ? withoutCurrentPost(rows as unknown[], doc.id as Ref)
       : (rows as unknown[]);
   const cards = {
-    payload,
-    scope,
+    ...cardRequest(shaping),
     current: { collection, id: hit.id },
-    populate: SITE_ROUTE_POPULATE,
-    shape: (listed: ListedCollection, target: unknown) =>
-      shapeRelation(
-        shaping,
-        { type: "relationship", name: "items", relationTo: listed },
-        target,
-        0,
-      ),
   };
   const filled = await withLists({
     ...cards,

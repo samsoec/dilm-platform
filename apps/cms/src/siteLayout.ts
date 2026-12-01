@@ -18,6 +18,7 @@ import { idOf, type LinkData, type Ref } from "./fields/link";
 import { resolveLink } from "./fields/linkResolve";
 import type { Footer, Header, Media, TenantSetting } from "./payload-types";
 import { tenantIdOf } from "./siteApi";
+import { readSitePublicationPage } from "./sitePublication";
 
 type LayoutLink = LinkData & {
   label?: string | null;
@@ -170,11 +171,16 @@ function toNavItem(
   return { type: "link", link: toLink(item.link) };
 }
 
-function toHeader(header: Header, toLink: ToLink): SiteHeader {
+function toHeader(
+  header: Header,
+  toLink: ToLink,
+  searchHref: string | null,
+): SiteHeader {
   const cta = header.cta;
   return {
     navItems: (header.navItems ?? []).map((item) => toNavItem(item, toLink)),
-    showSearch: header.showSearch === true,
+    showSearch: searchHref !== null,
+    searchHref,
     showLanguageSwitcher: header.showLanguageSwitcher !== false,
     cta: cta?.enabled
       ? { ...toLink(cta.link), style: cta.style ?? "primary" }
@@ -279,7 +285,10 @@ export async function readSiteLayout(
   if (tenantId === null) return { ...scope, ...empty };
   const documents = await readDocuments(payload, scope, tenantId);
   const { header, footer, settings } = documents;
-  const [hrefs, mediaOf] = await Promise.all([
+  const [publication, hrefs, mediaOf] = await Promise.all([
+    header?.showSearch === true
+      ? readSitePublicationPage(payload, scope)
+      : null,
     resolveHrefs(payload, scope, tenantId, linksOf(documents)),
     readMedia(payload, scope, [
       settings?.brand?.logoOnLight,
@@ -302,7 +311,9 @@ export async function readSiteLayout(
   };
   return {
     ...scope,
-    header: header ? toHeader(header, toLink) : empty.header,
+    header: header
+      ? toHeader(header, toLink, publication?.paths[scope.locale] ?? null)
+      : empty.header,
     footer: footer ? toFooter(footer, toLink, mediaOf) : empty.footer,
     brand: settings ? toBrand(settings, mediaOf) : empty.brand,
   };
