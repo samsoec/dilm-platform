@@ -8,8 +8,6 @@ export const en = {
     language: "Language",
   },
   errors: {
-    notFoundTitle: "Page not found",
-    notFoundBody: "The page you are looking for does not exist.",
     genericTitle: "Something went wrong",
     retry: "Try again",
   },

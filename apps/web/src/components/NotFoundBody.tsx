@@ -1,19 +1,26 @@
-"use client";
-
-import { useParams } from "next/navigation";
-
+import { Button, CMS_BUTTON_APPEARANCE } from "@/components/Button";
 import { SiteShell } from "@/components/SiteShell";
-import { getDictionary } from "@/i18n";
-import { DEFAULT_LOCALE, isLocale } from "@/tenant/locales";
+import type { NotFoundContent } from "@/rendering/notFoundContent";
 
-export function NotFoundBody() {
-  const { locale: raw } = useParams<{ locale?: string }>();
-  const locale = raw !== undefined && isLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dictionary = getDictionary(locale);
+export function NotFoundBody({ message, locale }: NotFoundContent) {
   return (
     <SiteShell showContactBand={false}>
-      <h1>{dictionary.errors.notFoundTitle}</h1>
-      <p>{dictionary.errors.notFoundBody}</p>
+      {message.code ? <p data-slot="not-found-code">{message.code}</p> : null}
+      <h1>{message.title}</h1>
+      {message.description ? <p>{message.description}</p> : null}
+      {message.buttons.map(({ label, href, newTab, style }, index) =>
+        label && href ? (
+          <Button
+            key={index}
+            {...CMS_BUTTON_APPEARANCE[style]}
+            href={href}
+            locale={locale}
+            newTab={newTab}
+          >
+            {label}
+          </Button>
+        ) : null,
+      )}
     </SiteShell>
   );
 }

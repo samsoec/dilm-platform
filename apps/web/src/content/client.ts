@@ -3,6 +3,7 @@ import "server-only";
 import { signPreviewToken } from "@dilm/runtime-config/preview";
 import {
   SITE_LAYOUT_ENDPOINT,
+  SITE_MESSAGES_ENDPOINT,
   SITE_POSTS_ENDPOINT,
   SITE_PREVIEW_HEADER,
   SITE_REDIRECT_ENDPOINT,
@@ -21,6 +22,8 @@ import {
   type SiteLayoutContent,
   type PostListingParamsInput,
   type SiteLocale,
+  type SiteMessages,
+  type SiteNotFound,
   type SitePostListing,
   type SiteRedirect,
   type SiteRedirectLookup,
@@ -206,6 +209,19 @@ export async function getLayout(
     options,
   );
   return { header, footer, brand };
+}
+
+export async function getNotFoundMessage(
+  tenant: TenantSlug,
+  locale: SiteLocale,
+  options?: ReadOptions,
+): Promise<SiteNotFound | null> {
+  const { notFound } = await readSite<SiteMessages>(
+    SITE_MESSAGES_ENDPOINT,
+    { tenant, locale },
+    options,
+  );
+  return notFound;
 }
 
 export async function getSitemap(

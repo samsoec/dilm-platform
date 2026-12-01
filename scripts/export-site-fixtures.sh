@@ -10,8 +10,8 @@ Rebuilds the website's saved CMS answers from seed data, in one command:
   1. creates an empty scratch database and public bucket (dropped again at the
      end), so ids are the same every run and local dev data is never touched
   2. migrates it and runs seed:tenants, seed:layout and seed:pages
-  3. saves the /api/site/route answers for the phase 1 pages, the layout and
-     the post listing states (first page, page 2, a search for "DILM" and a
+  3. saves the /api/site/route answers for the phase 1 pages, the layout, the
+     site messages and the post listing states (first page, page 2, a search for "DILM" and a
      search for "zzz" without results) of every company and language into
      apps/web/src/content/fixtures (committed)
   4. copies the images those answers name into apps/web/public/media
