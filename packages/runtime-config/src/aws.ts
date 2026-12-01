@@ -236,11 +236,25 @@ export async function loadEdgeConfig(
 
 export const CV_UPLOAD_SECRET_NAME = "CV_UPLOAD_SECRET";
 
-export async function loadCvUploadSecret(
+export function loadCvUploadSecret(
   env: Env,
   providers: AwsConfigProviders = awsConfigProviders,
 ): Promise<string> {
-  const name = CV_UPLOAD_SECRET_NAME;
+  return loadSecret(CV_UPLOAD_SECRET_NAME, env, providers);
+}
+
+export function loadPreviewSecret(
+  env: Env,
+  providers: AwsConfigProviders = awsConfigProviders,
+): Promise<string> {
+  return loadSecret("PREVIEW_SECRET", env, providers);
+}
+
+async function loadSecret(
+  name: string,
+  env: Env,
+  providers: AwsConfigProviders,
+): Promise<string> {
   let secret: string | undefined;
   if (env.RUNTIME_CONFIG_SOURCE === "env") {
     secret = env[name];

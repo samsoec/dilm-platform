@@ -220,6 +220,7 @@ export type SiteRouteContext = {
   currentCompanyId: number | null;
   publicationPage: Required<SiteCrumb> | null;
   neighbours: SitePostNeighbours | null;
+  alternates?: Partial<Record<SiteLocale, string>>;
 };
 
 export type SiteRouteContent = {

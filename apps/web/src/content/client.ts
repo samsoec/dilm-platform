@@ -35,6 +35,8 @@ import {
   type TenantSlug,
 } from "@dilm/shared-types";
 
+import { previewSecret } from "@/preview/secret";
+
 import { cachedRead } from "./cache";
 import { ContentError } from "./errors";
 import { selectTransport, type Transport } from "./transport";
@@ -293,7 +295,7 @@ export async function getRoute(
     request.headers = {
       [SITE_PREVIEW_HEADER]: signPreviewToken(
         sitePreviewSubject(scope, path),
-        options.previewSecret ?? process.env.PREVIEW_SECRET ?? "",
+        options.previewSecret ?? (await previewSecret()),
       ),
     };
   }
