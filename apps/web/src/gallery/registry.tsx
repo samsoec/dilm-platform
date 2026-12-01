@@ -5,6 +5,7 @@ import { buttonEntries } from "./buttons";
 import { cardEntries } from "./cards";
 import { formEntries } from "./forms";
 import { iconEntries } from "./icons";
+import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
 
 export type GalleryEntry = {
@@ -21,4 +22,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...navigationEntries,
   ...cardEntries,
   ...formEntries,
+  ...mapEntries,
 ];
