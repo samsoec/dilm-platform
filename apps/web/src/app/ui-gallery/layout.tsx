@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { galleryEnabled } from "@/gallery/enabled";
 import { resolveTenant } from "@/tenant/resolveTenant";
 
-import { ibmPlexSans, plusJakartaSans } from "@/styles/fonts";
+import { ibmPlexSans, inter, plusJakartaSans } from "@/styles/fonts";
 
 import "@/styles/base.css";
 
@@ -26,7 +26,7 @@ export default async function GalleryLayout({
     <html
       lang="en"
       data-tenant={tenant}
-      className={`${plusJakartaSans.variable} ${ibmPlexSans.variable}`}
+      className={`${plusJakartaSans.variable} ${ibmPlexSans.variable} ${inter.variable}`}
     >
       <body>{children}</body>
     </html>

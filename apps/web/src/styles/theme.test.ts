@@ -71,7 +71,11 @@ describe("design tokens", () => {
       .filter(
         (name) =>
           !defined.has(name) &&
-          !["--font-plus-jakarta-sans", "--font-ibm-plex-sans"].includes(name),
+          ![
+            "--font-plus-jakarta-sans",
+            "--font-ibm-plex-sans",
+            "--font-inter-face",
+          ].includes(name),
       );
     expect(missing).toEqual([]);
   });

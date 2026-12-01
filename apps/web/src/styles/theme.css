@@ -6,6 +6,7 @@
   --font-body:
     var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   --font-plex: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-inter: var(--font-inter-face), ui-sans-serif, system-ui, sans-serif;
 
   --default-font-family: var(--font-body);
   --default-mono-font-family: ui-monospace, SFMono-Regular, monospace;
@@ -412,6 +413,8 @@
     --motion-crossfade-duration: 0ms;
   }
 }
+
+@custom-variant lift (&:is(:where(.group):hover *, :where(.group):focus-visible *, :where(.group)[data-lifted] *));
 
 @utility text-heading-1 {
   font-family: var(--font-heading);

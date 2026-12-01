@@ -13,7 +13,7 @@ import { organizationJsonLd } from "@/seo/organization";
 import { readSeoDefaults } from "@/seo/defaults";
 import { isLocale } from "@/tenant/locales";
 
-import { ibmPlexSans, plusJakartaSans } from "@/styles/fonts";
+import { ibmPlexSans, inter, plusJakartaSans } from "@/styles/fonts";
 
 import "@/styles/base.css";
 
@@ -34,7 +34,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       data-tenant={slug}
-      className={`${plusJakartaSans.variable} ${ibmPlexSans.variable}`}
+      className={`${plusJakartaSans.variable} ${ibmPlexSans.variable} ${inter.variable}`}
     >
       <body>
         <a href={`#${MAIN_ID}`}>{dictionary.nav.skipToContent}</a>

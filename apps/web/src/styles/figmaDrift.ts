@@ -39,6 +39,7 @@ export const codeOnly: Record<string, string[]> = {
   [THEME]: [
     "--*",
     "--font-plex",
+    "--font-inter",
     "--default-font-family",
     "--default-mono-font-family",
     "--color-transparent",
