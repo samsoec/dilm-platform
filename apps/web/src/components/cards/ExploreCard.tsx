@@ -26,7 +26,7 @@ export function ExploreCard({
         href={href}
         locale={locale}
         iconEnd={ArrowRightIcon}
-        className="w-fit"
+        className={`w-fit ${WHOLE_PIXEL_HEIGHT}`}
       >
         {actionLabel}
       </Button>

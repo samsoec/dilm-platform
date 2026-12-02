@@ -58,7 +58,11 @@ export function Carousel({
   function page(direction: -1 | 1) {
     const node = track.current;
     if (!node) return;
-    node.scrollBy({ left: direction * node.clientWidth, behavior: "smooth" });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    node.scrollBy({
+      left: direction * node.clientWidth,
+      behavior: reduced.matches ? "auto" : "smooth",
+    });
   }
 
   return (
@@ -70,7 +74,6 @@ export function Carousel({
       <ul
         ref={track}
         onScroll={measure}
-        aria-label={label}
         className="flex snap-x snap-proximity gap-4xlarge overflow-x-auto overscroll-x-contain [scrollbar-width:none] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden focus-visible:outline-solid focus-visible:outline-(length:--spacing-small) focus-visible:outline-offset-(--spacing-small) focus-visible:outline-border-action"
       >
         {Children.toArray(children).map((child, index) => (

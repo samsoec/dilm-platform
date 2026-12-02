@@ -178,10 +178,11 @@ const productPanelCards = [
 ].map(([overline, title, formula]) => (
   <ProductListingCard
     key={title}
+    wide
     photo={null}
     overline={overline!}
     title={title!}
-    description="A versatile silicate compound used across manufacturing and industrial applications."
+    description="A versatile compound for manufacturing and industry."
     formula={formula!}
     variants="9 Variants"
     href="/products/sulfuric-acid"

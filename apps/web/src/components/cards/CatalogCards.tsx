@@ -43,6 +43,7 @@ export function ProductListingCard({
   formula,
   variants,
   textOnly = false,
+  wide = false,
   lifted,
   href,
   locale,
@@ -51,6 +52,7 @@ export function ProductListingCard({
   formula: string;
   variants: string;
   textOnly?: boolean;
+  wide?: boolean;
   lifted?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
@@ -62,7 +64,9 @@ export function ProductListingCard({
       className="overflow-hidden bg-surface-default"
     >
       {textOnly ? null : (
-        <div className="relative aspect-[320/212] w-full overflow-hidden">
+        <div
+          className={`relative w-full overflow-hidden ${wide ? "aspect-[386/256]" : "aspect-[320/212]"}`}
+        >
           <CardPhoto
             photo={photo}
             fill="bg-deep-blue-500"
