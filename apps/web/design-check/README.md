@@ -122,7 +122,8 @@ For each section the planner exports one entry per Figma frame width (`1920` and
 - `baseline`: a PNG at scale 1, path relative to the pack folder. It may be a
   little taller than the box (export rounding; compared from the top left), or
   larger by the same even amount in both directions (shadow bleed; compared with
-  that margin). A smaller one makes the pixel check not checkable. A named file
+  that margin, except that the card sits 2 px higher than centred, the Shadow
+  Level 1 y offset: 12 px left and right, 10 px above, 14 below). A smaller one makes the pixel check not checkable. A named file
   that is absent, an uneven bleed, or a bleed that does not fit the gallery
   frame fails it.
 - `rows`: the target itself first, then its descendants, boxes relative to the

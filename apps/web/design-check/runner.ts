@@ -181,7 +181,7 @@ export async function pixelCheck(
   });
   const clip = {
     x: origin.x - region.margin,
-    y: origin.y - region.margin,
+    y: origin.y - region.marginTop,
     width: region.width,
     height: region.height,
   };
@@ -212,7 +212,7 @@ export async function pixelCheck(
       ? [
           [
             row.box[0] + region.margin,
-            row.box[1] + region.margin,
+            row.box[1] + region.marginTop,
             row.box[2],
             row.box[3],
           ],

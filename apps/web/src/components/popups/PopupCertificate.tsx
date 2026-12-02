@@ -64,7 +64,10 @@ export function PopupCertificate({
 }: PopupCertificateProps) {
   const current = index;
   const count = images.length;
-  const go = (next: number) => onIndexChange?.((next + count) % count);
+  const go = (next: number) => {
+    if (count === 0) return;
+    onIndexChange?.((next + count) % count);
+  };
   const start = Math.min(
     Math.max(0, current - 1),
     Math.max(0, images.length - WINDOW),
@@ -155,6 +158,11 @@ export function CertificateDialog({
 }): ReactNode {
   const labelId = useId();
   const [index, setIndex] = useState(initialIndex);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setIndex(initialIndex);
+  }
   const ref = useModalFocus(open, onClose);
   if (!open) return null;
   return (

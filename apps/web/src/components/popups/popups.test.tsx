@@ -71,6 +71,18 @@ describe("CertificateDialog", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it("starts from the first certificate each time it opens", () => {
+    const trigger = openDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(trigger);
+    expect(
+      screen
+        .getByRole("button", { name: "Certificate 1" })
+        .getAttribute("aria-current"),
+    ).toBe("true");
+  });
+
   it("steps through the certificates and wraps around", () => {
     openDialog();
     const first = screen.getByRole("button", { name: "Certificate 1" });
