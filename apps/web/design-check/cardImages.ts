@@ -15,7 +15,7 @@ import {
 } from "../src/gallery/cardImages";
 
 const LOGO_SOURCE = "brand/logo-dunia-kimia-light-surface.png";
-const LOGO_CROP = { x: 0.0749, y: 0, width: 0.8467, height: 0.7312 };
+const LOGO_CROP = { x: 0.0749, y: 0, width: 0.8467, height: 0.7212 };
 const PHOTO_SOURCE = "images/management-profile.jpg";
 
 export function cropFraction(png: Buffer, area: typeof LOGO_CROP): Buffer {
