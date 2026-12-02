@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import { ContactInquirySection } from "./ContactInquirySection";
+import { LocationMapSection } from "./LocationMapSection";
 import { PageHeroSection } from "./PageHeroSection";
 import { PostListingSection } from "./PostListingSection";
 import { StubBlock } from "./StubBlock";
@@ -33,7 +34,7 @@ export const blockComponents = {
   groupShowcase: StubBlock,
   entityContacts: StubBlock,
   contactInquiry: ContactInquirySection,
-  locationMap: StubBlock,
+  locationMap: LocationMapSection,
   recordHero: StubBlock,
   productOverview: StubBlock,
   productSpecifications: StubBlock,
