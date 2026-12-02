@@ -29,11 +29,14 @@ function dateOf(post: ListingPost, locale: Locale): string {
     : formatDate(locale, stamp, { dateStyle: "medium", timeZone: "UTC" });
 }
 
-function categoryOf(post: ListingPost): string {
-  const { primaryCategory } = post;
-  return typeof primaryCategory === "object"
-    ? (primaryCategory.name ?? "")
+export function categoryName(category: unknown): string {
+  return typeof category === "object" && category !== null
+    ? ((category as { name?: string | null }).name ?? "")
     : "";
+}
+
+function categoryOf(post: ListingPost): string {
+  return categoryName(post.primaryCategory);
 }
 
 function hrefOf(

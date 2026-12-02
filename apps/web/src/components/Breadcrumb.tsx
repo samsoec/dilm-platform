@@ -44,14 +44,20 @@ export function Breadcrumb({
               {current || href === undefined ? (
                 <span
                   aria-current={current ? "page" : undefined}
-                  className={current ? undefined : "opacity-70"}
+                  className={
+                    current
+                      ? undefined
+                      : dark
+                        ? "opacity-70"
+                        : "text-text-subtle"
+                  }
                 >
                   <Tracked>{label}</Tracked>
                 </span>
               ) : (
                 <a
                   href={siteHref(locale, href)}
-                  className={`opacity-70 transition-interactive hover:opacity-100 focus-visible:opacity-100 ${dark ? FOCUS_RING_ON_DARK : FOCUS_RING}`}
+                  className={`transition-interactive ${dark ? `opacity-70 hover:opacity-100 focus-visible:opacity-100 ${FOCUS_RING_ON_DARK}` : `text-text-subtle hover:text-text-default focus-visible:text-text-default ${FOCUS_RING}`}`}
                 >
                   <Tracked>{label}</Tracked>
                 </a>

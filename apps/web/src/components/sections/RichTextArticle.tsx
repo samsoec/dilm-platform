@@ -13,7 +13,7 @@ import { TableOfContents, type TocItem } from "../article/TableOfContents";
 import { WHOLE_PIXEL_HEIGHT } from "../classes";
 import { RichHeading } from "../shell/RichHeading";
 
-const SETTLED_HEIGHT = "h-[calc-size(auto,round(up,size-0.1px,1px))]";
+export const SETTLED_HEIGHT = "h-[calc-size(auto,round(up,size-0.1px,1px))]";
 
 type Group = { heading: LexicalNode | null; nodes: LexicalNode[] };
 
@@ -45,7 +45,7 @@ export function tocItems(block: RichTextBlock): TocItem[] {
   }
 }
 
-function headingText(node: LexicalNode): string {
+export function headingText(node: LexicalNode): string {
   return plainText(node).trim();
 }
 

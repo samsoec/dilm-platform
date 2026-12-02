@@ -536,10 +536,12 @@ export function RelatedArticleItem({
   headingLevel,
   date,
   lifted,
+  hugging = false,
   href,
   locale,
 }: LinkProps & {
   index: number;
+  hugging?: boolean;
   category: string;
   title: string;
   date: string;
@@ -553,7 +555,7 @@ export function RelatedArticleItem({
     >
       <span
         aria-hidden
-        className={`w-8xlarge shrink-0 self-start text-heading-4 text-text-disabled ${WHOLE_PIXEL_HEIGHT}`}
+        className={`${hugging ? "layout:w-8xlarge" : "w-8xlarge"} shrink-0 self-start text-heading-4 text-text-disabled ${WHOLE_PIXEL_HEIGHT}`}
       >
         {String(index).padStart(2, "0")}
       </span>
@@ -565,7 +567,7 @@ export function RelatedArticleItem({
           level={headingLevel}
           data-allow-clip
           data-allow-overlap
-          className={`line-clamp-2 text-body-1-bold text-text-default lift:text-text-action ${WHOLE_PIXEL_HEIGHT}`}
+          className={`${hugging ? "layout:line-clamp-2" : "line-clamp-2"} text-body-1-bold text-text-default lift:text-text-action ${WHOLE_PIXEL_HEIGHT}`}
         >
           {title}
         </Heading>

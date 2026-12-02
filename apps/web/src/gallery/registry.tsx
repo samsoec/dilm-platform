@@ -19,6 +19,7 @@ import { listingEntries } from "./listing";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
 import { notFoundEntries } from "./notFound";
+import { postDetailEntries } from "./postDetail";
 import { popupEntries } from "./popups";
 import { shellEntries } from "./shell";
 
@@ -49,4 +50,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...notFoundEntries,
   ...articleEntries,
   ...listingEntries,
+  ...postDetailEntries,
 ];

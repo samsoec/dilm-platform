@@ -75,6 +75,7 @@ export async function renderContent(
           links: context.links,
           breadcrumbs: context.breadcrumbs,
           publicationPage: context.publicationPage,
+          neighbours: context.neighbours,
           companies: context.companies,
           currentCompanyId: context.currentCompanyId,
           query,

@@ -10,7 +10,11 @@ import { chromium } from "@playwright/test";
 import { UI_GALLERY_ENV, UI_GALLERY_PATH } from "../src/gallery/enabled";
 
 import { writeBrandImages } from "./brandImages";
-import { writeCardImages, writeCertificateImages } from "./cardImages";
+import {
+  writeCardImages,
+  writeCertificateImages,
+  writePostBodyImages,
+} from "./cardImages";
 import { buildReport, failureLine, resultLine } from "./report";
 import { checkTarget } from "./runner";
 import {
@@ -154,6 +158,10 @@ export async function main(
     );
     writeCertificateImages(
       path.join(packsDir, "components/baselines"),
+      path.join(appDir, "public/media"),
+    );
+    writePostBodyImages(
+      path.join(packsDir, "publication/baselines"),
       path.join(appDir, "public/media"),
     );
     if (!args.includes("--no-build")) build();

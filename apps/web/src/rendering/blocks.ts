@@ -5,8 +5,10 @@ import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
 import { ArticleHeaderSection } from "./ArticleHeaderSection";
 import { PageHeroSection } from "./PageHeroSection";
+import { PostArticleSection } from "./PostArticleSection";
 import { PostListingSection } from "./PostListingSection";
 import { PublicationHeroSection } from "./PublicationHeroSection";
+import { RecordHeroSection } from "./RecordHeroSection";
 import { RichTextSection } from "./RichTextSection";
 import { StubBlock } from "./StubBlock";
 import type { Block, BlockProps } from "./types";
@@ -39,14 +41,14 @@ export const blockComponents = {
   entityContacts: EntityContactsSection,
   contactInquiry: ContactInquirySection,
   locationMap: LocationMapSection,
-  recordHero: StubBlock,
+  recordHero: RecordHeroSection,
   productOverview: StubBlock,
   productSpecifications: StubBlock,
   productApplications: StubBlock,
   solutionImpact: StubBlock,
   solutionApplications: StubBlock,
   jobDetail: StubBlock,
-  postArticle: StubBlock,
+  postArticle: PostArticleSection,
   publicationHero: PublicationHeroSection,
   postListing: PostListingSection,
 } satisfies {
