@@ -16,6 +16,7 @@ import { heroEntries } from "./heroes";
 import { iconEntries } from "./icons";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
+import { notFoundEntries } from "./notFound";
 import { popupEntries } from "./popups";
 import { shellEntries } from "./shell";
 
@@ -43,4 +44,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...contactEntries,
   ...contactLocationEntries,
   ...contactEntitiesEntries,
+  ...notFoundEntries,
 ];
