@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { PostListing, type ListingCard } from "./PostListing";
+import { EMPTY_BUTTON, PostListing, type ListingCard } from "./PostListing";
 
 const card = (n: number): ListingCard => ({
   href: `/category/news/post-${n}`,
@@ -40,16 +40,34 @@ describe("PostListing", () => {
     expect(out).toContain("/publication?page=2");
   });
 
-  it("emphasises the count and the query in the results line", () => {
+  it("emphasises only the segments marked strong", () => {
     const out = html({
-      results: {
-        text: "Showing 12 results for “a.b”",
-        strong: ["12", "“a.b”"],
-      },
+      results: [
+        { text: "Showing ", strong: false },
+        { text: "12", strong: true },
+        { text: " results for ", strong: false },
+        { text: "<b>re</b>", strong: true },
+      ],
     });
-    expect(out).toContain("<strong");
-    expect(out).toContain("Showing ");
     expect(out.match(/<strong/g)).toHaveLength(2);
+    expect(out).toContain("&lt;b&gt;re&lt;/b&gt;");
+    expect(out).not.toContain("<b>");
+  });
+
+  it("maps each empty-state button style to a button appearance", () => {
+    expect(EMPTY_BUTTON).toEqual({
+      primary: { kind: "secondary", variant: "invert" },
+      light: { kind: "primary", variant: "default" },
+      text: { kind: "link", variant: "invert" },
+    });
+  });
+
+  it("names the side list only when it has a title", () => {
+    const highlights = [{ href: "/a", category: "N", title: "One", date: "x" }];
+    expect(html({ highlights })).not.toContain("aria-label");
+    expect(html({ highlights, highlightsLabel: "Picks" })).toContain(
+      'aria-label="Picks"',
+    );
   });
 
   it("shows the empty state and the side list with its numbers", () => {

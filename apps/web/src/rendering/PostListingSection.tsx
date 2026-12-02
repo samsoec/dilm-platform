@@ -7,6 +7,7 @@ import {
 import {
   buttonHref,
   listingCards,
+  listingPageHref,
   listingHighlights,
   type ListingPost,
 } from "./listingCards";
@@ -43,13 +44,8 @@ export async function PostListingSection({
           buttonStyle: empty.buttonStyle,
         }
       : null;
-  const hrefForPage = (page: number) => {
-    const params = new URLSearchParams();
-    if (view.query) params.set("q", view.query);
-    if (page > 1) params.set("page", String(page));
-    const search = params.toString();
-    return search ? `${context.path}?${search}` : context.path;
-  };
+  const hrefForPage = (page: number) =>
+    listingPageHref(context.path, view.query, page);
   return (
     <div
       data-company={context.tenant}
@@ -58,11 +54,7 @@ export async function PostListingSection({
     >
       <PostListing
         locale={locale}
-        results={
-          view.resultsLabel
-            ? { text: view.resultsLabel, strong: view.resultsStrong }
-            : null
-        }
+        results={view.resultsSegments.length > 0 ? view.resultsSegments : null}
         featured={listingCards(view.featured, links, locale)[0] ?? null}
         items={view.items.flatMap((post) => listingCards(post, links, locale))}
         page={view.page}

@@ -29,7 +29,7 @@ export type ListingHighlight = {
   date: string;
 };
 
-export type ListingResults = { text: string; strong: string[] };
+export type ListingResults = { text: string; strong: boolean }[];
 
 export type ListingEmpty = {
   title: string;
@@ -38,27 +38,20 @@ export type ListingEmpty = {
   buttonStyle: "primary" | "light" | "text";
 };
 
-const EMPTY_BUTTON = {
+export const EMPTY_BUTTON = {
   primary: { kind: "secondary", variant: "invert" },
   light: { kind: "primary", variant: "default" },
   text: { kind: "link", variant: "invert" },
 } as const;
 
-function escaped(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function Emphasised({ text, strong }: ListingResults) {
-  const values = strong.filter(Boolean);
-  if (values.length === 0) return text;
-  const parts = text.split(new RegExp(`(${values.map(escaped).join("|")})`));
-  return parts.map((part, index) =>
-    values.includes(part) ? (
+function Emphasised({ segments }: { segments: ListingResults }) {
+  return segments.map(({ text, strong }, index) =>
+    strong ? (
       <strong key={index} className="font-semibold text-text-default">
-        {part}
+        {text}
       </strong>
     ) : (
-      <Fragment key={index}>{part}</Fragment>
+      <Fragment key={index}>{text}</Fragment>
     ),
   );
 }
@@ -98,13 +91,13 @@ export function PostListing({
         <div className="flex min-w-0 flex-col gap-[2rem] px-[5px] layout:col-start-1 layout:px-none layout:pt-[8rem]">
           {results ? (
             <p className={`text-body-2 text-text-subtle ${WHOLE_PIXEL_HEIGHT}`}>
-              <Emphasised {...results} />
+              <Emphasised segments={results} />
             </p>
           ) : null}
           {empty ? (
             <div className="flex flex-col items-center gap-[2rem] text-center">
               <span className="flex size-[4rem] items-center justify-center text-icon-default">
-                <SearchIcon size={52} />
+                <SearchIcon size={64} />
               </span>
               <div className="flex w-full flex-col items-center gap-[1rem]">
                 <h2
@@ -116,7 +109,7 @@ export function PostListing({
                   <p
                     className={`w-full text-body-2 text-text-subtle ${WHOLE_PIXEL_HEIGHT}`}
                   >
-                    <span className="mx-auto line-clamp-2 max-w-[26.5rem]">
+                    <span className="mx-auto line-clamp-2 max-w-[26.5rem] whitespace-pre-line">
                       {empty.description}
                     </span>
                   </p>
@@ -167,10 +160,10 @@ export function PostListing({
         </div>
         {highlights.length > 0 ? (
           <>
-            <hr className="mx-[5px] border-t border-border-default layout:hidden" />
+            <hr className="mx-[5px] -mb-px border-t border-border-default layout:hidden" />
             <div className="layout:col-start-2 layout:row-start-1 layout:self-start layout:pt-[8rem]">
               <nav
-                aria-label={highlightsLabel}
+                aria-label={highlightsLabel || undefined}
                 className="flex flex-col gap-[2rem]"
               >
                 {highlights.map((item, index) => (

@@ -12,6 +12,8 @@ import type { RenderContext } from "./types";
 
 type Ref = number | { id: number } | null | undefined;
 
+export type LabelSegment = { text: string; strong: boolean };
+
 export type PostListingState = "initial" | "search" | "empty";
 
 export type PostListingView = Pick<
@@ -20,7 +22,7 @@ export type PostListingView = Pick<
 > & {
   state: PostListingState;
   resultsLabel: string | null;
-  resultsStrong: string[];
+  resultsSegments: LabelSegment[];
   emptyState: PostListingBlock["emptyState"] | null;
   highlights: PostListingBlock["highlights"];
 };
@@ -37,6 +39,18 @@ function fillTokens(
     text?.replace(/\{(count|query)\}/g, (_, name: string) => values[name]!) ??
     null
   );
+}
+
+export function labelSegments(
+  text: string | null | undefined,
+  values: Record<string, string>,
+): LabelSegment[] {
+  return (text ?? "").split(/(\{(?:count|query)\})/).flatMap((part) => {
+    const token = /^\{(count|query)\}$/.exec(part);
+    return part === ""
+      ? []
+      : [{ text: token ? values[token[1]!]! : part, strong: token !== null }];
+  });
 }
 
 export function postListingView(
@@ -65,7 +79,8 @@ export function postListingView(
     links,
     resultsLabel:
       state === "search" ? fillTokens(block.resultsLabel, values) : null,
-    resultsStrong: state === "search" ? [values.count, query] : [],
+    resultsSegments:
+      state === "search" ? labelSegments(block.resultsLabel, values) : [],
     emptyState:
       state === "empty"
         ? { ...empty, title: fillTokens(empty?.title, values) }

@@ -37,8 +37,13 @@ const oldestFirst = [...listing.items].reverse();
 
 const NEWS = "News & Updates";
 
+const unsized = (post: ListingPost): ListingPost =>
+  typeof post.coverImage === "object" && post.coverImage !== null
+    ? { ...post, coverImage: { ...post.coverImage, sizes: undefined } }
+    : post;
+
 const cards = (posts: ListingPost[]): ListingCard[] =>
-  posts.flatMap((post) => listingCards(post, links, "en"));
+  posts.flatMap((post) => listingCards(unsized(post), links, "en"));
 
 const [featured] = cards([listing.featured]).map((card) => ({
   ...card,
@@ -51,10 +56,12 @@ const highlights = listingHighlights(
   "en",
 ).map((item) => ({ ...item, category: NEWS, date: "Mar 12, 2026" }));
 
-const results: ListingResults = {
-  text: "Showing 1.283 results for “Company”",
-  strong: ["1.283", "“Company”"],
-};
+const results: ListingResults = [
+  { text: "Showing ", strong: false },
+  { text: "1.283", strong: true },
+  { text: " results for ", strong: false },
+  { text: "“Company”", strong: true },
+];
 
 const empty: ListingEmpty = {
   title: "No Results Found for “Company”",

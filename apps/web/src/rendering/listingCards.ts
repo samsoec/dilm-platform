@@ -71,8 +71,16 @@ export function buttonHref(
   button: Button,
   links: Record<string, string>,
 ): string | null {
-  if (button.type === "external") return button.externalUrl || null;
-  if (button.type === "internal") return button.internalPath || null;
+  if (button.type === "external") {
+    return /^https?:\/\//i.test(button.externalUrl ?? "")
+      ? button.externalUrl!
+      : null;
+  }
+  if (button.type === "internal") {
+    return /^\/(?!\/)/.test(button.internalPath ?? "")
+      ? button.internalPath!
+      : null;
+  }
   const reference = button.reference;
   const target = reference?.value as Ref;
   const id = typeof target === "object" ? target?.id : target;
@@ -100,4 +108,16 @@ export function listingHighlights(
         ]
       : [];
   });
+}
+
+export function listingPageHref(
+  path: string,
+  query: string,
+  page: number,
+): string {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (page > 1) params.set("page", String(page));
+  const search = params.toString();
+  return search ? `${path}?${search}` : path;
 }
