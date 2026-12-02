@@ -1,9 +1,15 @@
-import type { ContactInquiryBlock, SiteCompany } from "@dilm/shared-types";
+import type {
+  ContactInquiryBlock,
+  LocationMapBlock,
+  SiteCompany,
+} from "@dilm/shared-types";
 
 import { ContactInquiry } from "@/components/sections/ContactInquiry";
 import type { ContactInquiryFormProps } from "@/components/sections/ContactInquiryForm";
 import { routes } from "@/content/fixtures/duniakimia.en";
 
+import { ContactLocation } from "@/components/sections/ContactLocation";
+import { LOCATION_MAP_FILE } from "./cardImages";
 import type { GalleryEntry } from "./registry";
 
 const route = routes.find((candidate) => candidate.path === "/contact-us");
@@ -77,4 +83,36 @@ export const contactEntries: GalleryEntry[] = [
     frame: "full",
     render: () => <Section initial={initial} />,
   })),
+];
+
+const locationBlock = (
+  route?.layout as { blockType: string }[] | undefined
+)?.find(
+  (candidate) => candidate.blockType === "locationMap",
+) as unknown as LocationMapBlock;
+
+export const contactLocationEntries: GalleryEntry[] = [
+  {
+    id: "contact-us/contact-us/contact-location",
+    frame: "full",
+    render: () => (
+      <ContactLocation
+        block={locationBlock}
+        company={{
+          ...company,
+          profile: {
+            ...company.profile,
+            googleMapsUrl: "https://maps.google.com/?q=dunia+kimia+utama",
+          },
+        }}
+        locale="en"
+        image={{
+          filename: LOCATION_MAP_FILE,
+          alt: "",
+          width: 1280,
+          height: 1280,
+        }}
+      />
+    ),
+  },
 ];

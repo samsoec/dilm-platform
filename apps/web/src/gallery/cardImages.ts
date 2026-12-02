@@ -1,5 +1,7 @@
 export const COMPANY_LOGO_FILE = "card-company-logo.png";
 
+export const LOCATION_MAP_FILE = "contact-location.png";
+
 export const MANAGEMENT_PHOTO_FILE = "card-management-photo.jpg";
 
 export const CERTIFICATE_LAYOUTS = ["desktop", "mobile"] as const;

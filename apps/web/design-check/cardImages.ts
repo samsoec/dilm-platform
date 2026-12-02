@@ -8,6 +8,7 @@ import {
   CERTIFICATE_LAYOUTS,
   CERTIFICATE_REGIONS,
   COMPANY_LOGO_FILE,
+  LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
   certificateFile,
 } from "../src/gallery/cardImages";
@@ -50,6 +51,7 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
   for (const file of Object.values(HERO_IMAGE_FILES)) {
     write(`images/${file}`, file, (buffer) => buffer);
   }
+  write(`images/${LOCATION_MAP_FILE}`, LOCATION_MAP_FILE, (file) => file);
   write(PHOTO_SOURCE, MANAGEMENT_PHOTO_FILE, (file) => file);
 }
 
