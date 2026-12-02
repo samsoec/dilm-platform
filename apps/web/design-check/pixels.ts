@@ -5,6 +5,7 @@ import type { Box } from "./types";
 
 export const MAX_DIFF_RATIO = 0.005;
 const MASK_BLEED = 1;
+const SHADOW_OFFSET_Y = 2;
 
 export function isUndersized(
   baseline: { width: number; height: number },
@@ -18,7 +19,8 @@ export function isUndersized(
 export function baselineRegion(
   baseline: { width: number; height: number },
   box: Box,
-): { margin: number; width: number; height: number } | null {
+  shadowed = false,
+): { margin: number; marginTop: number; width: number; height: number } | null {
   const width = Math.round(box[2]);
   const height = Math.round(box[3]);
   const extraWidth = baseline.width - width;
@@ -28,11 +30,12 @@ export function baselineRegion(
     if (extraWidth % 2 !== 0) return null;
     return {
       margin: extraWidth / 2,
+      marginTop: extraWidth / 2 - (shadowed ? SHADOW_OFFSET_Y : 0),
       width: baseline.width,
       height: baseline.height,
     };
   }
-  return { margin: 0, width, height };
+  return { margin: 0, marginTop: 0, width, height };
 }
 
 export function crop(image: PNG, width: number, height: number): PNG {

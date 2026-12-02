@@ -168,7 +168,11 @@ export async function pixelCheck(
     return refuse(`baseline has not been fetched: ${view.baseline}`);
   }
   const baseline = PNG.sync.read(readFileSync(view.baseline));
-  const region = baselineRegion(baseline, view.box);
+  const region = baselineRegion(
+    baseline,
+    view.box,
+    Boolean(view.rows[0]?.effect),
+  );
   if (!region) {
     const sizes = `baseline is ${baseline.width}x${baseline.height}, box is ${view.box[2]}x${view.box[3]}`;
     return isUndersized(baseline, view.box)
@@ -181,7 +185,7 @@ export async function pixelCheck(
   });
   const clip = {
     x: origin.x - region.margin,
-    y: origin.y - region.margin,
+    y: origin.y - region.marginTop,
     width: region.width,
     height: region.height,
   };
@@ -212,7 +216,7 @@ export async function pixelCheck(
       ? [
           [
             row.box[0] + region.margin,
-            row.box[1] + region.margin,
+            row.box[1] + region.marginTop,
             row.box[2],
             row.box[3],
           ],
