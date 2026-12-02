@@ -197,7 +197,9 @@ describe("catch-all page", () => {
     };
     routes = { "indoacid:en:/live": {} };
     await expect(open("indoacid", ["live"])).resolves.toBeTruthy();
-    expect(reads).toEqual(["route indoacid:en:/live"]);
+    expect(reads.filter((read) => !read.startsWith("layout"))).toEqual([
+      "route indoacid:en:/live",
+    ]);
     await expect(open("indoacid", ["old"])).rejects.toMatchObject(
       digest(";/en/new;308"),
     );

@@ -12,6 +12,7 @@ import { buildMetadata } from "@/seo/metadata";
 import { isLocale } from "@/tenant/locales";
 
 import { BlockList } from "./BlockList";
+import { readShell } from "./readShell";
 import { resolveContent } from "./resolve";
 import type { QueryState } from "./types";
 
@@ -58,9 +59,10 @@ export async function renderContent(
   }
   if (resolution.type === "not-found") notFound();
   const { kind, path, doc, layout, context } = resolution.route;
+  const shell = await readShell(tenant, locale, path, context.alternates);
   const named = doc as { title?: string | null; name?: string | null };
   const page = (
-    <SiteShell>
+    <SiteShell shell={shell}>
       <BlockList
         layout={layout}
         context={{

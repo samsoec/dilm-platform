@@ -132,7 +132,11 @@ describe("readSiteLayout", () => {
         { partOf: { enabled: true, label: "Part of", logo: 7 }, brand: {} },
       ],
       "tenant-settings": [
-        { brand: { logoOnLight: 7, legalName: "PT Liku" }, contactPhone: "1" },
+        {
+          brand: { logoOnLight: 7, legalName: "PT Liku" },
+          contactPhone: "1",
+          waLink: "https://wa.me/1",
+        },
       ],
       media: [{ id: 7, alt: "Logo", filename: "logo.png", uploadedBy: 1 }],
       pages: [
@@ -172,6 +176,7 @@ describe("readSiteLayout", () => {
     expect(layout.brand.logoOnLight).not.toHaveProperty("uploadedBy");
     expect(layout.footer.partOf?.logo?.id).toBe(7);
     expect(layout.brand.phone).toBe("1");
+    expect(layout.brand.waLink).toBe("https://wa.me/1");
     for (const [query] of find.mock.calls) expect(query.depth).toBe(0);
   });
 

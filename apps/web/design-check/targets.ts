@@ -91,6 +91,10 @@ export function selectTargets(
   return { selected: [...selected.values()], unknown };
 }
 
+function deriveFullBleed([x, y, w, h]: Box): Box | null {
+  return x === 0 && w === DESKTOP ? [0, y, DERIVED, h] : null;
+}
+
 export function deriveBox([x, y, w, h]: Box): Box | null {
   if (x === 0 && w === DESKTOP) return [0, y, DERIVED, h];
   if (x >= CONTENT_LEFT && x + w <= CONTENT_RIGHT) return [x - SHIFT, y, w, h];
@@ -106,6 +110,8 @@ function clampToViewport(view: TargetView, width: number): Row[] {
       : row,
   );
 }
+
+const FULL_BLEED_ONLY = ["shell/navbar/"];
 
 export function viewsFor({ target, dir }: LoadedTarget): View[] {
   const views: View[] = [];
@@ -128,7 +134,9 @@ export function viewsFor({ target, dir }: LoadedTarget): View[] {
       box: [0, desktop.box[1], DERIVED, desktop.box[3]],
       rows: clampToViewport(desktop, DESKTOP).map((row) => ({
         ...row,
-        box: deriveBox(row.box),
+        box: FULL_BLEED_ONLY.some((prefix) => target.id.startsWith(prefix))
+          ? deriveFullBleed(row.box)
+          : deriveBox(row.box),
       })),
       baseline: null,
     });

@@ -11,6 +11,7 @@ import { iconEntries } from "./icons";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
 import { popupEntries } from "./popups";
+import { shellEntries } from "./shell";
 
 export type GalleryEntry = {
   id: string;
@@ -31,4 +32,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...formEntries,
   ...mapEntries,
   ...popupEntries,
+  ...shellEntries,
 ];

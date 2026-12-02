@@ -115,6 +115,7 @@ export type SiteBrand = {
   address: string | null;
   phone: string | null;
   email: string | null;
+  waLink: string | null;
   socialLinks: Pick<SocialRow, "platform" | "url">[];
 };
 
@@ -151,6 +152,7 @@ export function emptySiteLayout(): SiteLayoutContent {
       address: null,
       phone: null,
       email: null,
+      waLink: null,
       socialLinks: [],
     },
   };

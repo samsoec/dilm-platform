@@ -327,6 +327,7 @@ function expectedOpacity(rows: View["rows"], index: number): number {
   return rows.slice(0, index).reduce((product, parent) => {
     const wraps =
       parent.opacity !== undefined &&
+      !parent.sibling &&
       WRAPPER_TYPES.has(parent.type) &&
       parent.box !== null &&
       row.box !== null &&

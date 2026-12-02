@@ -85,7 +85,7 @@ describe("company not found page", () => {
       expect(page.querySelector("h1")?.textContent).toBe(title);
       expect(page.textContent).toContain(`${title} description`);
       expect(
-        [...page.querySelectorAll("a")].map((link) => [
+        [...page.querySelectorAll("main a")].map((link) => [
           link.textContent,
           link.getAttribute("href"),
         ]),
@@ -105,7 +105,9 @@ describe("company not found page", () => {
       "Looks Like This Page Is Missing",
     );
     expect(
-      [...page.querySelectorAll("a")].map((link) => link.getAttribute("href")),
+      [...page.querySelectorAll("main a")].map((link) =>
+        link.getAttribute("href"),
+      ),
     ).toEqual(["/en", "/en/contact-us"]);
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("No site-messages document for indoacid"),

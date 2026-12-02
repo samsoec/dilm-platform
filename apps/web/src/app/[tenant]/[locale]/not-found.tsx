@@ -2,6 +2,7 @@ import { TENANT_SLUGS } from "@dilm/shared-types";
 import type { Metadata } from "next";
 import { locale, tenant } from "next/root-params";
 
+import { readShell } from "@/rendering/readShell";
 import { NotFoundBody } from "@/components/NotFoundBody";
 import {
   BUILT_IN_NOT_FOUND,
@@ -18,5 +19,7 @@ export default async function NotFound() {
     slug !== undefined && rawLocale !== undefined && isLocale(rawLocale)
       ? await readNotFoundContent(slug, rawLocale)
       : { message: BUILT_IN_NOT_FOUND, locale: DEFAULT_LOCALE };
-  return <NotFoundBody {...content} />;
+  const shell =
+    slug !== undefined ? await readShell(slug, content.locale, "/") : undefined;
+  return <NotFoundBody {...content} shell={shell} />;
 }
