@@ -1,4 +1,4 @@
-import { IBM_Plex_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Sans, Inter, Plus_Jakarta_Sans } from "next/font/google";
 
 export const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -12,4 +12,11 @@ export const ibmPlexSans = IBM_Plex_Sans({
   weight: ["600"],
   display: "swap",
   variable: "--font-ibm-plex-sans",
+});
+
+export const inter = Inter({
+  subsets: ["latin"],
+  weight: ["600"],
+  display: "swap",
+  variable: "--font-inter-face",
 });
