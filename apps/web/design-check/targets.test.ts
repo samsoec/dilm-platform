@@ -73,6 +73,8 @@ describe("pixels", () => {
     expect(baselineRegion({ width: 34, height: 34 }, [0, 0, 10, 10])).toEqual({
       margin: 12,
       marginTop: 12,
+      width: 34,
+      height: 34,
     });
     expect(
       baselineRegion({ width: 34, height: 34 }, [0, 0, 10, 10], true),
