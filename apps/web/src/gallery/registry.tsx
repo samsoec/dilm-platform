@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { brandEntries } from "./brand";
 import { buttonEntries } from "./buttons";
+import { carouselEntries } from "./carousels";
 import { cardEntries } from "./cards";
 import { catalogCardEntries } from "./catalogCards";
 import { contentCardEntries } from "./contentCards";
@@ -25,6 +26,7 @@ export const galleryEntries: GalleryEntry[] = [
   ...cardEntries,
   ...catalogCardEntries,
   ...contentCardEntries,
+  ...carouselEntries,
   ...formEntries,
   ...mapEntries,
 ];

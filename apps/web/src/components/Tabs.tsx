@@ -53,6 +53,7 @@ export function Tabs({
   selectedId,
   defaultSelectedId,
   onSelect,
+  surface = "subtle",
 }: {
   idBase: string;
   label: string;
@@ -61,6 +62,7 @@ export function Tabs({
   selectedId?: string;
   defaultSelectedId?: string;
   onSelect?: (id: string) => void;
+  surface?: "subtle" | "default";
 }) {
   const [ownId, setOwnId] = useState(defaultSelectedId ?? tabs[0]?.id);
   const selected = selectedId ?? ownId;
@@ -92,9 +94,9 @@ export function Tabs({
       role="tablist"
       aria-label={label}
       aria-orientation={orientation}
-      className={`inline-flex max-w-full gap-xlarge rounded-xxxlarge bg-surface-subtle p-xlarge ${
-        orientation === "vertical" ? "flex-col" : "overflow-x-auto"
-      }`}
+      className={`inline-flex max-w-full gap-xlarge rounded-xxxlarge p-xlarge ${
+        surface === "default" ? "bg-surface-default" : "bg-surface-subtle"
+      } ${orientation === "vertical" ? "flex-col" : "overflow-x-auto"}`}
     >
       {tabs.map((tab, index) => (
         <TabItem

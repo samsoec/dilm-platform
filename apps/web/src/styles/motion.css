@@ -11,6 +11,10 @@
     opacity: 0;
   }
 
+  .crossfade-in {
+    animation: crossfade var(--motion-crossfade-duration) var(--ease-standard);
+  }
+
   [data-reveal-state="shown"] {
     animation: reveal var(--motion-reveal-duration) var(--ease-standard)
       calc(var(--reveal-order, 0) * var(--motion-reveal-stagger)) backwards;
@@ -21,5 +25,11 @@
   from {
     opacity: 0;
     translate: 0 var(--motion-reveal-rise);
+  }
+}
+
+@keyframes crossfade {
+  from {
+    opacity: 0;
   }
 }
