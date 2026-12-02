@@ -1,6 +1,7 @@
 import type { SiteMedia } from "@dilm/shared-types";
 import Image from "next/image";
 
+import { getDictionary } from "@/i18n";
 import { mediaImageProps, type MediaDoc } from "@/images/mediaImage";
 import { siteHref } from "@/rendering/hrefs";
 import type { Locale } from "@/tenant/locales";
@@ -58,6 +59,8 @@ function Neighbour({
   locale: Locale;
 }) {
   const previous = side === "previous";
+  const { nav } = getDictionary(locale);
+  const name = item.label || (previous ? nav.previousPage : nav.nextPage);
   return (
     <div
       className={`flex w-full items-center gap-4xlarge layout:w-[30rem] ${previous ? "" : "ml-auto flex-row-reverse text-right"}`}
@@ -66,7 +69,7 @@ function Neighbour({
         href={item.href}
         locale={locale}
         icon={previous ? ArrowLeftIcon : ArrowRightIcon}
-        label={`${item.label}: ${item.title}`}
+        label={`${name}: ${item.title}`}
       />
       <a
         href={siteHref(locale, item.href)}
@@ -74,21 +77,25 @@ function Neighbour({
         aria-hidden
         className="flex min-w-0 flex-1 flex-col gap-xlarge"
       >
-        <span
-          className={`text-caption-2 text-text-brand ${WHOLE_PIXEL_HEIGHT}`}
-        >
-          {item.label}
-        </span>
+        {item.label ? (
+          <span
+            className={`text-caption-2 text-text-brand ${WHOLE_PIXEL_HEIGHT}`}
+          >
+            {item.label}
+          </span>
+        ) : null}
         <span
           className={`line-clamp-2 text-body-1-bold text-text-default ${WHOLE_PIXEL_HEIGHT}`}
         >
           {item.title}
         </span>
-        <span
-          className={`text-body-3 text-text-subtle opacity-70 ${WHOLE_PIXEL_HEIGHT}`}
-        >
-          {item.date}
-        </span>
+        {item.date ? (
+          <span
+            className={`text-body-3 text-text-subtle opacity-70 ${WHOLE_PIXEL_HEIGHT}`}
+          >
+            {item.date}
+          </span>
+        ) : null}
       </a>
     </div>
   );
@@ -138,7 +145,7 @@ export function PostArticle({
               {groups.map((group, index) => (
                 <section
                   key={index}
-                  className={`flex flex-col gap-xxxlarge layout:gap-5xlarge [&_img]:rounded-xxxlarge ${SETTLED_HEIGHT}`}
+                  className={`flex flex-col gap-xxxlarge layout:gap-5xlarge [&_img]:aspect-[350/233]! [&_img]:rounded-xxxlarge [&_img]:object-cover layout:[&_img]:aspect-[760/507]! ${SETTLED_HEIGHT}`}
                 >
                   {group.media.map((node, at) => (
                     <Block key={`media-${at}`} node={node} />
@@ -197,7 +204,7 @@ export function PostArticle({
           <>
             <hr className="-mb-px border-t border-border-default layout:mb-[calc(5rem-1px)]" />
             <nav
-              aria-label={`${previous?.label ?? ""} ${next?.label ?? ""}`.trim()}
+              aria-label={getDictionary(locale).nav.pagination}
               className="flex flex-col gap-5xlarge layout:flex-row layout:justify-between layout:gap-none"
             >
               {previous ? (

@@ -91,4 +91,20 @@ describe("post detail sections", () => {
     ).toBe("/en/news/post-8");
     expect(screen.queryByRole("link", { name: /Next/ })).toBeNull();
   });
+
+  it("leaves out the category and date when the post has none", () => {
+    const bare = {
+      ...context,
+      record: { title: "Driving Progress" },
+    } as unknown as RenderContext;
+    render(
+      <RecordHeroSection
+        block={{ blockType: "recordHero" } as RecordHeroBlock}
+        context={bare}
+      />,
+    );
+    expect(screen.queryByText("News")).toBeNull();
+    expect(screen.queryByText(/2026/)).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+  });
 });

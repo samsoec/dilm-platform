@@ -80,4 +80,48 @@ describe("PostArticle", () => {
     expect(container.querySelector("hr")).toBeNull();
     expect(container.querySelector("aside")).toBeNull();
   });
+
+  it("falls back to a dictionary name when the labels are empty", () => {
+    render(
+      <PostArticle
+        locale="en"
+        cover={null}
+        body={body}
+        highlightsTitle=""
+        highlights={[]}
+        previous={{ ...item(3), label: "" }}
+        next={{ ...item(4), label: "" }}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: "Previous page: Post 3" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Next page: Post 4" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Pagination" })).toBeTruthy();
+  });
+
+  it("renders the cover image from the media record", () => {
+    const { container } = render(
+      <PostArticle
+        locale="en"
+        cover={{
+          id: 1,
+          alt: "Lead",
+          filename: "lead.jpg",
+          width: 1200,
+          height: 800,
+        }}
+        body={body}
+        highlightsTitle=""
+        highlights={[]}
+        previous={null}
+        next={null}
+      />,
+    );
+    const image = container.querySelector("img");
+    expect(image?.getAttribute("alt")).toBe("Lead");
+    expect(image?.getAttribute("src")).toContain("lead.jpg");
+  });
 });
