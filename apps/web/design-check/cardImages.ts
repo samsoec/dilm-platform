@@ -11,6 +11,7 @@ import {
   LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
   OTHER_CONTACT_LOGO_FILES,
+  POST_BODY_PHOTO_REGIONS,
   PUBLICATION_PHOTO_FILES,
   certificateFile,
 } from "../src/gallery/cardImages";
@@ -93,5 +94,18 @@ export function writeCertificateImages(
         cropPixels(baseline, area),
       );
     }
+  }
+}
+
+export function writePostBodyImages(
+  baselinesDir: string,
+  outDir: string,
+): void {
+  const file = path.join(baselinesDir, "detail--detail-article@1920.png");
+  if (!existsSync(file)) return;
+  mkdirSync(outDir, { recursive: true });
+  const baseline = readFileSync(file);
+  for (const [name, area] of Object.entries(POST_BODY_PHOTO_REGIONS)) {
+    writeFileSync(path.join(outDir, name), cropPixels(baseline, area));
   }
 }

@@ -41,10 +41,18 @@ export function certificateFile(layout: string, region: string): string {
 
 export const PUBLICATION_PHOTO_FILES: Record<string, string> = {
   "publication-featured.jpg": "seed-duniakimia-publication-featured.jpg",
+  "publication-detail-lead.jpg": "seed-duniakimia-publication-detail-lead.jpg",
   ...Object.fromEntries(
     Array.from({ length: 10 }, (_, index) => [
       `publication-card-${index + 1}.jpg`,
       `seed-duniakimia-publication-card-${index + 1}.jpg`,
     ]),
   ),
+};
+
+export const POST_BODY_PHOTO_REGIONS: Record<string, Area> = {
+  "post-cover.png": { x: 360, y: 32, width: 1200, height: 800 },
+  "post-body-1.png": { x: 360, y: 1216, width: 760, height: 507 },
+  "post-body-2.png": { x: 360, y: 2079, width: 760, height: 507 },
+  "post-body-3.png": { x: 360, y: 2941, width: 760, height: 507 },
 };
