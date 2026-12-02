@@ -32,13 +32,20 @@ function Heading({
   level = 3,
   className,
   children,
+  ...rest
 }: {
   level?: CardHeadingLevel;
   className: string;
   children: ReactNode;
+  "data-allow-clip"?: boolean;
+  "data-allow-overlap"?: boolean;
 }) {
   const Tag = `h${level}` as const;
-  return <Tag className={className}>{children}</Tag>;
+  return (
+    <Tag className={className} {...rest}>
+      {children}
+    </Tag>
+  );
 }
 
 export function ArticleCard({
@@ -87,19 +94,83 @@ export function ArticleCard({
       </div>
       <div
         className={`flex flex-col gap-xxxlarge p-4xlarge ${
-          horizontal ? "layout:justify-start layout:pt-[2.1875rem]" : ""
+          horizontal ? "layout:justify-center" : ""
         }`}
       >
         <p className={CATEGORY}>{category}</p>
         <div className="flex flex-col gap-xlarge">
-          <Heading level={headingLevel} className={BODY_TITLE}>
+          <Heading level={headingLevel} data-allow-clip className={BODY_TITLE}>
             {title}
           </Heading>
-          <p className={`line-clamp-2 ${DESCRIPTION} ${SUBTLE}`}>
+          <p
+            data-allow-clip
+            data-allow-overlap
+            className={`line-clamp-2 ${DESCRIPTION} ${SUBTLE}`}
+          >
             {description}
           </p>
         </div>
         <p className={DATE}>{date}</p>
+      </div>
+    </CardLink>
+  );
+}
+
+export function FeaturedArticleCard({
+  photo,
+  category,
+  title,
+  headingLevel,
+  description,
+  date,
+  lifted,
+  href,
+  locale,
+}: LinkProps & {
+  photo: SiteMedia | null;
+  category: string;
+  title: string;
+  description: string;
+  date: string;
+}) {
+  return (
+    <CardLink
+      href={href}
+      locale={locale}
+      lifted={lifted}
+      className={`overflow-hidden bg-surface-default ${BORDERED}`}
+    >
+      <div className="relative aspect-[350/233] w-full overflow-hidden layout:aspect-[760/507]">
+        <CardPhoto
+          photo={photo}
+          fill="bg-deep-blue-500"
+          zoom="lift:scale-[1.098]"
+          sizes="(min-width: 1280px) 760px, 100vw"
+        />
+      </div>
+      <div className="flex flex-col gap-xlarge p-4xlarge layout:mt-[2rem] layout:gap-[1.5rem] layout:px-[1.5rem] layout:pt-none layout:pb-[1.5rem]">
+        <div className="flex flex-col gap-xxxlarge layout:gap-[1.25rem]">
+          <div className="flex items-center justify-between gap-xxxlarge">
+            <p className={`${CATEGORY} layout:text-caption-1`}>{category}</p>
+            <p className={`${DATE} hidden layout:block`}>{date}</p>
+          </div>
+          <Heading
+            level={headingLevel}
+            data-allow-clip
+            data-allow-overlap
+            className={`line-clamp-2 text-body-1-bold text-text-default layout:text-heading-4 lift:text-text-brand ${WHOLE_PIXEL_HEIGHT}`}
+          >
+            {title}
+          </Heading>
+        </div>
+        <p
+          data-allow-clip
+          data-allow-overlap
+          className={`line-clamp-2 ${DESCRIPTION} ${SUBTLE}`}
+        >
+          {description}
+        </p>
+        <p className={`${DATE} mt-[0.5rem] layout:hidden`}>{date}</p>
       </div>
     </CardLink>
   );
@@ -482,7 +553,7 @@ export function RelatedArticleItem({
     >
       <span
         aria-hidden
-        className="w-8xlarge shrink-0 self-start text-heading-4 text-text-disabled"
+        className={`w-8xlarge shrink-0 self-start text-heading-4 text-text-disabled ${WHOLE_PIXEL_HEIGHT}`}
       >
         {String(index).padStart(2, "0")}
       </span>
@@ -492,7 +563,9 @@ export function RelatedArticleItem({
         </p>
         <Heading
           level={headingLevel}
-          className="line-clamp-2 text-body-1-bold text-text-default lift:text-text-action"
+          data-allow-clip
+          data-allow-overlap
+          className={`line-clamp-2 text-body-1-bold text-text-default lift:text-text-action ${WHOLE_PIXEL_HEIGHT}`}
         >
           {title}
         </Heading>

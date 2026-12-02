@@ -20,6 +20,7 @@ export type PostListingView = Pick<
 > & {
   state: PostListingState;
   resultsLabel: string | null;
+  resultsStrong: string[];
   emptyState: PostListingBlock["emptyState"] | null;
   highlights: PostListingBlock["highlights"];
 };
@@ -64,6 +65,7 @@ export function postListingView(
     links,
     resultsLabel:
       state === "search" ? fillTokens(block.resultsLabel, values) : null,
+    resultsStrong: state === "search" ? [values.count, query] : [],
     emptyState:
       state === "empty"
         ? { ...empty, title: fillTokens(empty?.title, values) }
