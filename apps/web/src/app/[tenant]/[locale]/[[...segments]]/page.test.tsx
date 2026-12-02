@@ -137,12 +137,12 @@ describe("catch-all page", () => {
     routes = {
       "*:en:/group-overview": {
         kind: "shared-page",
-        layout: [section("entityContacts")],
+        layout: [section("heroCarousel")],
       },
     };
     for (const tenant of ["indoacid", "duniakimia", "likutelaga"]) {
       const ui = await open(tenant, ["group-overview"]);
-      expect(await blocksOf(ui)).toEqual([["entityContacts", tenant]]);
+      expect(await blocksOf(ui)).toEqual([["heroCarousel", tenant]]);
     }
   });
 

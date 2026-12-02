@@ -10,11 +10,12 @@ import {
   COMPANY_LOGO_FILE,
   LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
+  OTHER_CONTACT_LOGO_FILES,
   certificateFile,
 } from "../src/gallery/cardImages";
 
 const LOGO_SOURCE = "brand/logo-dunia-kimia-light-surface.png";
-const LOGO_CROP = { x: 0.0749, y: 0, width: 0.8467, height: 0.7212 };
+const LOGO_CROP = { x: 0.0749, y: 0, width: 0.8467, height: 0.7312 };
 const PHOTO_SOURCE = "images/management-profile.jpg";
 
 export function cropFraction(png: Buffer, area: typeof LOGO_CROP): Buffer {
@@ -52,6 +53,14 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
     write(`images/${file}`, file, (buffer) => buffer);
   }
   write(`images/${LOCATION_MAP_FILE}`, LOCATION_MAP_FILE, (file) => file);
+  write("brand/logo-indo-acid-contact.png", OTHER_CONTACT_LOGO_FILES[1], (f) =>
+    cropFraction(f, { x: 0, y: 0, width: 1, height: 0.8 }),
+  );
+  write(
+    "brand/logo-liku-telaga-contact.png",
+    OTHER_CONTACT_LOGO_FILES[3],
+    (f) => cropFraction(f, { x: 0.06, y: 0, width: 0.88, height: 0.73 }),
+  );
   write(PHOTO_SOURCE, MANAGEMENT_PHOTO_FILE, (file) => file);
 }
 

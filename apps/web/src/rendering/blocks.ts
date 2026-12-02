@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import { ContactInquirySection } from "./ContactInquirySection";
+import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
 import { PageHeroSection } from "./PageHeroSection";
 import { PostListingSection } from "./PostListingSection";
@@ -32,7 +33,7 @@ export const blockComponents = {
   irDocuments: StubBlock,
   entityMap: StubBlock,
   groupShowcase: StubBlock,
-  entityContacts: StubBlock,
+  entityContacts: EntityContactsSection,
   contactInquiry: ContactInquirySection,
   locationMap: LocationMapSection,
   recordHero: StubBlock,

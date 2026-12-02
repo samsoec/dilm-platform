@@ -5,7 +5,11 @@ import { buttonEntries } from "./buttons";
 import { carouselEntries } from "./carousels";
 import { cardEntries } from "./cards";
 import { catalogCardEntries } from "./catalogCards";
-import { contactEntries, contactLocationEntries } from "./contact";
+import {
+  contactEntitiesEntries,
+  contactEntries,
+  contactLocationEntries,
+} from "./contact";
 import { contentCardEntries } from "./contentCards";
 import { formEntries } from "./forms";
 import { heroEntries } from "./heroes";
@@ -38,4 +42,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...heroEntries,
   ...contactEntries,
   ...contactLocationEntries,
+  ...contactEntitiesEntries,
 ];

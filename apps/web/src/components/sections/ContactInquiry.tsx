@@ -15,7 +15,7 @@ import {
   type ContactInquiryFormProps,
 } from "./ContactInquiryForm";
 
-function telHref(phone: string): string {
+export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }
 

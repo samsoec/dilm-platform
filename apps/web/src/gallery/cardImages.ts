@@ -1,5 +1,10 @@
 export const COMPANY_LOGO_FILE = "card-company-logo.png";
 
+export const OTHER_CONTACT_LOGO_FILES = {
+  1: "contact-logo-indo-acid.png",
+  3: "contact-logo-liku-telaga.png",
+} as const;
+
 export const LOCATION_MAP_FILE = "contact-location.png";
 
 export const MANAGEMENT_PHOTO_FILE = "card-management-photo.jpg";
