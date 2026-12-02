@@ -33,6 +33,22 @@ export const en = {
       youtube: "YouTube",
     },
   },
+  jobs: {
+    search: "Search jobs",
+    department: "Department",
+    location: "Location",
+    jobType: "Job type",
+    allDepartments: "All Department",
+    allLocations: "All Location",
+    allJobTypes: "All Job Type",
+    resultCount: "positions found",
+    types: {
+      "full-time": "Full-time",
+      "part-time": "Part-time",
+      contract: "Contract",
+      internship: "Internship",
+    },
+  },
   errors: {
     genericTitle: "Something went wrong",
     retry: "Try again",

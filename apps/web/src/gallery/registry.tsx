@@ -16,6 +16,7 @@ import { featureGridEntries } from "./featureGrid";
 import { formEntries } from "./forms";
 import { heroEntries } from "./heroes";
 import { iconEntries } from "./icons";
+import { jobListingEntries } from "./jobListing";
 import { listingEntries } from "./listing";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
@@ -51,6 +52,7 @@ export const galleryEntries: GalleryEntry[] = [
   ...notFoundEntries,
   ...articleEntries,
   ...listingEntries,
+  ...jobListingEntries,
   ...postDetailEntries,
   ...featureGridEntries,
 ];
