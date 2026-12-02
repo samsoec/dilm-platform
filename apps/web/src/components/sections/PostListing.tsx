@@ -148,13 +148,17 @@ export function PostListing({
                   ))}
                 </div>
               </div>
-              <Pagination
-                locale={locale}
-                current={page}
-                total={pageCount}
-                hrefForPage={hrefForPage}
-                roomy
-              />
+              {pageCount > 1 ? (
+                <div className="pt-px layout:pt-none">
+                  <Pagination
+                    locale={locale}
+                    current={page}
+                    total={pageCount}
+                    hrefForPage={hrefForPage}
+                    roomy
+                  />
+                </div>
+              ) : null}
             </>
           )}
         </div>
