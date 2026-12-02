@@ -11,6 +11,7 @@ import {
   LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
   OTHER_CONTACT_LOGO_FILES,
+  PUBLICATION_PHOTO_FILES,
   certificateFile,
 } from "../src/gallery/cardImages";
 
@@ -62,6 +63,9 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
     (f) => cropFraction(f, { x: 0.06, y: 0, width: 0.88, height: 0.73 }),
   );
   write(PHOTO_SOURCE, MANAGEMENT_PHOTO_FILE, (file) => file);
+  for (const [source, target] of Object.entries(PUBLICATION_PHOTO_FILES)) {
+    write(`images/${source}`, target, (file) => file);
+  }
 }
 
 export function cropPixels(

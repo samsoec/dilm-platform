@@ -13,7 +13,7 @@ import { savedSites } from "@/content/fixtures";
 import { defaultFixtures, fixtureTransport } from "@/content/transport";
 
 import { PostListingSection } from "./PostListingSection";
-import { loadPostListing, postListingView } from "./postListing";
+import { labelSegments, loadPostListing, postListingView } from "./postListing";
 import { publicationTabs } from "./publicationTabs";
 import type { RenderContext } from "./types";
 
@@ -166,6 +166,72 @@ describe("post listing states", () => {
         }
       }
     }
+  });
+});
+
+describe("results label segments", () => {
+  it("marks only the filled tokens strong", () => {
+    expect(
+      labelSegments("Showing {count} results for “{query}”", {
+        count: "12",
+        query: "re",
+      }),
+    ).toEqual([
+      { text: "Showing ", strong: false },
+      { text: "12", strong: true },
+      { text: " results for “", strong: false },
+      { text: "re", strong: true },
+      { text: "”", strong: false },
+    ]);
+  });
+
+  it("keeps a query equal to the count or to a token as plain text", () => {
+    const segments = labelSegments("{count} for {query}", {
+      count: "12",
+      query: "{count}",
+    });
+    expect(segments.filter((part) => part.strong).map((p) => p.text)).toEqual([
+      "12",
+      "{count}",
+    ]);
+    expect(segments.map((part) => part.text).join("")).toBe("12 for {count}");
+  });
+
+  it("bolds exactly two pieces in the rendered section", async () => {
+    cms.mockResolvedValue(
+      Response.json({
+        data: listing({ query: "re", total: 12, items: [] }),
+      }),
+    );
+    const html = renderToStaticMarkup(
+      await PostListingSection({
+        block,
+        context: context({ query: { q: "re" } }),
+      }),
+    );
+    expect(html.match(/<strong/g)).toHaveLength(2);
+  });
+});
+
+describe("post listing section wiring", () => {
+  it("passes q and page to the read and keeps q in the pager links", async () => {
+    cms.mockClear();
+    cms.mockResolvedValue(
+      Response.json({
+        data: listing({ query: "a b", total: 30, page: 2, pageCount: 3 }),
+      }),
+    );
+    const html = renderToStaticMarkup(
+      await PostListingSection({
+        block,
+        context: context({ query: { q: "a b", page: "2" } }),
+      }),
+    );
+    const asked = String(cms.mock.calls[0]![0]);
+    expect(asked).toContain("q=a%20b");
+    expect(asked).toContain("page=2");
+    expect(html).toContain("/en/publication?q=a+b&amp;page=3");
+    expect(html).toContain('href="/en/publication?q=a+b"');
   });
 });
 

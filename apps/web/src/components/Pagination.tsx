@@ -26,15 +26,20 @@ export function pageSlots(
 
 const LABEL = `w-6xlarge text-center ${WHOLE_PIXEL_HEIGHT}`;
 
-const ITEM =
-  "inline-flex size-7xlarge layout:size-8xlarge items-center justify-center rounded-xlarge text-body-2-bold";
+const ITEM_BASE =
+  "inline-flex items-center justify-center rounded-xlarge text-body-2-bold";
+
+const ITEM = `${ITEM_BASE} size-7xlarge layout:size-8xlarge`;
+
+const ROOMY_ITEM = `${ITEM_BASE} size-8xlarge`;
 
 export function PaginationItem({
   current = false,
+  roomy = false,
   className,
   children,
   ...props
-}: ComponentProps<"a"> & { current?: boolean }) {
+}: ComponentProps<"a"> & { current?: boolean; roomy?: boolean }) {
   const paint = current
     ? "bg-surface-brand-subtle text-text-brand"
     : "text-text-default hover:bg-surface-brand-subtle";
@@ -42,7 +47,13 @@ export function PaginationItem({
     <a
       {...props}
       aria-current={current ? "page" : undefined}
-      className={[ITEM, "transition-interactive", FOCUS_RING, paint, className]
+      className={[
+        roomy ? ROOMY_ITEM : ITEM,
+        "transition-interactive",
+        FOCUS_RING,
+        paint,
+        className,
+      ]
         .filter(Boolean)
         .join(" ")}
     >
@@ -51,16 +62,25 @@ export function PaginationItem({
   );
 }
 
+function mobileSlots(current: number, total: number): (number | typeof GAP)[] {
+  if (total <= 4) return pageSlots(current, total);
+  if (current <= 2) return [1, 2, GAP, total];
+  if (current >= total - 1) return [1, GAP, total - 1, total];
+  return [1, GAP, current, total];
+}
+
 export function Pagination({
   locale,
   current,
   total,
   hrefForPage,
+  roomy = false,
 }: {
   locale: Locale;
   current: number;
   total: number;
   hrefForPage: (page: number) => string;
+  roomy?: boolean;
 }) {
   if (total <= 1) return null;
   const { nav } = getDictionary(locale);
@@ -78,23 +98,26 @@ export function Pagination({
     );
   }
 
-  return (
-    <nav
-      aria-label={nav.pagination}
-      className="flex w-full items-center justify-between gap-medium"
-    >
-      {arrow(current - 1, nav.previousPage, ArrowLeftIcon)}
-      <ol className="flex gap-none layout:gap-xlarge">
-        {pageSlots(current, total).map((slot, index) => (
-          <li key={slot === GAP ? `${GAP}-${index}` : slot}>
+  function list(
+    slots: (number | typeof GAP)[],
+    className: string,
+    size: "default" | "roomy" = "default",
+  ) {
+    return (
+      <ol className={className}>
+        {slots.map((slot, index) => (
+          <li key={slot === GAP ? `${GAP}-${index}` : slot} className="flex">
             {slot === GAP ? (
-              <span className={`${ITEM} text-text-default`}>
+              <span
+                className={`${size === "roomy" ? ROOMY_ITEM : ITEM} text-text-default`}
+              >
                 <span className={LABEL}>...</span>
               </span>
             ) : (
               <PaginationItem
                 href={siteHref(locale, hrefForPage(slot))}
                 current={slot === current}
+                roomy={size === "roomy"}
               >
                 {slot}
               </PaginationItem>
@@ -102,6 +125,27 @@ export function Pagination({
           </li>
         ))}
       </ol>
+    );
+  }
+
+  return (
+    <nav
+      aria-label={nav.pagination}
+      className="flex w-full items-center justify-between gap-medium"
+    >
+      {arrow(current - 1, nav.previousPage, ArrowLeftIcon)}
+      {roomy ? (
+        <>
+          {list(
+            mobileSlots(current, total),
+            "flex gap-xlarge layout:hidden",
+            "roomy",
+          )}
+          {list(pageSlots(current, total), "hidden gap-xlarge layout:flex")}
+        </>
+      ) : (
+        list(pageSlots(current, total), "flex gap-none layout:gap-xlarge")
+      )}
       {arrow(current + 1, nav.nextPage, ArrowRightIcon)}
     </nav>
   );

@@ -15,6 +15,7 @@ import { contentCardEntries } from "./contentCards";
 import { formEntries } from "./forms";
 import { heroEntries } from "./heroes";
 import { iconEntries } from "./icons";
+import { listingEntries } from "./listing";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
 import { notFoundEntries } from "./notFound";
@@ -47,4 +48,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...contactEntitiesEntries,
   ...notFoundEntries,
   ...articleEntries,
+  ...listingEntries,
 ];

@@ -38,3 +38,13 @@ export const CERTIFICATE_REGIONS: Record<
 export function certificateFile(layout: string, region: string): string {
   return `popup-certificate-${layout}-${region}.png`;
 }
+
+export const PUBLICATION_PHOTO_FILES: Record<string, string> = {
+  "publication-featured.jpg": "seed-duniakimia-publication-featured.jpg",
+  ...Object.fromEntries(
+    Array.from({ length: 10 }, (_, index) => [
+      `publication-card-${index + 1}.jpg`,
+      `seed-duniakimia-publication-card-${index + 1}.jpg`,
+    ]),
+  ),
+};
