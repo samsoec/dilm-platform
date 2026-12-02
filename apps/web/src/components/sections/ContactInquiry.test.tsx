@@ -144,8 +144,8 @@ describe("ContactInquiry", () => {
     const busy = screen.getByRole("button", { name: "Sending…" });
     expect((busy as HTMLButtonElement).disabled).toBe(true);
     finish(Response.json({ status: "received" }));
-    const status = await screen.findByRole("status");
-    expect(status.textContent).toContain("Your inquiry has been sent");
+    await screen.findByText(/Your inquiry has been sent/);
+    const status = screen.getByRole("status");
     expect(document.activeElement).toBe(status);
     expect(send).toHaveBeenCalledTimes(1);
     const body = JSON.parse(
@@ -198,6 +198,18 @@ describe("ContactInquiry", () => {
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(false);
+  });
+
+  it("shows the error message when a field has a problem the CMS has no text for", async () => {
+    const send = vi.fn();
+    vi.stubGlobal("fetch", send);
+    view();
+    fill({ ...VALID, fullName: "visit example.com" });
+    submit();
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Something went wrong");
+    expect(alert.className).not.toContain("sr-only");
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("has no axe violations when idle or invalid", async () => {

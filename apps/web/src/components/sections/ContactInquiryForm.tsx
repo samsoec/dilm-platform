@@ -1,7 +1,7 @@
 "use client";
 
 import type { ContactProblems, SiteLocale } from "@dilm/shared-types";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/Button";
 import { ConsentCheckbox } from "@/components/form/Checkbox";
@@ -94,7 +94,10 @@ export function ContactInquiryForm({
   const notice = useRef<HTMLDivElement>(null);
   const announce = useRef(false);
 
-  const errors = inquiryErrors(problems, messages);
+  const errors = useMemo(
+    () => inquiryErrors(problems, messages),
+    [problems, messages],
+  );
   const showErrors = status === "invalid" || status === "error";
   const submitting = status === "submitting";
 
@@ -154,11 +157,11 @@ export function ContactInquiryForm({
     );
   }
 
-  const unmappedError = showErrors && errors.unmapped;
+  const visibleNotice =
+    status === "error" || (status === "invalid" && errors.unmapped);
   const summary = [
     ...INQUIRY_FIELDS.map((name) => errors.fields[name]),
     errors.consent,
-    unmappedError ? errorMessage : undefined,
   ].filter(Boolean);
 
   return (
@@ -223,21 +226,26 @@ export function ContactInquiryForm({
             ) : null
           }
         />
-        {status === "error" ? (
+        {visibleNotice || status === "invalid" ? (
           <div
             ref={notice}
             role="alert"
             tabIndex={-1}
-            className="rounded-xlarge border border-border-error bg-surface-error p-xxxlarge text-body-3 text-text-error outline-none"
+            className={
+              visibleNotice
+                ? "rounded-xlarge border border-border-error bg-surface-error p-xxxlarge text-body-3 text-text-error outline-none"
+                : "sr-only"
+            }
           >
-            {errorMessage}
+            {visibleNotice ? <p>{errorMessage}</p> : null}
+            {status === "invalid" ? (
+              <span className="sr-only">{summary.join(". ")}</span>
+            ) : null}
           </div>
         ) : null}
-        {status === "invalid" ? (
-          <div ref={notice} role="alert" tabIndex={-1} className="sr-only">
-            {summary.join(". ")}
-          </div>
-        ) : null}
+        <div role="status" aria-live="polite" className="sr-only">
+          {submitting ? messages.sending : null}
+        </div>
         <Button
           type="submit"
           disabled={submitting}

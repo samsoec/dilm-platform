@@ -19,6 +19,9 @@ const company = (
   }
 ).companies["2"];
 
+const FIGMA_ADDRESS =
+  "JL. Raya Palembang-Indralaya KM 24, Desa Pulau Semambu,\nKecamatan Indralaya Utara, Kabupaten Ogan Ilir,\nProvinsi Sumatera Selatan, 30862,\nIndonesia";
+
 const FILLED = {
   fullName: "Sari Wijaya",
   company: "PT Contoh Abadi",
@@ -50,7 +53,10 @@ function Section({
   return (
     <ContactInquiry
       block={block}
-      company={company}
+      company={{
+        ...company,
+        brand: { ...company.brand, address: FIGMA_ADDRESS },
+      }}
       locale="en"
       formOverride={{ initial }}
     />

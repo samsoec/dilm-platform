@@ -470,7 +470,7 @@ async function ensureTenantPages(
 }
 
 const SEED_PHONES: Record<TenantSlug, string> = {
-  duniakimia: "+62 711-311-772",
+  duniakimia: "(+62) 711-311-772",
   indoacid: "021-4602203",
   likutelaga: "+62 313-951-670",
 };
