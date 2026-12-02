@@ -813,11 +813,20 @@ export const routes = [
                   children: [
                     {
                       mode: "normal",
-                      text: "Build What's Next With Us",
+                      text: "Build What's Next ",
                       type: "text",
                       style: "",
                       detail: 0,
                       format: 0,
+                      version: 1,
+                    },
+                    {
+                      mode: "normal",
+                      text: "With Us",
+                      type: "text",
+                      style: "",
+                      detail: 0,
+                      format: 2,
                       version: 1,
                     },
                   ],
@@ -1407,11 +1416,20 @@ export const routes = [
                   children: [
                     {
                       mode: "normal",
-                      text: "Let’s Start a Conversation",
+                      text: "Let’s Start a ",
                       type: "text",
                       style: "",
                       detail: 0,
                       format: 0,
+                      version: 1,
+                    },
+                    {
+                      mode: "normal",
+                      text: "Conversation",
+                      type: "text",
+                      style: "",
+                      detail: 0,
+                      format: 2,
                       version: 1,
                     },
                   ],

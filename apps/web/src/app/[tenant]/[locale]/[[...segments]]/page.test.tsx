@@ -120,14 +120,14 @@ describe("catch-all page", () => {
 
   it("gives two tenants their own page on the same path", async () => {
     routes = {
-      "indoacid:en:/about": { layout: [section("pageHero")] },
+      "indoacid:en:/about": { layout: [section("richText")] },
       "likutelaga:en:/about": {
         layout: [section("timeline", { anchorId: "history" })],
       },
     };
     const first = await open("indoacid", ["about"]);
     const second = await open("likutelaga", ["about"]);
-    expect(await blocksOf(first)).toEqual([["pageHero", "indoacid"]]);
+    expect(await blocksOf(first)).toEqual([["richText", "indoacid"]]);
     expect(await blocksOf(second)).toEqual([
       ["timeline #history", "likutelaga"],
     ]);
@@ -224,11 +224,11 @@ describe("catch-all page", () => {
   it("hides a template block out of context, warning only in draft", async () => {
     routes = {
       "indoacid:en:/": {
-        layout: [section("jobDetail"), section("pageHero")],
+        layout: [section("jobDetail"), section("richText")],
       },
     };
     expect(await blocksOf(await open("indoacid"))).toEqual([
-      ["pageHero", "indoacid"],
+      ["richText", "indoacid"],
     ]);
     draft.isEnabled = true;
     vi.stubEnv("PREVIEW_SECRET", "secret");
@@ -237,7 +237,7 @@ describe("catch-all page", () => {
         'Preview only · "Job details" shows on job pages only. Visitors won\'t see anything here. This box appears in preview, never on the live site.',
         null,
       ],
-      ["pageHero", "indoacid"],
+      ["richText", "indoacid"],
     ]);
   });
 
@@ -290,7 +290,7 @@ describe("query twin route", () => {
   });
 
   it("uses the same resolver and renderer", async () => {
-    routes = { "indoacid:en:/publication": { layout: [section("pageHero")] } };
+    routes = { "indoacid:en:/publication": { layout: [section("richText")] } };
     const ui = await twin.default({
       params: Promise.resolve({
         tenant: "indoacid",
@@ -299,6 +299,6 @@ describe("query twin route", () => {
       }),
       searchParams: Promise.resolve({ q: "acid" }),
     });
-    expect(await blocksOf(ui)).toEqual([["pageHero", "indoacid"]]);
+    expect(await blocksOf(ui)).toEqual([["richText", "indoacid"]]);
   });
 });

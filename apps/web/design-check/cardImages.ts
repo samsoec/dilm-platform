@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { PNG } from "pngjs";
 
+import { HERO_IMAGE_FILES } from "../src/gallery/heroImages";
 import {
   CERTIFICATE_LAYOUTS,
   CERTIFICATE_REGIONS,
@@ -46,6 +47,9 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
   write(LOGO_SOURCE, COMPANY_LOGO_FILE, (file) =>
     cropFraction(file, LOGO_CROP),
   );
+  for (const file of Object.values(HERO_IMAGE_FILES)) {
+    write(`images/${file}`, file, (buffer) => buffer);
+  }
   write(PHOTO_SOURCE, MANAGEMENT_PHOTO_FILE, (file) => file);
 }
 

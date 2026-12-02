@@ -7,6 +7,7 @@ import { cardEntries } from "./cards";
 import { catalogCardEntries } from "./catalogCards";
 import { contentCardEntries } from "./contentCards";
 import { formEntries } from "./forms";
+import { heroEntries } from "./heroes";
 import { iconEntries } from "./icons";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
@@ -33,4 +34,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...mapEntries,
   ...popupEntries,
   ...shellEntries,
+  ...heroEntries,
 ];
