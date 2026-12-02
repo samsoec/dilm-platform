@@ -3,8 +3,10 @@ import type { ComponentType } from "react";
 import { ContactInquirySection } from "./ContactInquirySection";
 import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
+import { ArticleHeaderSection } from "./ArticleHeaderSection";
 import { PageHeroSection } from "./PageHeroSection";
 import { PostListingSection } from "./PostListingSection";
+import { RichTextSection } from "./RichTextSection";
 import { StubBlock } from "./StubBlock";
 import type { Block, BlockProps } from "./types";
 
@@ -22,8 +24,8 @@ export const blockComponents = {
   testimonials: StubBlock,
   hotspotIllustration: StubBlock,
   ctaBanner: StubBlock,
-  richText: StubBlock,
-  articleHeader: StubBlock,
+  richText: RichTextSection,
+  articleHeader: ArticleHeaderSection,
   productsSolutionsTabs: StubBlock,
   productShowcase: StubBlock,
   solutionShowcase: StubBlock,

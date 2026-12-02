@@ -2,7 +2,7 @@ import { getDictionary } from "@/i18n";
 import { siteHref } from "@/rendering/hrefs";
 import type { Locale } from "@/tenant/locales";
 
-import { WHOLE_PIXEL_WIDTH } from "./classes";
+import { FOCUS_RING, FOCUS_RING_ON_DARK, WHOLE_PIXEL_WIDTH } from "./classes";
 
 export type Crumb = { label: string; href?: string };
 
@@ -20,13 +20,18 @@ function Tracked({ children }: { children: string }) {
 export function Breadcrumb({
   locale,
   items,
+  tone = "invert",
 }: {
   locale: Locale;
   items: Crumb[];
+  tone?: "invert" | "default";
 }) {
+  const dark = tone === "invert";
   return (
     <nav aria-label={getDictionary(locale).nav.breadcrumb}>
-      <ol className="flex flex-wrap gap-x-xlarge text-caption-1 text-text-invert">
+      <ol
+        className={`flex flex-wrap gap-x-xlarge text-caption-1 ${dark ? "text-text-invert" : "text-text-default"}`}
+      >
         {items.map(({ label, href }, index) => {
           const current = index === items.length - 1;
           return (
@@ -46,7 +51,7 @@ export function Breadcrumb({
               ) : (
                 <a
                   href={siteHref(locale, href)}
-                  className="opacity-70 transition-interactive hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-solid focus-visible:outline-(length:--spacing-small) focus-visible:outline-offset-(--spacing-small) focus-visible:outline-surface-default"
+                  className={`opacity-70 transition-interactive hover:opacity-100 focus-visible:opacity-100 ${dark ? FOCUS_RING_ON_DARK : FOCUS_RING}`}
                 >
                   <Tracked>{label}</Tracked>
                 </a>

@@ -1,0 +1,103 @@
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { Breadcrumb } from "../Breadcrumb";
+import { Block, type LexicalNode } from "./lexical";
+
+const text = (value: string): LexicalNode => ({ type: "text", text: value });
+const cell = (value: string, extra: LexicalNode = {}): LexicalNode => ({
+  type: "tablecell",
+  ...extra,
+  children: [{ type: "paragraph", children: [text(value)] }],
+});
+
+afterEach(cleanup);
+
+const html = (node: LexicalNode) => render(<Block node={node} />).container;
+
+describe("Block", () => {
+  it("renders header cells and spans in a table", () => {
+    const table = html({
+      type: "table",
+      children: [
+        {
+          type: "tablerow",
+          children: [cell("Head", { headerState: 1, colSpan: 2 }), cell("x")],
+        },
+        { type: "tablerow", children: [cell("a", { rowSpan: 2 }), cell("b")] },
+      ],
+    });
+    const th = table.querySelector("th");
+    expect(th?.textContent).toBe("Head");
+    expect(th?.getAttribute("colspan")).toBe("2");
+    expect(table.querySelectorAll("td")).toHaveLength(3);
+    expect(table.querySelector("td[rowspan='2']")?.textContent).toBe("a");
+  });
+
+  it("renders a populated upload and skips an unpopulated one", () => {
+    const media = {
+      filename: "a.jpg",
+      alt: "An image",
+      width: 100,
+      height: 50,
+    };
+    expect(
+      html({ type: "upload", value: media }).querySelector("img"),
+    ).not.toBeNull();
+    expect(html({ type: "upload", value: 7 }).innerHTML).toBe("");
+    expect(html({ type: "upload", value: null }).innerHTML).toBe("");
+  });
+
+  it("renders nothing for an unknown node type", () => {
+    expect(html({ type: "mystery", children: [text("x")] }).innerHTML).toBe("");
+  });
+
+  it("renders nested lists", () => {
+    const list = html({
+      type: "list",
+      listType: "number",
+      children: [
+        {
+          type: "listitem",
+          children: [
+            text("outer"),
+            {
+              type: "list",
+              listType: "bullet",
+              children: [{ type: "listitem", children: [text("inner")] }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(list.querySelector("ol > li > ul > li")?.textContent).toBe("inner");
+  });
+
+  it("refuses protocol-relative links", () => {
+    const link = (url: string) =>
+      html({
+        type: "paragraph",
+        children: [{ type: "link", fields: { url }, children: [text("go")] }],
+      });
+    expect(link("//evil.com").querySelector("a")).toBeNull();
+    expect(link("/about").querySelector("a")?.getAttribute("href")).toBe(
+      "/about",
+    );
+  });
+});
+
+describe("Breadcrumb tone", () => {
+  const items = [{ label: "Home", href: "/" }, { label: "Here" }];
+  it("is inverted by default and dark text on request", () => {
+    const invert = render(<Breadcrumb locale="en" items={items} />).container;
+    expect(invert.querySelector("ol")?.className).toContain("text-text-invert");
+    cleanup();
+    const plain = render(
+      <Breadcrumb locale="en" items={items} tone="default" />,
+    ).container;
+    expect(plain.querySelector("ol")?.className).toContain("text-text-default");
+    expect(plain.querySelector("ol")?.className).not.toContain(
+      "text-text-invert",
+    );
+  });
+});
