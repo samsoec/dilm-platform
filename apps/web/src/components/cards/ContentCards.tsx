@@ -323,18 +323,20 @@ export function CareerOpeningCard({
   location,
   href,
   locale,
+  bordered = false,
 }: Omit<LinkProps, "lifted"> & {
   category: string;
   title: string;
   description: string;
   employment: string;
   location: string;
+  bordered?: boolean;
 }) {
   return (
     <CardLink
       href={href}
       locale={locale}
-      className="bg-surface-default p-4xlarge"
+      className={`bg-surface-default p-4xlarge ${bordered ? BORDERED : ""}`}
     >
       <div className="flex flex-col gap-xxxlarge">
         <p className={CATEGORY}>{category}</p>
