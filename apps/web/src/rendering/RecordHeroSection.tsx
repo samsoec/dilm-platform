@@ -2,6 +2,12 @@ import type { ArticleHeaderBlock, RecordHeroBlock } from "@dilm/shared-types";
 
 import type { Crumb } from "@/components/Breadcrumb";
 import { ArticleHeader } from "@/components/sections/ArticleHeader";
+import {
+  JobHero,
+  jobHeroDate,
+  jobHeroLevel,
+} from "@/components/sections/JobHero";
+import { getDictionary } from "@/i18n";
 
 import { categoryName } from "./listingCards";
 import type { BlockProps } from "./types";
@@ -34,10 +40,56 @@ function plainRoot(
   };
 }
 
-export function RecordHeroSection({
-  block,
-  context,
-}: BlockProps<RecordHeroBlock>) {
+type JobRecord = {
+  title?: string | null;
+  summary?: string | null;
+  department?: string | null;
+  experienceLevel?: string | null;
+  jobType?: string | null;
+  location?: string | null;
+  postedDate?: string | null;
+};
+
+function JobRecordHero({ block, context }: BlockProps<RecordHeroBlock>) {
+  const job = (context.record ?? {}) as JobRecord;
+  const { locale, breadcrumbs } = context;
+  const types: Record<string, string> = getDictionary(locale).jobs.types;
+  const last = block.currentLabel || breadcrumbs[breadcrumbs.length - 1]?.label;
+  const crumbs: Crumb[] = [
+    ...breadcrumbs.slice(0, -1),
+    ...(last ? [{ label: last }] : []),
+  ];
+  const labels = block.metaLabels ?? {};
+  return (
+    <JobHero
+      locale={locale}
+      crumbs={crumbs}
+      data={{
+        title: job.title ?? "",
+        summary: job.summary ?? "",
+        department: job.department ?? "",
+        experience: jobHeroLevel(locale, job.experienceLevel),
+        jobType: job.jobType ? (types[job.jobType] ?? job.jobType) : "",
+        location: job.location ?? "",
+        postedDate: jobHeroDate(locale, job.postedDate),
+      }}
+      labels={{
+        department: labels.department ?? undefined,
+        experience: labels.experience ?? undefined,
+        jobType: labels.jobType ?? undefined,
+        location: labels.location ?? undefined,
+        postedDate: labels.postedDate ?? undefined,
+      }}
+    />
+  );
+}
+
+export function RecordHeroSection(props: BlockProps<RecordHeroBlock>) {
+  if (props.context.recordType === "job") return <JobRecordHero {...props} />;
+  return <PostRecordHero {...props} />;
+}
+
+function PostRecordHero({ block, context }: BlockProps<RecordHeroBlock>) {
   if (context.recordType !== "post") return null;
   const post = (context.record ?? {}) as PostRecord;
   const { locale, publicationPage, breadcrumbs } = context;
