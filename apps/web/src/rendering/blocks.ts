@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import { ContactInquirySection } from "./ContactInquirySection";
+import { FeatureGridSection } from "./FeatureGridSection";
 import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
 import { ArticleHeaderSection } from "./ArticleHeaderSection";
@@ -17,7 +18,7 @@ export const blockComponents = {
   heroCarousel: StubBlock,
   pageHero: PageHeroSection,
   mediaText: StubBlock,
-  featureGrid: StubBlock,
+  featureGrid: FeatureGridSection,
   visionMission: StubBlock,
   timeline: StubBlock,
   certifications: StubBlock,

@@ -5,6 +5,8 @@ export const OTHER_CONTACT_LOGO_FILES = {
   3: "contact-logo-liku-telaga.png",
 } as const;
 
+export const LIFE_AT_PHOTO_FILE = "life-at.jpg";
+
 export const LOCATION_MAP_FILE = "contact-location.png";
 
 export const MANAGEMENT_PHOTO_FILE = "card-management-photo.jpg";

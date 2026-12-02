@@ -8,6 +8,7 @@ import {
   CERTIFICATE_LAYOUTS,
   CERTIFICATE_REGIONS,
   COMPANY_LOGO_FILE,
+  LIFE_AT_PHOTO_FILE,
   LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
   OTHER_CONTACT_LOGO_FILES,
@@ -54,6 +55,7 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
   for (const file of Object.values(HERO_IMAGE_FILES)) {
     write(`images/${file}`, file, (buffer) => buffer);
   }
+  write(`images/${LIFE_AT_PHOTO_FILE}`, LIFE_AT_PHOTO_FILE, (file) => file);
   write(`images/${LOCATION_MAP_FILE}`, LOCATION_MAP_FILE, (file) => file);
   write("brand/logo-indo-acid-contact.png", OTHER_CONTACT_LOGO_FILES[1], (f) =>
     cropFraction(f, { x: 0, y: 0, width: 1, height: 0.8 }),
