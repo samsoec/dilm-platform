@@ -12,6 +12,7 @@ import {
   contactLocationEntries,
 } from "./contact";
 import { contentCardEntries } from "./contentCards";
+import { featureGridEntries } from "./featureGrid";
 import { formEntries } from "./forms";
 import { heroEntries } from "./heroes";
 import { iconEntries } from "./icons";
@@ -51,4 +52,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...articleEntries,
   ...listingEntries,
   ...postDetailEntries,
+  ...featureGridEntries,
 ];
