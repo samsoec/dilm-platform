@@ -55,6 +55,19 @@ describe("targets", () => {
     expect(views[1]!.baseline).toBeNull();
   });
 
+  it("derives only full-bleed navbar boxes at 1512", () => {
+    const views = viewsFor(loaded("shell/navbar/white"));
+    expect(views[1]!.rows.map((row) => row.box)).toEqual([null, null]);
+    const full = loaded("shell/navbar/white");
+    full.target.widths["1920"]!.rows.push({
+      name: "bar",
+      type: "F",
+      box: [0, 0, 1920, 10] as never,
+    });
+    const derived = viewsFor(full)[1]!.rows.map((row) => row.box);
+    expect(derived).toEqual([null, null, [0, 0, 1512, 10]]);
+  });
+
   it("infers hover and focus from the id", () => {
     expect(interactionFor("c/button/default-hover")).toBe("hover");
     expect(interactionFor("c/input/focus")).toBe("focus");

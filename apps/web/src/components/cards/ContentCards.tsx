@@ -82,7 +82,7 @@ export function ArticleCard({
           photo={photo}
           fill="bg-deep-blue-500"
           zoom={zoom}
-          sizes="(min-width: 1024px) 344px, 100vw"
+          sizes="(min-width: 1280px) 344px, 100vw"
         />
       </div>
       <div
@@ -134,7 +134,7 @@ export function NewsSummaryCard({
           photo={photo}
           fill="bg-text-brand"
           zoom="lift:scale-x-120 lift:scale-y-[1.1925]"
-          sizes="(min-width: 1024px) 320px, 100vw"
+          sizes="(min-width: 1280px) 320px, 100vw"
         />
       </div>
       <div className="mt-4xlarge flex flex-col gap-xxxlarge px-4xlarge">
@@ -177,7 +177,7 @@ export function CertificationCard({
         <CardPhoto
           photo={photo}
           fill="bg-deep-blue-500"
-          sizes="(min-width: 1024px) 320px, 100vw"
+          sizes="(min-width: 1280px) 320px, 100vw"
         />
       </div>
       <div className="flex flex-col gap-xxxlarge p-4xlarge">
@@ -335,7 +335,7 @@ export function AwardCard({
           photo={photo}
           fill="bg-[#d9d9d9]"
           still
-          sizes="(min-width: 1024px) 350px, 100vw"
+          sizes="(min-width: 1280px) 350px, 100vw"
         />
       </div>
       <div
@@ -435,7 +435,7 @@ export function ImpactStoryCard({
         photo={photo}
         still
         fill="bg-dark-indigo-500"
-        sizes="(min-width: 1024px) 590px, 100vw"
+        sizes="(min-width: 1280px) 590px, 100vw"
       />
       <div
         aria-hidden
@@ -523,7 +523,7 @@ export function CertificatePreviewCard({
         photo={photo}
         still
         fill="bg-surface-subtle"
-        sizes="(min-width: 1024px) 285px, 100vw"
+        sizes="(min-width: 1280px) 285px, 100vw"
       />
       <div
         aria-hidden

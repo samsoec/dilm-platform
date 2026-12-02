@@ -9,6 +9,7 @@ export type Row = {
   radius?: number;
   effect?: string;
   opacity?: number;
+  sibling?: boolean;
   text?: number;
 };
 

@@ -41,7 +41,7 @@ const SOCIAL_ICONS: Record<string, ComponentType<IconProps>> = {
 
 const BAND_APPEARANCE = {
   ...CMS_BUTTON_APPEARANCE,
-  text: { kind: "tertiary", variant: "invert" },
+  text: { kind: "tertiary", variant: "default" },
 } as const;
 
 type Linked = SiteLink & { label: string; href: string };

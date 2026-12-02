@@ -61,7 +61,8 @@ export function SiteShell({
             brand={shell.layout.brand}
             withBand={showContactBand}
           />
-          {shell.layout.brand.waLink ? (
+          {shell.layout.brand.waLink &&
+          /^https?:\/\//i.test(shell.layout.brand.waLink) ? (
             <div
               data-shell-overlay
               className="fixed bottom-4xlarge right-4xlarge z-40"

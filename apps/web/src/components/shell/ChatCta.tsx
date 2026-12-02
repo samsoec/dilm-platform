@@ -5,6 +5,7 @@ import { FOCUS_RING, WHOLE_PIXEL_WIDTH } from "../classes";
 import { WhatsappIcon } from "../icons";
 
 export function ChatCta({ locale, href }: { locale: Locale; href: string }) {
+  if (!/^https?:\/\//i.test(href)) return null;
   const dictionary = getDictionary(locale);
   return (
     <a
