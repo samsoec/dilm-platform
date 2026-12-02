@@ -68,4 +68,23 @@ describe("PageHero", () => {
     );
     expect(container.querySelector("h1 em")?.textContent).toBe("With Us");
   });
+
+  it("is 436 px tall on desktop", () => {
+    const { container } = render(<PageHero block={block()} />);
+    expect(container.querySelector("section")?.className).toContain(
+      "layout:h-[27.25rem]",
+    );
+  });
+
+  it("aligns left and splits on request", () => {
+    const left = render(<PageHero block={block({ align: "left" })} />);
+    expect(
+      left.container.querySelector("h1")?.parentElement?.className,
+    ).toContain("items-start");
+    cleanup();
+    const split = render(<PageHero block={block({ align: "split" })} />);
+    expect(split.container.querySelector("[data-reveal]")?.className).toContain(
+      "layout:flex-row",
+    );
+  });
 });

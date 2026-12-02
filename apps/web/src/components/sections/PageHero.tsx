@@ -15,7 +15,13 @@ const ALIGN = {
   split: { stack: "items-start text-left", description: "max-w-[34rem]" },
 } as const;
 
-export function PageHero({ block }: { block: PageHeroBlock }) {
+export function PageHero({
+  block,
+  loose = false,
+}: {
+  block: PageHeroBlock;
+  loose?: boolean;
+}) {
   const { heading, backgroundImage } = block;
   const media =
     typeof backgroundImage === "object" ? (backgroundImage as MediaDoc) : null;
@@ -25,7 +31,7 @@ export function PageHero({ block }: { block: PageHeroBlock }) {
   return (
     <section
       data-block="pageHero"
-      className="relative isolate bg-surface-invert px-4xlarge pb-7xlarge pt-11xlarge text-text-invert layout:h-[27.25rem] layout:px-none layout:pb-none layout:pt-[11.25rem]"
+      className={`relative isolate bg-surface-invert px-4xlarge ${loose ? "pb-7xlarge" : "pb-6xlarge"} pt-11xlarge text-text-invert layout:h-[27.25rem] layout:px-none layout:pb-none layout:pt-[11.25rem]`}
     >
       {media !== null && src !== null ? (
         <Image

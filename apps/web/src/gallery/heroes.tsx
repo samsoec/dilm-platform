@@ -29,10 +29,16 @@ function heroOf(
   };
 }
 
-function WithHeader({ block }: { block: PageHeroBlock }) {
+function WithHeader({
+  block,
+  loose = false,
+}: {
+  block: PageHeroBlock;
+  loose?: boolean;
+}) {
   return (
     <div className="relative">
-      <PageHero block={block} />
+      <PageHero block={block} loose={loose} />
       <div className="hidden min-[90rem]:contents">
         <GalleryHeader variant="transparent" />
       </div>
@@ -46,6 +52,7 @@ export const heroEntries: GalleryEntry[] = [
     frame: "full",
     render: () => (
       <WithHeader
+        loose
         block={heroOf("/contact-us", HERO_IMAGE_FILES["contact-us"])}
       />
     ),
