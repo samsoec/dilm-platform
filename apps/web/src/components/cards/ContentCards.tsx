@@ -133,7 +133,7 @@ export function NewsSummaryCard({
         <CardPhoto
           photo={photo}
           fill="bg-text-brand"
-          zoom="lift:scale-120"
+          zoom="lift:scale-x-120 lift:scale-y-[1.1925]"
           sizes="(min-width: 1024px) 320px, 100vw"
         />
       </div>
