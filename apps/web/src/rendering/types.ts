@@ -19,6 +19,8 @@ export type RenderContext = {
   links: SiteRoute["context"]["links"];
   breadcrumbs: SiteRoute["context"]["breadcrumbs"];
   publicationPage: SiteRoute["context"]["publicationPage"];
+  companies: SiteRoute["context"]["companies"];
+  currentCompanyId: SiteRoute["context"]["currentCompanyId"];
   query?: QueryState;
   draft: boolean;
 };

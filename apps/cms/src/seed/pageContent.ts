@@ -1396,12 +1396,20 @@ export function contactLayout(ctx: SeedContext): PageBlock[] {
     ),
     {
       blockType: "contactInquiry",
-      heading: head(
-        "GET IN TOUCH",
-        "Connect With Our Team",
-        "Find the contact details for our office and business teams below. For product inquiries and commercial requests, please contact our sales team directly.",
-        "left",
-      ),
+      heading: {
+        ...head(
+          "GET IN TOUCH",
+          undefined,
+          "Find the contact details for our office and business teams below. For product inquiries and commercial requests, please contact our sales team directly.",
+          "left",
+        ),
+        title: lexical([
+          paragraph([
+            text("Connect With "),
+            { ...text("Our Team"), format: 2 },
+          ]),
+        ]),
+      },
       form: {
         eyebrow: "SEND AN INQUIRY",
         title: "Tell Us What You Need",

@@ -52,6 +52,8 @@ const context = (more: Partial<RenderContext> = {}): RenderContext => ({
   links: {},
   breadcrumbs: [],
   publicationPage: { label: "Publication", href: "/publication" },
+  companies: {},
+  currentCompanyId: null,
   draft: false,
   ...more,
 });
