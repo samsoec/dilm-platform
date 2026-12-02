@@ -35,6 +35,22 @@ export const id = {
       youtube: "YouTube",
     },
   },
+  jobs: {
+    search: "Cari lowongan",
+    department: "Departemen",
+    location: "Lokasi",
+    jobType: "Tipe pekerjaan",
+    allDepartments: "Semua Departemen",
+    allLocations: "Semua Lokasi",
+    allJobTypes: "Semua Tipe Pekerjaan",
+    resultCount: "posisi ditemukan",
+    types: {
+      "full-time": "Penuh waktu",
+      "part-time": "Paruh waktu",
+      contract: "Kontrak",
+      internship: "Magang",
+    },
+  },
   errors: {
     genericTitle: "Terjadi kesalahan",
     retry: "Coba lagi",

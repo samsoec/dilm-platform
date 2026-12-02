@@ -462,7 +462,7 @@ export function CareerOpeningCard({
         <div className="flex flex-col gap-xlarge">
           <Heading
             level={headingLevel}
-            className="text-heading-6 text-text-default"
+            className={`text-heading-6 text-text-default ${WHOLE_PIXEL_HEIGHT}`}
           >
             {title}
           </Heading>
