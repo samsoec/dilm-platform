@@ -1467,11 +1467,20 @@ export const routes = [
                   children: [
                     {
                       mode: "normal",
-                      text: "Connect With Our Team",
+                      text: "Connect With ",
                       type: "text",
                       style: "",
                       detail: 0,
                       format: 0,
+                      version: 1,
+                    },
+                    {
+                      mode: "normal",
+                      text: "Our Team",
+                      type: "text",
+                      style: "",
+                      detail: 0,
+                      format: 2,
                       version: 1,
                     },
                   ],
