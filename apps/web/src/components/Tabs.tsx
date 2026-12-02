@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { FOCUS_RING, WHOLE_PIXEL_HEIGHT, WHOLE_PIXEL_WIDTH } from "./classes";
+import { tabItemClasses, WHOLE_PIXEL_WIDTH } from "./classes";
 import { tabId, tabPanelProps } from "./tabIds";
 
 export type TabItemProps = ComponentProps<"button"> & {
@@ -21,15 +21,8 @@ export function TabItem({
   children,
   ...props
 }: TabItemProps) {
-  const paint = selected
-    ? "bg-surface-brand text-text-invert"
-    : "text-text-default hover:bg-surface-brand-subtle";
   return (
-    <button
-      type="button"
-      {...props}
-      className={`inline-flex shrink-0 cursor-pointer items-center gap-xlarge rounded-xlarge px-xxxlarge py-xlarge text-body-2-bold whitespace-nowrap transition-interactive ${WHOLE_PIXEL_HEIGHT} ${FOCUS_RING} ${paint}`}
-    >
+    <button type="button" {...props} className={tabItemClasses(selected)}>
       {icon}
       <span className={WHOLE_PIXEL_WIDTH}>{children}</span>
     </button>

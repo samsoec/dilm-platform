@@ -6,6 +6,7 @@ import { LocationMapSection } from "./LocationMapSection";
 import { ArticleHeaderSection } from "./ArticleHeaderSection";
 import { PageHeroSection } from "./PageHeroSection";
 import { PostListingSection } from "./PostListingSection";
+import { PublicationHeroSection } from "./PublicationHeroSection";
 import { RichTextSection } from "./RichTextSection";
 import { StubBlock } from "./StubBlock";
 import type { Block, BlockProps } from "./types";
@@ -46,7 +47,7 @@ export const blockComponents = {
   solutionApplications: StubBlock,
   jobDetail: StubBlock,
   postArticle: StubBlock,
-  publicationHero: StubBlock,
+  publicationHero: PublicationHeroSection,
   postListing: PostListingSection,
 } satisfies {
   [K in Block["blockType"]]: ComponentType<
