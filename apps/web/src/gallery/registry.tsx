@@ -4,6 +4,7 @@ import { brandEntries } from "./brand";
 import { buttonEntries } from "./buttons";
 import { cardEntries } from "./cards";
 import { catalogCardEntries } from "./catalogCards";
+import { contentCardEntries } from "./contentCards";
 import { formEntries } from "./forms";
 import { iconEntries } from "./icons";
 import { mapEntries } from "./maps";
@@ -23,6 +24,7 @@ export const galleryEntries: GalleryEntry[] = [
   ...navigationEntries,
   ...cardEntries,
   ...catalogCardEntries,
+  ...contentCardEntries,
   ...formEntries,
   ...mapEntries,
 ];
