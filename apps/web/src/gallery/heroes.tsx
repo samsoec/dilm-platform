@@ -1,6 +1,7 @@
-import type { PageHeroBlock } from "@dilm/shared-types";
+import type { PageHeroBlock, PublicationHeroBlock } from "@dilm/shared-types";
 
 import { PageHero } from "@/components/sections/PageHero";
+import { PublicationHero } from "@/components/sections/PublicationHero";
 import { routes } from "@/content/fixtures/duniakimia.en";
 
 import { HERO_IMAGE_FILES } from "./heroImages";
@@ -46,6 +47,53 @@ function WithHeader({
   );
 }
 
+const publicationRoute = routes.find(
+  (candidate) => candidate.path === "/publication",
+);
+
+function publicationHero(): PublicationHeroBlock {
+  const block = (
+    publicationRoute?.layout as { blockType: string }[] | undefined
+  )?.find((candidate) => candidate.blockType === "publicationHero");
+  if (!block) throw new Error("no publicationHero on /publication");
+  const hero = block as unknown as PublicationHeroBlock;
+  return {
+    ...hero,
+    backgroundImage: {
+      ...(hero.backgroundImage as object),
+      filename: HERO_IMAGE_FILES.publication,
+      sizes: null,
+      width: 1920,
+      height: 624,
+    } as unknown as PublicationHeroBlock["backgroundImage"],
+  };
+}
+
+function PublicationWithHeader({ query }: { query?: string }) {
+  const block = publicationHero();
+  const tabs = [
+    { label: block.allLabel ?? "", href: "/publication", active: true },
+    ...(block.categories ?? []).flatMap((category) =>
+      typeof category === "object"
+        ? [{ label: category.name ?? "", href: "#", active: false }]
+        : [],
+    ),
+  ];
+  return (
+    <div className="relative">
+      <PublicationHero
+        block={block}
+        tabs={tabs}
+        searchAction="/publication"
+        {...(query ? { query } : {})}
+      />
+      <div className="hidden min-[90rem]:contents">
+        <GalleryHeader variant="transparent" />
+      </div>
+    </div>
+  );
+}
+
 export const heroEntries: GalleryEntry[] = [
   {
     id: "contact-us/contact-us/hero",
@@ -62,6 +110,25 @@ export const heroEntries: GalleryEntry[] = [
     frame: "full",
     render: () => (
       <WithHeader block={heroOf("/career", HERO_IMAGE_FILES.career)} />
+    ),
+  },
+  {
+    id: "publication/list/hero",
+    frame: "full",
+    render: () => <PublicationWithHeader />,
+  },
+  {
+    id: "publication/search-results/hero",
+    frame: "full",
+    render: () => (
+      <PublicationWithHeader query="Search stories, insights, and company updates" />
+    ),
+  },
+  {
+    id: "publication/search-no-results/hero",
+    frame: "full",
+    render: () => (
+      <PublicationWithHeader query="Search stories, insights, and company updates" />
     ),
   },
 ];
