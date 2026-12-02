@@ -168,7 +168,11 @@ export async function pixelCheck(
     return refuse(`baseline has not been fetched: ${view.baseline}`);
   }
   const baseline = PNG.sync.read(readFileSync(view.baseline));
-  const region = baselineRegion(baseline, view.box);
+  const region = baselineRegion(
+    baseline,
+    view.box,
+    Boolean(view.rows[0]?.effect),
+  );
   if (!region) {
     const sizes = `baseline is ${baseline.width}x${baseline.height}, box is ${view.box[2]}x${view.box[3]}`;
     return isUndersized(baseline, view.box)

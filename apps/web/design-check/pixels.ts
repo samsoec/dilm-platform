@@ -19,6 +19,7 @@ export function isUndersized(
 export function baselineRegion(
   baseline: { width: number; height: number },
   box: Box,
+  shadowed = false,
 ): { margin: number; marginTop: number; width: number; height: number } | null {
   const width = Math.round(box[2]);
   const height = Math.round(box[3]);
@@ -29,7 +30,7 @@ export function baselineRegion(
     if (extraWidth % 2 !== 0) return null;
     return {
       margin: extraWidth / 2,
-      marginTop: extraWidth / 2 - SHADOW_OFFSET_Y,
+      marginTop: extraWidth / 2 - (shadowed ? SHADOW_OFFSET_Y : 0),
       width: baseline.width,
       height: baseline.height,
     };
