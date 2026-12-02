@@ -119,6 +119,20 @@ export const contentCardEntries: GalleryEntry[] = [
     />,
   ),
   entry(
+    "components/card/insight/default",
+    "w-[24.125rem]",
+    <CareerOpeningCard
+      bordered
+      href="/careers/process-engineer"
+      locale="en"
+      category="Engineering"
+      title="Process Engineer"
+      description="Support our operations and contribute to continuous improvements across our production processes."
+      employment="Full-time"
+      location="Jakarta, Indonesia"
+    />,
+  ),
+  entry(
     "components/card/impact-story/default",
     "w-[36.875rem]",
     <ImpactStoryCard
