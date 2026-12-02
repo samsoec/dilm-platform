@@ -19,6 +19,8 @@ const company = (
   }
 ).companies["2"];
 
+const FIGMA_PHONE = "(+62) 711-311-772";
+
 const FIGMA_ADDRESS =
   "JL. Raya Palembang-Indralaya KM 24, Desa Pulau Semambu,\nKecamatan Indralaya Utara, Kabupaten Ogan Ilir,\nProvinsi Sumatera Selatan, 30862,\nIndonesia";
 
@@ -56,6 +58,7 @@ function Section({
       company={{
         ...company,
         brand: { ...company.brand, address: FIGMA_ADDRESS },
+        contact: { ...company.contact, phone: FIGMA_PHONE },
       }}
       locale="en"
       formOverride={{ initial }}

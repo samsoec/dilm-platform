@@ -1667,7 +1667,7 @@ export const routes = [
           },
           contact: {
             email: "product-area.dku@dilmgroup.com",
-            phone: "(+62) 711-311-772",
+            phone: "+62 711-311-772",
             waLink: null,
           },
           profile: {
