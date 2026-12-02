@@ -39,15 +39,21 @@ export function CardPhoto({
   sizes,
   className = "absolute inset-[0]",
   fill = "",
+  still = false,
+  zoom = ACTIVE,
 }: {
   photo: SiteMedia | null;
   sizes: string;
   className?: string;
   fill?: string;
+  still?: boolean;
+  zoom?: string;
 }) {
   const src = photo === null ? null : mediaSrc(photo);
   return (
-    <div className={`${className} ${fill} transition-interactive ${ACTIVE}`}>
+    <div
+      className={`${className} ${fill} transition-interactive ${still ? "" : zoom}`}
+    >
       {photo !== null && src !== null ? (
         <Image
           src={src}
