@@ -41,6 +41,7 @@ export const en = {
     allDepartments: "All Department",
     allLocations: "All Location",
     allJobTypes: "All Job Type",
+    upload: "Upload File",
     resultCount: "positions found",
     experience: {
       entry: "Entry level",

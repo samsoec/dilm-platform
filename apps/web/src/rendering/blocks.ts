@@ -5,6 +5,7 @@ import { FeatureGridSection } from "./FeatureGridSection";
 import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
 import { ArticleHeaderSection } from "./ArticleHeaderSection";
+import { JobDetailSection } from "./JobDetailSection";
 import { JobListingSection } from "./JobListingSection";
 import { PageHeroSection } from "./PageHeroSection";
 import { PostArticleSection } from "./PostArticleSection";
@@ -49,7 +50,7 @@ export const blockComponents = {
   productApplications: StubBlock,
   solutionImpact: StubBlock,
   solutionApplications: StubBlock,
-  jobDetail: StubBlock,
+  jobDetail: JobDetailSection,
   postArticle: PostArticleSection,
   publicationHero: PublicationHeroSection,
   postListing: PostListingSection,

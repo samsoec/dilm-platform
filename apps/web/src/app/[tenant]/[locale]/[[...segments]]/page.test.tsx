@@ -224,7 +224,7 @@ describe("catch-all page", () => {
   it("hides a template block out of context, warning only in draft", async () => {
     routes = {
       "indoacid:en:/": {
-        layout: [section("jobDetail"), section("heroCarousel")],
+        layout: [section("productOverview"), section("heroCarousel")],
       },
     };
     expect(await blocksOf(await open("indoacid"))).toEqual([
@@ -234,7 +234,7 @@ describe("catch-all page", () => {
     vi.stubEnv("PREVIEW_SECRET", "secret");
     expect(await blocksOf(await open("indoacid"))).toEqual([
       [
-        'Preview only · "Job details" shows on job pages only. Visitors won\'t see anything here. This box appears in preview, never on the live site.',
+        'Preview only · "Product overview" shows on product pages only. Visitors won\'t see anything here. This box appears in preview, never on the live site.',
         null,
       ],
       ["heroCarousel", "indoacid"],
@@ -244,13 +244,13 @@ describe("catch-all page", () => {
   it("renders a template block when its record is in context", async () => {
     routes = {
       "indoacid:en:/career/x": {
-        kind: "job",
-        recordType: "job",
-        layout: [section("jobDetail")],
+        kind: "product",
+        recordType: "product",
+        layout: [section("productOverview")],
       },
     };
     const ui = await open("indoacid", ["career", "x"]);
-    expect(await blocksOf(ui)).toEqual([["jobDetail", "indoacid"]]);
+    expect(await blocksOf(ui)).toEqual([["productOverview", "indoacid"]]);
   });
 });
 
