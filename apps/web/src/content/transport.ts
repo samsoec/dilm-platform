@@ -53,7 +53,7 @@ function routeFixtures(scope: SiteScope): [string, unknown][] {
     path: "/",
     kind: "shared-page",
     doc: { id: 1, title: "Home", path: "/" },
-    layout: [{ id: "contacts", blockType: "entityContacts" }],
+    layout: [{ id: "contacts", blockType: "heroCarousel" }],
     context: {
       recordType: null,
       links: {},
