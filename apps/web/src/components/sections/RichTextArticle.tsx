@@ -1,11 +1,19 @@
 import type { RichTextBlock } from "@dilm/shared-types";
 
+import { getDictionary } from "@/i18n";
+import type { Locale } from "@/tenant/locales";
+
+import {
+  Block,
+  plainText,
+  rootChildren,
+  type LexicalNode,
+} from "../article/lexical";
+import { TableOfContents, type TocItem } from "../article/TableOfContents";
 import { WHOLE_PIXEL_HEIGHT } from "../classes";
+import { RichHeading } from "../shell/RichHeading";
 
 const SETTLED_HEIGHT = "h-[calc-size(auto,round(up,size-0.1px,1px))]";
-import { Block, rootChildren, type LexicalNode } from "../article/lexical";
-import { TableOfContents, type TocItem } from "../article/TableOfContents";
-import { RichHeading } from "../shell/RichHeading";
 
 type Group = { heading: LexicalNode | null; nodes: LexicalNode[] };
 
@@ -38,22 +46,28 @@ export function tocItems(block: RichTextBlock): TocItem[] {
 }
 
 function headingText(node: LexicalNode): string {
-  return (node.children ?? []).map((child) => child.text ?? "").join("");
+  return plainText(node).trim();
 }
 
-export function RichTextArticle({ block }: { block: RichTextBlock }) {
+export function RichTextArticle({
+  block,
+  locale = "en",
+}: {
+  block: RichTextBlock;
+  locale?: Locale;
+}) {
   const items = tocItems(block);
   const groups = groupBySection(rootChildren(block.body));
   if (groups.length === 0) return null;
   const anchors = new Map<number, string>();
-  let h2 = 0;
+  let next = 0;
   groups.forEach((group, index) => {
     if (!group.heading) return;
-    const entry = items[h2];
-    if (entry && entry.text === headingText(group.heading).trim()) {
-      anchors.set(index, entry.anchor);
-    }
-    h2 += 1;
+    const text = headingText(group.heading);
+    if (text === "") return;
+    const entry = items[next];
+    if (entry && entry.text === text) anchors.set(index, entry.anchor);
+    next += 1;
   });
   const { eyebrow, title, description } = block.heading;
   return (
@@ -118,7 +132,11 @@ export function RichTextArticle({ block }: { block: RichTextBlock }) {
         </div>
         {items.length > 0 ? (
           <aside className="hidden w-[22.5rem] shrink-0 self-start pt-[8rem] layout:sticky layout:top-none layout:block">
-            <TableOfContents title={block.tocTitle} items={items} />
+            <TableOfContents
+              title={block.tocTitle}
+              label={getDictionary(locale).nav.onThisPage}
+              items={items}
+            />
           </aside>
         ) : null}
       </div>

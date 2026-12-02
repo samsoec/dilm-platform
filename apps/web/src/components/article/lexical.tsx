@@ -22,7 +22,7 @@ const ITALIC = 2;
 
 export const BODY_CLASS = "text-body-2 text-text-subtle";
 
-const SAFE_HREF = /^(https?:|mailto:|tel:|\/|#)/i;
+const SAFE_HREF = /^(https?:|mailto:|tel:|\/(?!\/)|#)/i;
 
 export function rootChildren(body: unknown): LexicalNode[] {
   const root = (body as { root?: LexicalNode } | null | undefined)?.root;

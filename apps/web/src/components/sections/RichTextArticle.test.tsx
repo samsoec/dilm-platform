@@ -92,6 +92,43 @@ describe("RichTextArticle", () => {
     expect(links[0]!.hasAttribute("aria-current")).toBe(false);
   });
 
+  it("keeps anchors in step past an empty H2 and an H2 with a link", () => {
+    const linked = {
+      type: "heading",
+      tag: "h2",
+      children: [
+        text("2. "),
+        { type: "link", fields: { url: "/x" }, children: [text("Two")] },
+      ],
+    };
+    const tricky = {
+      ...block,
+      body: {
+        root: {
+          type: "root",
+          children: [h2("1. One"), h2("  "), linked, h2("3. Three")],
+        },
+      },
+      tocAnchors: JSON.stringify([
+        { text: "1. One", anchor: "1-one" },
+        { text: "2. Two", anchor: "2-two" },
+        { text: "3. Three", anchor: "3-three" },
+      ]),
+    } as unknown as RichTextBlock;
+    const { container } = render(<RichTextArticle block={tricky} />);
+    expect(container.querySelector("h2#2-two")?.textContent).toBe("2. Two");
+    expect(container.querySelector("h2#3-three")).not.toBeNull();
+  });
+
+  it("names the table of contents when it has no title", () => {
+    const { container } = render(
+      <RichTextArticle block={{ ...block, tocTitle: null }} />,
+    );
+    expect(container.querySelector("nav")?.getAttribute("aria-label")).toBe(
+      "On this page",
+    );
+  });
+
   it("renders nothing for an empty body", () => {
     const { container } = render(
       <RichTextArticle

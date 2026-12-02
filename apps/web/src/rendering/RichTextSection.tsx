@@ -4,6 +4,6 @@ import { RichTextArticle } from "@/components/sections/RichTextArticle";
 
 import type { BlockProps } from "./types";
 
-export function RichTextSection({ block }: BlockProps<RichTextBlock>) {
-  return <RichTextArticle block={block} />;
+export function RichTextSection({ block, context }: BlockProps<RichTextBlock>) {
+  return <RichTextArticle block={block} locale={context.locale} />;
 }

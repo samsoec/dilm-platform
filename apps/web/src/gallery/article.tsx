@@ -24,9 +24,9 @@ export const articleEntries: GalleryEntry[] = [
     frame: "full",
     render: () => (
       <ArticleHeader
-        block={{ ...header, metaLabel: "News & Updates" }}
+        block={{ ...header, metaLabel: "Terms & Conditions" }}
         locale="en"
-        crumbs={[{ label: "Detail PRoduct" }]}
+        crumbs={[{ label: "Others" }]}
       />
     ),
   },

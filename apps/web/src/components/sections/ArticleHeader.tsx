@@ -4,7 +4,7 @@ import { formatDate } from "@/i18n";
 import type { Locale } from "@/tenant/locales";
 
 import { Breadcrumb, type Crumb } from "../Breadcrumb";
-import { WHOLE_PIXEL_HEIGHT } from "../classes";
+import { WHOLE_PIXEL_HEIGHT, WHOLE_PIXEL_WIDTH } from "../classes";
 import { RichHeading } from "../shell/RichHeading";
 
 export function ArticleHeader({
@@ -64,8 +64,11 @@ export function ArticleHeader({
         {metaLabel || dated ? (
           <div className="flex items-center justify-between gap-xxxlarge">
             {metaLabel ? (
-              <p className={`text-caption-1 uppercase text-text-brand ${tall}`}>
-                {metaLabel}
+              <p
+                data-allow-clip
+                className={`max-w-full overflow-hidden text-caption-1 uppercase text-text-brand ${tall} ${WHOLE_PIXEL_WIDTH}`}
+              >
+                <span className="mr-negative-small block">{metaLabel}</span>
               </p>
             ) : null}
             {dated ? (

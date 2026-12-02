@@ -20,9 +20,11 @@ function currentAnchor(anchors: string[]): string | null {
 
 export function TableOfContents({
   title,
+  label,
   items,
 }: {
   title?: string | null;
+  label: string;
   items: TocItem[];
 }) {
   const [active, setActive] = useState<string | null>(items[0]?.anchor ?? null);
@@ -42,7 +44,7 @@ export function TableOfContents({
   if (items.length === 0) return null;
   return (
     <nav
-      aria-label={title || undefined}
+      aria-label={title || label}
       data-slot="table-of-contents"
       className="flex flex-col gap-6xlarge"
     >
