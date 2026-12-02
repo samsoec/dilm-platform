@@ -101,7 +101,7 @@ function hrefs(container: HTMLElement, label: string) {
 beforeEach(() => {
   draft.isEnabled = false;
   kind = "page";
-  layout = [{ id: "draft", blockType: "pageHero" }];
+  layout = [{ id: "draft", blockType: "richText" }];
   requests = [];
   vi.stubEnv("CMS_URL", "https://cms.example");
   vi.stubEnv("PREVIEW_SECRET", secret);
@@ -200,7 +200,7 @@ describe("draft rendering", () => {
     expect(preview.container.textContent).toContain("DRAFT PREVIEW");
     expect(preview.container.textContent).toContain("Draft title");
     expect(preview.container.querySelector("main")!.textContent).toBe(
-      "pageHero",
+      "richText",
     );
     const read = requests.find(({ url }) => url.searchParams.has("draft"))!;
     expect(read.token).toBeTruthy();

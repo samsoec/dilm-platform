@@ -1,12 +1,13 @@
 import type { ComponentType } from "react";
 
+import { PageHeroSection } from "./PageHeroSection";
 import { PostListingSection } from "./PostListingSection";
 import { StubBlock } from "./StubBlock";
 import type { Block, BlockProps } from "./types";
 
 export const blockComponents = {
   heroCarousel: StubBlock,
-  pageHero: StubBlock,
+  pageHero: PageHeroSection,
   mediaText: StubBlock,
   featureGrid: StubBlock,
   visionMission: StubBlock,

@@ -118,6 +118,17 @@ const footer: SiteFooterContent = {
   copyright: "Copyright © {year} {legalName}. All Right Reserved",
 };
 
+export const GalleryHeader = ({ variant }: { variant: HeaderVariant }) => (
+  <SiteHeader
+    tenant="duniakimia"
+    locale="en"
+    path="/"
+    header={header}
+    brand={brand}
+    variant={variant}
+  />
+);
+
 const headerEntry = (variant: HeaderVariant): GalleryEntry => ({
   id: `shell/navbar/${variant}`,
   frame: "full",
