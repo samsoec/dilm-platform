@@ -51,7 +51,7 @@ async function cms(input: string | URL, init?: RequestInit) {
       path: url.searchParams.get("path"),
       kind,
       doc: { id: 1, title: isDraft ? "Draft title" : "Live title" },
-      layout: isDraft ? layout : [{ id: "live", blockType: "entityContacts" }],
+      layout: isDraft ? layout : [{ id: "live", blockType: "heroCarousel" }],
       context: {
         recordType: null,
         links: {},
@@ -189,7 +189,7 @@ describe("/api/preview", () => {
 describe("draft rendering", () => {
   it("shows the draft only in draft mode and keeps visitors published", async () => {
     const live = await show();
-    expect(live.container.textContent).toBe("entityContacts");
+    expect(live.container.textContent).toBe("heroCarousel");
     expect(requests.some(({ url }) => url.searchParams.has("draft"))).toBe(
       false,
     );
@@ -208,7 +208,7 @@ describe("draft rendering", () => {
 
     draft.isEnabled = false;
     const after = await show();
-    expect(after.container.textContent).toBe("entityContacts");
+    expect(after.container.textContent).toBe("heroCarousel");
   });
 
   it("marks draft pages noindex", async () => {

@@ -49,7 +49,7 @@ for (const tenant of TENANTS) {
       expect(response?.status()).toBe(200);
       expectSecurityHeaders(response?.headers() ?? {});
       await expect(
-        page.locator('main [data-block="entityContacts"]'),
+        page.locator('main [data-block="heroCarousel"]'),
       ).toHaveAttribute("data-company", tenant.slug);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       // TODO(DILM-231): Chat Us is white on #20b038 (2.86:1) as drawn in Figma; drop the exclusion once the design owner decides.
