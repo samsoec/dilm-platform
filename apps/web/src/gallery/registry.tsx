@@ -10,6 +10,7 @@ import { formEntries } from "./forms";
 import { iconEntries } from "./icons";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
+import { popupEntries } from "./popups";
 
 export type GalleryEntry = {
   id: string;
@@ -29,4 +30,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...carouselEntries,
   ...formEntries,
   ...mapEntries,
+  ...popupEntries,
 ];

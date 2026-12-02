@@ -1,3 +1,33 @@
 export const COMPANY_LOGO_FILE = "card-company-logo.png";
 
 export const MANAGEMENT_PHOTO_FILE = "card-management-photo.jpg";
+
+export const CERTIFICATE_LAYOUTS = ["desktop", "mobile"] as const;
+
+export type CertificateLayout = (typeof CERTIFICATE_LAYOUTS)[number];
+
+type Area = { x: number; y: number; width: number; height: number };
+
+const thumb = (x: number, y: number): Area => ({ x, y, width: 80, height: 80 });
+
+export const CERTIFICATE_REGIONS: Record<
+  CertificateLayout,
+  Record<string, Area>
+> = {
+  desktop: {
+    main: { x: 0, y: 68, width: 560, height: 808 },
+    thumb0: thumb(152, 900),
+    thumb1: thumb(240, 900),
+    thumb2: thumb(328, 900),
+  },
+  mobile: {
+    main: { x: 0, y: 68, width: 350, height: 505 },
+    thumb0: thumb(47, 597),
+    thumb1: thumb(135, 597),
+    thumb2: thumb(223, 597),
+  },
+};
+
+export function certificateFile(layout: string, region: string): string {
+  return `popup-certificate-${layout}-${region}.png`;
+}

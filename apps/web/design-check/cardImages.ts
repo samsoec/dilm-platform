@@ -4,8 +4,11 @@ import path from "node:path";
 import { PNG } from "pngjs";
 
 import {
+  CERTIFICATE_LAYOUTS,
+  CERTIFICATE_REGIONS,
   COMPANY_LOGO_FILE,
   MANAGEMENT_PHOTO_FILE,
+  certificateFile,
 } from "../src/gallery/cardImages";
 
 const LOGO_SOURCE = "brand/logo-dunia-kimia-light-surface.png";
@@ -44,4 +47,32 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
     cropFraction(file, LOGO_CROP),
   );
   write(PHOTO_SOURCE, MANAGEMENT_PHOTO_FILE, (file) => file);
+}
+
+export function cropPixels(
+  png: Buffer,
+  area: { x: number; y: number; width: number; height: number },
+): Buffer {
+  const source = PNG.sync.read(png);
+  const target = new PNG({ width: area.width, height: area.height });
+  PNG.bitblt(source, target, area.x, area.y, area.width, area.height);
+  return PNG.sync.write(target);
+}
+
+export function writeCertificateImages(
+  baselinesDir: string,
+  outDir: string,
+): void {
+  mkdirSync(outDir, { recursive: true });
+  for (const layout of CERTIFICATE_LAYOUTS) {
+    const file = path.join(baselinesDir, `popup-certificate--${layout}.png`);
+    if (!existsSync(file)) continue;
+    const baseline = readFileSync(file);
+    for (const [region, area] of Object.entries(CERTIFICATE_REGIONS[layout])) {
+      writeFileSync(
+        path.join(outDir, certificateFile(layout, region)),
+        cropPixels(baseline, area),
+      );
+    }
+  }
 }
