@@ -44,6 +44,12 @@ export const id = {
     allLocations: "Semua Lokasi",
     allJobTypes: "Semua Tipe Pekerjaan",
     resultCount: "posisi ditemukan",
+    experience: {
+      entry: "Pemula",
+      mid: "Menengah",
+      senior: "Senior",
+      lead: "Lead",
+    },
     types: {
       "full-time": "Penuh waktu",
       "part-time": "Paruh waktu",

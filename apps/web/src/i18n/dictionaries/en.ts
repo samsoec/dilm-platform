@@ -42,6 +42,12 @@ export const en = {
     allLocations: "All Location",
     allJobTypes: "All Job Type",
     resultCount: "positions found",
+    experience: {
+      entry: "Entry level",
+      mid: "Mid-level",
+      senior: "Senior",
+      lead: "Lead",
+    },
     types: {
       "full-time": "Full-time",
       "part-time": "Part-time",
