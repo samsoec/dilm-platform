@@ -84,7 +84,7 @@ export function PublicationHero({
               role="search"
               method="get"
               action={searchAction}
-              className="flex w-full items-center gap-xxxlarge rounded-xlarge bg-surface-default py-xlarge pr-xlarge pl-xxxlarge text-text-default ring-[0.5px] ring-border-default inset-ring-[0.5px] inset-ring-border-default"
+              className="flex w-full items-center gap-xxxlarge rounded-xlarge bg-surface-default py-xlarge pr-xlarge pl-xxxlarge text-text-default inset-ring inset-ring-border-default ring-[0.5px] ring-border-default"
             >
               <input
                 type="search"
@@ -106,7 +106,7 @@ export function PublicationHero({
           ) : null}
           {tabs.length > 0 ? (
             <nav
-              aria-label={heading.eyebrow ?? placeholder}
+              aria-label={heading.eyebrow || placeholder}
               className="inline-flex max-w-full overflow-x-auto rounded-xxxlarge bg-surface-default p-xlarge"
             >
               <div className="flex w-max gap-xlarge">
