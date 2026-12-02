@@ -33,7 +33,7 @@ const PRODUCT = {
 } as const;
 
 const FEATURE_STATS = [
-  { label: "Formula", value: "H₂SO₄" },
+  { label: "Formula", value: "H2SO4" },
   { label: "CAS Number", value: "7664-93-9" },
   { label: "Variants", value: "9 Variants" },
 ];
@@ -46,7 +46,7 @@ const APPLICATION = {
   title: "Fertilizer & Agriculture",
   description:
     "Supporting chemical applications across fertilizer and agricultural production.",
-  chips: ["Sulfuric Acid (H₂SO₄)", "Phosphoric Acid"],
+  chips: ["Sulfuric Acid (H2SO4)", "Phosphoric Acid"],
   href: "/solutions/fertilizer-agriculture",
   locale: "en",
 } as const;
@@ -70,7 +70,7 @@ function listing(lifted = false) {
       overline="Sulfuric Chemical"
       title="Sulfuric Acid"
       description="Concentrations 98% technical grade for fertilizer and industrial use."
-      formula="H₂SO₄"
+      formula="H2SO4"
       variants="9 Variants"
       href="/products/sulfuric-acid"
       locale="en"

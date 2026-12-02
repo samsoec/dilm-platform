@@ -7,6 +7,7 @@ import { WHOLE_PIXEL_HEIGHT } from "../classes";
 
 import { CardLink, CardPhoto, Reveal } from "./CardLink";
 import type { CardHeadingLevel } from "./CardSurface";
+import { Formula } from "./Formula";
 
 type CatalogCardProps = {
   photo: SiteMedia | null;
@@ -24,7 +25,9 @@ function Chips({ items }: { items: readonly string[] }) {
     <ul className="flex flex-wrap gap-xlarge">
       {items.map((item) => (
         <li key={item}>
-          <Chip>{item}</Chip>
+          <Chip>
+            <Formula>{item}</Formula>
+          </Chip>
         </li>
       ))}
     </ul>
@@ -76,7 +79,9 @@ export function ProductListingCard({
           </p>
         </div>
         <div className="flex h-[1.625rem] items-center justify-between gap-xxxlarge text-body-2 text-text-brand">
-          <span className={WHOLE_PIXEL_HEIGHT}>{formula}</span>
+          <span className={WHOLE_PIXEL_HEIGHT}>
+            <Formula>{formula}</Formula>
+          </span>
           <span className={WHOLE_PIXEL_HEIGHT}>{variants}</span>
         </div>
       </div>
