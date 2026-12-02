@@ -195,6 +195,54 @@ export function CertificationCard({
   );
 }
 
+export function CertificationSlideCard({
+  photo,
+  category,
+  title,
+  headingLevel,
+  description,
+  href,
+  locale,
+}: Omit<LinkProps, "lifted"> & {
+  photo: SiteMedia | null;
+  category: string;
+  title: string;
+  description: string;
+}) {
+  const src = photo === null ? null : mediaSrc(photo);
+  return (
+    <CardLink
+      href={href}
+      locale={locale}
+      className="flex aspect-square flex-col items-center gap-5xlarge overflow-hidden bg-surface-default px-4xlarge pt-8xlarge text-center"
+    >
+      <div className="relative size-[17.5rem] shrink-0">
+        {photo !== null && src !== null ? (
+          <Image
+            src={src}
+            alt={photo.alt}
+            fill
+            sizes="280px"
+            className="object-contain"
+          />
+        ) : null}
+      </div>
+      <p className={`text-caption-1 text-text-brand ${WHOLE_PIXEL_HEIGHT}`}>
+        {category}
+      </p>
+      <div className="flex flex-col gap-xlarge">
+        <Heading
+          level={headingLevel}
+          className="line-clamp-2 text-heading-6 text-text-default"
+        >
+          {title}
+        </Heading>
+        <p className={`line-clamp-2 ${DESCRIPTION} ${SUBTLE}`}>{description}</p>
+      </div>
+    </CardLink>
+  );
+}
+
 export function CertificationSummaryCard({
   photo,
   category,

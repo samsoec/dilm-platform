@@ -42,6 +42,7 @@ export function ProductListingCard({
   description,
   formula,
   variants,
+  textOnly = false,
   lifted,
   href,
   locale,
@@ -49,6 +50,7 @@ export function ProductListingCard({
   description: string;
   formula: string;
   variants: string;
+  textOnly?: boolean;
   lifted?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
@@ -59,14 +61,18 @@ export function ProductListingCard({
       lifted={lifted}
       className="overflow-hidden bg-surface-default"
     >
-      <div className="relative aspect-[320/212] w-full overflow-hidden">
-        <CardPhoto
-          photo={photo}
-          fill="bg-deep-blue-500"
-          sizes="(min-width: 768px) 320px, 100vw"
-        />
-      </div>
-      <div className="flex flex-col gap-xxxlarge rounded-xxxlarge bg-surface-default p-4xlarge">
+      {textOnly ? null : (
+        <div className="relative aspect-[320/212] w-full overflow-hidden">
+          <CardPhoto
+            photo={photo}
+            fill="bg-deep-blue-500"
+            sizes="(min-width: 768px) 320px, 100vw"
+          />
+        </div>
+      )}
+      <div
+        className={`flex flex-col ${textOnly ? "gap-xlarge" : "gap-xxxlarge"} rounded-xxxlarge bg-surface-default p-4xlarge`}
+      >
         <p className={OVERLINE}>{overline}</p>
         <div className="flex flex-col gap-xlarge">
           <Heading className="text-heading-6 text-text-default lift:text-text-action">
