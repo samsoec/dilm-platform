@@ -9,11 +9,13 @@ export function NavListItem({
   locale,
   href,
   current = false,
+  rounded = false,
   children,
 }: {
   locale: Locale;
   href: string;
   current?: boolean;
+  rounded?: boolean;
   children: ReactNode;
 }) {
   const paint = current
@@ -23,7 +25,7 @@ export function NavListItem({
     <a
       href={siteHref(locale, href)}
       aria-current={current ? "page" : undefined}
-      className={`block w-full px-xxxlarge py-xlarge text-body-2 transition-interactive ${FOCUS_RING} ${paint}`}
+      className={`block w-full px-xxxlarge py-xlarge text-body-2 transition-interactive ${FOCUS_RING} ${paint} ${rounded ? "rounded-xlarge" : ""}`}
     >
       <span className={`block ${WHOLE_PIXEL_HEIGHT}`}>{children}</span>
     </a>

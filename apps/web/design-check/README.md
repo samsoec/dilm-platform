@@ -53,7 +53,7 @@ requested. With
 | `overflow`, `overlap` | 768, 1024, 1280      | Nothing leaves the viewport or its box or is cut off; nothing collides     |
 
 At 1512 only boxes are checked, and only for full-bleed boxes and boxes inside
-the 1200 px content column; the rest are reported as not checkable.
+the 1200 px content column; the rest are reported as not checkable. The navbar is the exception: its row of links, search, flag and button does not fit beside the logo at 1512 when the links keep their 1920 offset, so only its full-bleed rows are derived there.
 
 Rows are matched to elements by position, so the markup is free. Two aids:
 

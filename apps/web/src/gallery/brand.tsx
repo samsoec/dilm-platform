@@ -23,7 +23,7 @@ function media(filename: string, alt: string): SiteMedia {
   return { id: 0, filename, alt };
 }
 
-function brandFor(company: TenantSlug) {
+export function brandFor(company: TenantSlug) {
   const mark = (surface: LogoVariant) =>
     media(brandMarkFile(company, surface), company);
   return { logoOnLight: mark("default"), logoOnDark: mark("invert") };

@@ -216,6 +216,7 @@ export const layout = {
       "JL. Raya Palembang-Indralaya KM 24, Desa Pulau Semambu, Kecamatan Indralaya Utara, Kabupaten Ogan Ilir, Provinsi Sumatera Selatan, 30862, Indonesia",
     phone: "+62 711-311-772",
     email: "product-area.dku@dilmgroup.com",
+    waLink: "https://wa.me/6281233334444",
     socialLinks: [],
   },
 } satisfies SiteLayout;

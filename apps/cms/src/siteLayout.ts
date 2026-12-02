@@ -234,6 +234,7 @@ function toBrand(
     address: text(brand?.address),
     phone: text(settings.contactPhone),
     email: text(settings.contactEmail),
+    waLink: text(settings.waLink),
     socialLinks: (settings.socialLinks ?? []).map(({ platform, url }) => ({
       platform,
       url,
@@ -265,6 +266,7 @@ async function readDocuments(
         brand: true,
         contactEmail: true,
         contactPhone: true,
+        waLink: true,
         socialLinks: true,
       },
     }),

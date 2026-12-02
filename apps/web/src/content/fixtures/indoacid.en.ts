@@ -216,6 +216,7 @@ export const layout = {
       "JL. Raya Bekasi KM 21, Kelurahan Rawa Terate, Kecamatan Cakung, Kota Adm Jakarta Timur, Provinsi DKI Jakarta, 13920, Indonesia",
     phone: "021-4602203",
     email: "product-area.iai@dilmgroup.com",
+    waLink: "https://wa.me/6281211112222",
     socialLinks: [],
   },
 } satisfies SiteLayout;

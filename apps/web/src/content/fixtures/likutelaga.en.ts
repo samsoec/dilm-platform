@@ -216,6 +216,7 @@ export const layout = {
       "JL. Raya Sukomulyo KM 24, Kecamatan Manyar, Kabupaten Gresik, Provinsi Jawa Timur, 61151, Indonesia",
     phone: "+62 313-951-670",
     email: "product-area.ltg@dilmgroup.com",
+    waLink: "https://wa.me/6281255556666",
     socialLinks: [],
   },
 } satisfies SiteLayout;

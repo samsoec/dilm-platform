@@ -24,7 +24,6 @@ export function LanguageSwitch({
 }: {
   locale: Locale;
   path: string;
-  // TODO(DILM-231): the navbar supplies the current page's alternates.
   alternates?: SiteSitemapEntry["alternates"];
 }) {
   return (
