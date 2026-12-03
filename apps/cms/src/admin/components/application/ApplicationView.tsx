@@ -270,6 +270,19 @@ export async function ApplicationView({
           </section>
         </div>
 
+        {text(doc.coverLetter) !== "" && (
+          <section className="dil-app-card">
+            <header className="dil-app-card__header">
+              <h2>Cover letter</h2>
+              <span className="dil-app-card__tag">
+                <MaterialIcon name="lock" />
+                As submitted
+              </span>
+            </header>
+            <p className="dil-app-card__letter">{text(doc.coverLetter)}</p>
+          </section>
+        )}
+
         <section className="dil-app-card">
           <header className="dil-app-card__header">
             <h2>Delivery</h2>

@@ -50,6 +50,7 @@ import * as migration_20261123_085151_button_style_picker from './20261123_08515
 import * as migration_20261123_091911_company_map_cards from './20261123_091911_company_map_cards';
 import * as migration_20261124_213356_media_width_ladder from './20261124_213356_media_width_ladder';
 import * as migration_20261129_135533_form_messages from './20261129_135533_form_messages';
+import * as migration_20261203_041302_cv_cover_letter from './20261203_041302_cv_cover_letter';
 
 export const migrations = [
   {
@@ -310,6 +311,11 @@ export const migrations = [
   {
     up: migration_20261129_135533_form_messages.up,
     down: migration_20261129_135533_form_messages.down,
-    name: '20261129_135533_form_messages'
+    name: '20261129_135533_form_messages',
+  },
+  {
+    up: migration_20261203_041302_cv_cover_letter.up,
+    down: migration_20261203_041302_cv_cover_letter.down,
+    name: '20261203_041302_cv_cover_letter'
   },
 ];

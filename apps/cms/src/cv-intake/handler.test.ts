@@ -38,6 +38,7 @@ const cv = {
     email: "a@x.test",
     phone: "1",
     position: "P",
+    coverLetter: "L",
   },
   resumeFileKey: "k",
   consent,

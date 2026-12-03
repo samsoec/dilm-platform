@@ -24,6 +24,7 @@ export const CV_FIELD_LIMITS = {
   applicantName: 120,
   email: 254,
   phone: 32,
+  coverLetter: 4000,
 } as const satisfies Record<keyof CareerApplicantFields, number>;
 
 export const JOB_ID_MAX = 2_147_483_647;
@@ -35,6 +36,8 @@ export const CV_EMAIL_PATTERN =
   /^(?!.*\.\.)[\w!#$%&'*+/=?^`{|}~-](?:[\w!#$%&'*+/=?^`{|}~.-]*[\w!#$%&'*+/=?^`{|}~-])?@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i;
 
 export const CONTROL_CHARACTER = /\p{Cc}/u;
+export const MULTILINE_CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
+export const UNSENDABLE_CHARACTER = /[\p{Cs}\ufffe\uffff]/u;
 const NAME_CHARACTERS =
   /^[\p{L}\p{M} .,'\u2018\u2019\u02bc`\u00b4()/\u2010-\u2015-]+$/u;
 const LINK_MARKERS = /:\/\/|@|(?<![\p{L}\p{N}])www\./u;
@@ -220,9 +223,11 @@ export function checkCareerApplication(
   ) as (keyof CareerApplicantFields)[]) {
     const entry = formText(raw[name]);
     fields[name] = entry;
+    const control =
+      name === "coverLetter" ? MULTILINE_CONTROL_CHARACTER : CONTROL_CHARACTER;
     if (entry === "") problems[name] = "required";
     else if (entry.length > CV_FIELD_LIMITS[name]) problems[name] = "tooLong";
-    else if (CONTROL_CHARACTER.test(entry)) {
+    else if (control.test(entry) || UNSENDABLE_CHARACTER.test(entry)) {
       problems[name] = "invalidCharacters";
     }
   }

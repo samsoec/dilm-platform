@@ -103,6 +103,7 @@ const message: CvQueueMessage = {
     email: `applicant-${submissionId}@example.invalid`,
     phone: "+62 812 0000 0000",
     position: "Verification Engineer",
+    coverLetter: "Intake verification cover letter.",
   },
   resumeFileKey,
   consent: { policyVersion: "2026-01" },

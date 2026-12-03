@@ -37,7 +37,7 @@ export type ApplyMessages = {
   sending?: string | null;
 };
 
-export type ApplyProblems = CareerProblems & { coverLetter?: "required" };
+export type ApplyProblems = CareerProblems;
 
 export type ApplyErrors = {
   fields: Partial<Record<ApplyField | "resume", string>>;
@@ -86,6 +86,7 @@ function bodyOf({ values, jobId, locale, policyVersion }: ApplyRequest) {
       applicantName: values.fullName,
       email: values.email,
       phone: values.phone,
+      coverLetter: values.coverLetter,
     },
     jobId,
     locale,
@@ -98,8 +99,6 @@ function bodyOf({ values, jobId, locale, policyVersion }: ApplyRequest) {
 export function checkApplication(request: ApplyRequest): ApplyProblems {
   const checked = checkCareerApplication(bodyOf(request));
   const problems: ApplyProblems = checked.ok ? {} : { ...checked.problems };
-  if (request.values.coverLetter.trim() === "")
-    problems.coverLetter = "required";
   const { file } = request.values;
   const problem = file
     ? cvFileProblem({

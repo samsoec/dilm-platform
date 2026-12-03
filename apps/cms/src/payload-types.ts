@@ -4467,6 +4467,10 @@ export interface CvSubmission {
   phone: string;
   position: string;
   /**
+   * As written by the applicant. Applications from before this field existed have none.
+   */
+  coverLetter?: string | null;
+  /**
    * S3 key of the résumé in the private CV bucket.
    */
   resumeFileKey: string;
@@ -5850,6 +5854,7 @@ export interface CvSubmissionsSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   position?: T;
+  coverLetter?: T;
   resumeFileKey?: T;
   submittedAt?: T;
   status?: T;

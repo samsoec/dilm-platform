@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { CV_FIELD_LIMITS } from "./career-application";
 import {
   CONTACT_FIELD_LIMITS,
   CV_CONSUMER_TIMEOUT_SECONDS,
   CV_QUEUE_MAX_RECEIVE_COUNT,
   CV_QUEUE_VISIBILITY_TIMEOUT_SECONDS,
   InvalidCvQueueMessageError,
+  type CvSubmissionFields,
   parseQueueMessage,
 } from "./cv-queue";
 
@@ -18,6 +20,7 @@ const valid = {
     email: "siti@example.com",
     phone: "+62 812 3456 7890",
     position: "Process Engineer",
+    coverLetter: "I have five years of process engineering experience.",
   },
   resumeFileKey: "cv/duniakimia/0b7c5c7e.pdf",
   consent: { policyVersion: "2026-01" },
@@ -102,8 +105,40 @@ describe("parseQueueMessage", () => {
         "fields.email missing",
         "fields.phone missing",
         "fields.position missing",
+        "fields.coverLetter missing",
       ]);
     }
+  });
+
+  it("requires a cover letter and keeps its line breaks", () => {
+    const without: Partial<typeof valid.fields> = { ...valid.fields };
+    delete without.coverLetter;
+    expect(problemsOf({ ...valid, fields: without })).toEqual([
+      "fields.coverLetter missing",
+    ]);
+    const multiline = "Dear team,\r\n\r\nRegards";
+    expect(
+      (
+        parseQueueMessage(
+          JSON.stringify({
+            ...valid,
+            fields: { ...valid.fields, coverLetter: `  ${multiline}  ` },
+          }),
+        ).fields as CvSubmissionFields
+      ).coverLetter,
+    ).toBe(multiline);
+  });
+
+  it("accepts a cover letter at its limit and rejects one over", () => {
+    const limit = CV_FIELD_LIMITS.coverLetter;
+    const at = { ...valid.fields, coverLetter: "a".repeat(limit) };
+    expect(() =>
+      parseQueueMessage(JSON.stringify({ ...valid, fields: at })),
+    ).not.toThrow();
+    const over = { ...valid.fields, coverLetter: "a".repeat(limit + 1) };
+    expect(problemsOf({ ...valid, fields: over })).toEqual([
+      `fields.coverLetter is longer than ${limit} characters`,
+    ]);
   });
 });
 

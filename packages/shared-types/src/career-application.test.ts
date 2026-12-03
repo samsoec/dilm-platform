@@ -34,6 +34,7 @@ describe("checkCareerApplication", () => {
       applicantName: "Sári Wijaya",
       email: "sari.w+cv@mail.example.co.id",
       phone: "+62 812 3456 7890",
+      coverLetter: "I would like to apply.",
     },
     jobId: 42,
     locale: "en",
@@ -62,6 +63,45 @@ describe("checkCareerApplication", () => {
       ok: false,
       problems: { email: "invalidEmail" },
     });
+  });
+
+  it("requires a cover letter", () => {
+    for (const coverLetter of ["", "   \n  "]) {
+      expect(check({ coverLetter })).toEqual({
+        ok: false,
+        problems: { coverLetter: "required" },
+      });
+    }
+  });
+
+  it("keeps the line breaks of a cover letter and trims its ends", () => {
+    const result = check({ coverLetter: "  Dear team,\r\n\r\n\tRegards\n" });
+    expect(result).toMatchObject({ ok: true });
+    expect(result.ok && result.application.fields.coverLetter).toBe(
+      "Dear team,\r\n\r\n\tRegards",
+    );
+  });
+
+  it("refuses control characters other than line breaks and tabs in a cover letter", () => {
+    for (const control of ["\u0000", "\u007f", "\u001b"]) {
+      expect(check({ coverLetter: `Dear${control}team` })).toEqual({
+        ok: false,
+        problems: { coverLetter: "invalidCharacters" },
+      });
+    }
+    expect(check({ coverLetter: "Dear \ud800 team" })).toEqual({
+      ok: false,
+      problems: { coverLetter: "invalidCharacters" },
+    });
+  });
+
+  it("accepts a cover letter at its limit and refuses one over", () => {
+    expect(
+      check({ coverLetter: "a".repeat(CV_FIELD_LIMITS.coverLetter) }),
+    ).toMatchObject({ ok: true });
+    expect(
+      check({ coverLetter: "a".repeat(CV_FIELD_LIMITS.coverLetter + 1) }),
+    ).toEqual({ ok: false, problems: { coverLetter: "tooLong" } });
   });
 
   it.each(["applicantName", "email", "phone"])(
@@ -196,6 +236,7 @@ describe("checkCareerApplication", () => {
         applicantName: "tooLong",
         email: "required",
         phone: "required",
+        coverLetter: "required",
         job: "required",
         locale: "required",
         consent: "consentRequired",

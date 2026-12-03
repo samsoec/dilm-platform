@@ -79,6 +79,7 @@ const message: CvQueueMessage = {
     email: "siti@example.com",
     phone: "+62 812 3456 7890",
     position: "Process Engineer",
+    coverLetter: "I have five years of process engineering experience.",
   },
   resumeFileKey: "cv/duniakimia/sub-1.pdf",
   consent: { policyVersion: "2026-01" },
