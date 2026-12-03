@@ -95,6 +95,32 @@ for (const tenant of TENANTS) {
     });
   }
 
+  for (const locale of LOCALES) {
+    test(`${tenant.slug} ${locale} terms page has one main heading`, async ({
+      page,
+    }) => {
+      const response = await page.goto(
+        `${origin(tenant.slug)}/${locale}/terms-and-conditions`,
+      );
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("main h1")).toHaveCount(1);
+    });
+
+    test(`${tenant.slug} ${locale} terms page renders without serious axe violations`, async ({
+      page,
+    }) => {
+      // TODO(DILM-248): the date under the hero is text/subtle at 70% opacity as drawn in Figma (2.79:1); remove test.fail once the design owner decides.
+      test.fail();
+      await page.goto(`${origin(tenant.slug)}/${locale}/terms-and-conditions`);
+      // TODO(DILM-231): Chat Us is white on #20b038 (2.86:1) as drawn in Figma; drop the exclusion once the design owner decides.
+      const results = await new AxeBuilder({ page })
+        .exclude("[data-shell-overlay]")
+        .analyze();
+      expectNoSeriousAxe(results);
+    });
+  }
+
   test(`${tenant.slug} serves its own robots.txt that blocks non-production`, async ({
     request,
   }) => {
