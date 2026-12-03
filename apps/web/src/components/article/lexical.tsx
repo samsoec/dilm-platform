@@ -60,7 +60,7 @@ function inline(node: LexicalNode, key: number): ReactNode {
   return <span key={key}>{out}</span>;
 }
 
-function inlineChildren(node: LexicalNode): ReactNode[] {
+export function inlineChildren(node: LexicalNode): ReactNode[] {
   return (node.children ?? []).map((child, index) => inline(child, index));
 }
 

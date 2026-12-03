@@ -1,4 +1,8 @@
 import {
+  CareerRejectedError,
+  type CareerServices,
+} from "@/forms/career/machine";
+import {
   cleanup,
   fireEvent,
   render,
@@ -60,6 +64,12 @@ describe("checkApplication", () => {
     expect(checkApplication(request())).toEqual({});
   });
 
+  it("requires the cover letter", () => {
+    expect(checkApplication(request({ coverLetter: "  " })).coverLetter).toBe(
+      "required",
+    );
+  });
+
   it("reports a missing file, a wrong type and a large file", () => {
     expect(checkApplication(request({ file: null })).file).toBe("required");
     const text = new File(["x"], "cv.txt", { type: "text/plain" });
@@ -80,64 +90,61 @@ describe("sendApplication", () => {
     url: "https://bucket.example/cv",
     headers: { "content-type": "application/pdf" },
   };
-  const json = (status: number, body: object) =>
-    new Response(JSON.stringify(body), { status });
+  const hooks = () => ({ onUploading: vi.fn(), onSending: vi.fn() });
+  const signal = () => new AbortController().signal;
 
   it("presigns, uploads with progress, then applies without the cover letter", async () => {
-    const calls: { path: string; body: Record<string, unknown> }[] = [];
-    const fetcher = vi.fn(async (path: string, init: RequestInit) => {
-      calls.push({ path, body: JSON.parse(String(init.body)) });
-      return path.endsWith("presign")
-        ? json(200, { status: "upload", upload: ticket })
-        : json(200, { status: "received" });
-    });
-    const put = vi.fn(async (_t, _f, progress: (n: number) => void) => {
-      progress(50);
-      return true;
-    });
-    const seen: number[] = [];
-    const sending = vi.fn();
-    const outcome = await sendApplication(
-      request(),
-      { onUploading: (n) => seen.push(n), onSending: sending },
-      { fetcher, put },
+    const presign = vi.fn<CareerServices["presign"]>(async () => ({
+      status: "upload",
+      upload: ticket,
+    }));
+    const upload = vi.fn(
+      async (_job, _signal, progress: (n: number) => void) => {
+        progress(50.4);
+      },
     );
+    const enqueue = vi.fn<CareerServices["enqueue"]>(async () => {});
+    const progress = hooks();
+    const outcome = await sendApplication(request(), progress, signal(), {
+      presign,
+      upload,
+      enqueue,
+    });
     expect(outcome).toEqual({ status: "received" });
-    expect(seen).toEqual([0, 50, 100]);
-    expect(sending).toHaveBeenCalledOnce();
-    expect(calls.map((call) => call.path)).toEqual([
-      "/api/forms/career/presign",
-      "/api/forms/career/apply",
+    expect(progress.onUploading.mock.calls.map(([n]) => n)).toEqual([
+      0, 50, 100,
     ]);
-    expect(calls[1]!.body).toMatchObject({
+    expect(progress.onSending).toHaveBeenCalledOnce();
+    expect(enqueue.mock.calls[0]![0]).toMatchObject({
       submissionId: ticket.submissionId,
       token: "t",
       contentType: "application/pdf",
     });
-    expect(JSON.stringify(calls)).not.toContain("Hello");
+    expect(
+      JSON.stringify([presign.mock.calls, enqueue.mock.calls]),
+    ).not.toContain("Hello");
+    expect(JSON.stringify(presign.mock.calls)).not.toContain("coverLetter");
   });
 
   it("maps a rejection and a failed upload", async () => {
-    const rejected = await sendApplication(
-      request(),
-      { onUploading: vi.fn(), onSending: vi.fn() },
-      {
-        fetcher: async () =>
-          json(400, { status: "invalid", problems: { email: "invalidEmail" } }),
+    const rejected = await sendApplication(request(), hooks(), signal(), {
+      presign: async () => {
+        throw new CareerRejectedError({ email: "invalidEmail" });
       },
-    );
+      upload: vi.fn(),
+      enqueue: vi.fn(),
+    });
     expect(rejected).toEqual({
       status: "invalid",
       problems: { email: "invalidEmail" },
     });
-    const failed = await sendApplication(
-      request(),
-      { onUploading: vi.fn(), onSending: vi.fn() },
-      {
-        fetcher: async () => json(200, { status: "upload", upload: ticket }),
-        put: async () => false,
+    const failed = await sendApplication(request(), hooks(), signal(), {
+      presign: async () => ({ status: "upload", upload: ticket }),
+      upload: async () => {
+        throw new Error("The upload failed.");
       },
-    );
+      enqueue: vi.fn(),
+    });
     expect(failed).toEqual({ status: "error" });
   });
 });
@@ -148,7 +155,7 @@ describe("JobDetailSection", () => {
 
   it("renders the job body and the form copy from the block", () => {
     view();
-    expect(screen.getByText("What You'll Do").tagName).toBe("H3");
+    expect(screen.getByText("What You'll Do").closest("h3")).toBeTruthy();
     expect(screen.getByText(/Support day-to-day/)).toBeTruthy();
     expect(screen.getByLabelText("Full Name")).toBeTruthy();
     expect(
@@ -172,19 +179,7 @@ describe("JobDetailSection", () => {
     ).toBeGreaterThan(1);
   });
 
-  it("walks through uploading and success", async () => {
-    let finish: (value: Response) => void = () => {};
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (path: string) =>
-        path.endsWith("presign")
-          ? new Response(JSON.stringify({ status: "received" }), {
-              status: 200,
-            })
-          : new Promise<Response>((resolve) => (finish = resolve)),
-      ),
-    );
-    view();
+  function fillAll() {
     const set = (name: string, value: string) =>
       fireEvent.change(document.querySelector(`[name="${name}"]`)!, {
         target: { value },
@@ -192,20 +187,90 @@ describe("JobDetailSection", () => {
     set("fullName", VALUES.fullName);
     set("email", VALUES.email);
     set("phone", VALUES.phone);
+    set("coverLetter", VALUES.coverLetter);
     fireEvent.change(document.querySelector('[name="resume"]')!, {
       target: { files: [cv] },
     });
     fireEvent.click(document.querySelector('[name="consent"]')!);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Apply for This Position" }),
-    );
+  }
+
+  const APPLY = { name: "Apply for This Position" };
+
+  it("blocks submit when only the cover letter is empty", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    view();
+    fillAll();
+    fireEvent.change(document.querySelector('[name="coverLetter"]')!, {
+      target: { value: "" },
+    });
+    fireEvent.click(screen.getByRole("button", APPLY));
     await waitFor(() => {
-      expect(
-        screen.getByRole("status", { name: "" }).textContent,
-      ).toBeDefined();
+      expect(document.activeElement).toBe(
+        screen.getByLabelText("Cover Letter"),
+      );
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("focuses the Upload File button when the resume is missing", async () => {
+    view();
+    fillAll();
+    fireEvent.change(document.querySelector('[name="resume"]')!, {
+      target: { files: [] },
+    });
+    fireEvent.click(screen.getByRole("button", APPLY));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: /Resume\/CV/ }),
+      );
+    });
+    expect(document.activeElement?.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  it("reaches success through presign", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ status: "received" }), { status: 200 }),
+      ),
+    );
+    view();
+    fillAll();
+    fireEvent.click(screen.getByRole("button", APPLY));
+    await waitFor(() => {
       expect(document.querySelector('[data-state="success"]')).toBeTruthy();
     });
-    finish(new Response("{}"));
+  });
+
+  it("aborts the request in flight when it unmounts", async () => {
+    let seen: AbortSignal | null | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_path: string, init: RequestInit) => {
+        seen = init.signal;
+        return new Promise<Response>(() => {});
+      }),
+    );
+    const { unmount } = view();
+    fillAll();
+    fireEvent.click(screen.getByRole("button", APPLY));
+    await waitFor(() => expect(seen).toBeTruthy());
+    expect(seen!.aborted).toBe(false);
+    unmount();
+    expect(seen!.aborted).toBe(true);
+  });
+
+  it("shows the CMS error instead of a form that cannot send", () => {
+    render(
+      <JobDetailSection
+        block={block}
+        context={{ ...context, record: { ...job.doc, id: undefined } } as never}
+      />,
+    );
+    expect(screen.queryByRole("button", APPLY)).toBeNull();
+    expect(screen.getByRole("alert").textContent).toBe(block.form.errorMessage);
   });
 
   it("has no accessibility violations", async () => {

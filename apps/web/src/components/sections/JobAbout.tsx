@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import {
   Block,
-  plainText,
+  inlineChildren,
   rootChildren,
   type LexicalNode,
 } from "../article/lexical";
@@ -27,6 +27,23 @@ export function groupJobBody(nodes: LexicalNode[]): Group[] {
   return groups;
 }
 
+const LEVELS = ["h2", "h3", "h4"] as const;
+type Level = (typeof LEVELS)[number];
+
+function levelOf(node: LexicalNode): number {
+  const level = Number(node.tag?.slice(1));
+  return Number.isInteger(level) ? Math.min(4, Math.max(2, level)) : 3;
+}
+
+export function headingLevels(
+  headings: LexicalNode[],
+  hasTitle: boolean,
+): Level[] {
+  const levels = headings.map(levelOf);
+  const shift = hasTitle || levels.length === 0 ? 0 : Math.min(...levels) - 2;
+  return levels.map((level) => LEVELS[level - shift - 2] as Level);
+}
+
 export function JobAbout({
   heading,
   body,
@@ -41,6 +58,11 @@ export function JobAbout({
   const groups = groupJobBody(rootChildren(body));
   const intro = groups[0]?.heading === null ? groups[0] : null;
   const sections = intro ? groups.slice(1) : groups;
+  const levels = headingLevels(
+    sections.flatMap((group) => (group.heading ? [group.heading] : [])),
+    Boolean(heading.title),
+  );
+  let nextLevel = 0;
   const hasHeading = heading.eyebrow || heading.title || heading.description;
   return (
     <section
@@ -90,13 +112,18 @@ export function JobAbout({
               key={index}
               className={`flex flex-col gap-4xlarge ${SETTLED_HEIGHT}`}
             >
-              {group.heading ? (
-                <h3
-                  className={`text-heading-6 text-text-default ${WHOLE_PIXEL_HEIGHT}`}
-                >
-                  {plainText(group.heading)}
-                </h3>
-              ) : null}
+              {group.heading
+                ? (() => {
+                    const Tag = levels[nextLevel++] ?? "h3";
+                    return (
+                      <Tag
+                        className={`text-heading-6 text-text-default ${WHOLE_PIXEL_HEIGHT}`}
+                      >
+                        {inlineChildren(group.heading)}
+                      </Tag>
+                    );
+                  })()
+                : null}
               {group.nodes.length > 0 ? (
                 <div
                   className={`flex flex-col gap-xxxlarge [&_ol]:gap-none [&_ul]:gap-none ${SETTLED_HEIGHT}`}

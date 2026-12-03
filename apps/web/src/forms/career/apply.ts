@@ -1,18 +1,15 @@
 import {
-  CAREER_APPLY_PATH,
-  CAREER_PRESIGN_PATH,
   HONEYPOT_FIELD,
   checkCareerApplication,
   cvContentType,
   cvFileProblem,
-  type CareerApplyResponse,
-  type CareerPresignResponse,
   type CareerProblemCode,
   type CareerProblems,
-  type CvContentType,
-  type CvUploadTicket,
   type SiteLocale,
 } from "@dilm/shared-types";
+
+import { CareerRejectedError, type CareerServices } from "./machine";
+import { careerServices } from "./services";
 
 export const APPLY_FIELDS = [
   "fullName",
@@ -40,6 +37,8 @@ export type ApplyMessages = {
   sending?: string | null;
 };
 
+export type ApplyProblems = CareerProblems & { coverLetter?: "required" };
+
 export type ApplyErrors = {
   fields: Partial<Record<ApplyField | "resume", string>>;
   consent?: string;
@@ -58,17 +57,8 @@ export type ApplyOutcome =
   | { status: "invalid"; problems: CareerProblems }
   | { status: "error" };
 
-export type Put = (
-  ticket: CvUploadTicket,
-  file: File,
-  onProgress: (percent: number) => void,
-) => Promise<boolean>;
-
-type Fetcher = (input: string, init: RequestInit) => Promise<Response>;
-
-type Io = { fetcher?: Fetcher; put?: Put };
-
 const FIELD_OF_PROBLEM: Record<string, ApplyField | "resume" | "consent"> = {
+  coverLetter: "coverLetter",
   applicantName: "fullName",
   email: "email",
   phone: "phone",
@@ -105,9 +95,11 @@ function bodyOf({ values, jobId, locale, policyVersion }: ApplyRequest) {
   };
 }
 
-export function checkApplication(request: ApplyRequest): CareerProblems {
+export function checkApplication(request: ApplyRequest): ApplyProblems {
   const checked = checkCareerApplication(bodyOf(request));
-  const problems: CareerProblems = checked.ok ? {} : { ...checked.problems };
+  const problems: ApplyProblems = checked.ok ? {} : { ...checked.problems };
+  if (request.values.coverLetter.trim() === "")
+    problems.coverLetter = "required";
   const { file } = request.values;
   const problem = file
     ? cvFileProblem({
@@ -120,7 +112,7 @@ export function checkApplication(request: ApplyRequest): CareerProblems {
 }
 
 export function applyErrors(
-  problems: CareerProblems,
+  problems: ApplyProblems,
   messages: ApplyMessages,
 ): ApplyErrors {
   const errors: ApplyErrors = { fields: {}, unmapped: false };
@@ -148,102 +140,52 @@ export function progressText(
   return (template ?? "").replace("{percent}", String(percent));
 }
 
-export const putWithProgress: Put = (ticket, file, onProgress) =>
-  new Promise((resolve) => {
-    const request = new XMLHttpRequest();
-    request.open("PUT", ticket.url);
-    for (const [name, value] of Object.entries(ticket.headers)) {
-      request.setRequestHeader(name, value);
-    }
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable && event.total > 0) {
-        onProgress(
-          Math.min(100, Math.round((event.loaded / event.total) * 100)),
-        );
-      }
-    };
-    request.onload = () =>
-      resolve(request.status >= 200 && request.status < 300);
-    request.onerror = () => resolve(false);
-    request.onabort = () => resolve(false);
-    request.send(file);
-  });
-
-async function post(
-  fetcher: Fetcher,
-  path: string,
-  body: object,
-): Promise<{ status: number; body: Record<string, unknown> } | null> {
-  try {
-    const response = await fetcher(path, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const parsed: unknown = await response.json();
-    if (typeof parsed !== "object" || parsed === null) return null;
-    return { status: response.status, body: parsed as Record<string, unknown> };
-  } catch {
-    return null;
-  }
-}
-
-function rejection(answer: {
-  status: number;
-  body: Record<string, unknown>;
-}): ApplyOutcome {
-  if (answer.status === 400 && answer.body.status === "invalid") {
-    return {
-      status: "invalid",
-      problems: (answer.body.problems ?? {}) as CareerProblems,
-    };
-  }
-  return { status: "error" };
-}
-
 export async function sendApplication(
   request: ApplyRequest,
   progress: {
     onUploading: (percent: number) => void;
     onSending: () => void;
   },
-  {
-    fetcher = (input, init) => fetch(input, init),
-    put = putWithProgress,
-  }: Io = {},
+  signal: AbortSignal,
+  services: CareerServices = careerServices(),
 ): Promise<ApplyOutcome> {
   const { file } = request.values;
   const contentType = file ? cvContentType(file) : undefined;
-  if (!file || !contentType) return { status: "error" };
+  if (!file || !contentType || request.jobId === null)
+    return { status: "error" };
   progress.onUploading(0);
-  const presigned = await post(fetcher, CAREER_PRESIGN_PATH, {
-    ...bodyOf(request),
-    file: { contentType, size: file.size },
-  });
-  if (!presigned) return { status: "error" };
-  const presign = presigned.body as Partial<CareerPresignResponse>;
-  if (presigned.status === 200 && presign.status === "received") {
+  const known = { ...request, jobId: request.jobId };
+  try {
+    const presigned = await services.presign(
+      {
+        ...bodyOf(known),
+        jobId: request.jobId,
+        file: { contentType, size: file.size },
+      },
+      signal,
+    );
+    if (presigned.status === "received") return { status: "received" };
+    const ticket = presigned.upload;
+    await services.upload({ ticket, file }, signal, (percent) =>
+      progress.onUploading(Math.min(100, Math.round(percent))),
+    );
+    progress.onUploading(100);
+    progress.onSending();
+    await services.enqueue(
+      {
+        ...bodyOf(known),
+        jobId: request.jobId,
+        submissionId: ticket.submissionId,
+        contentType,
+        token: ticket.token,
+      },
+      signal,
+    );
     return { status: "received" };
-  }
-  if (presigned.status !== 200 || presign.status !== "upload") {
-    return rejection(presigned);
-  }
-  const ticket = presign.upload as CvUploadTicket;
-  if (!(await put(ticket, file, progress.onUploading))) {
+  } catch (error) {
+    if (error instanceof CareerRejectedError) {
+      return { status: "invalid", problems: error.problems };
+    }
     return { status: "error" };
   }
-  progress.onUploading(100);
-  progress.onSending();
-  const applied = await post(fetcher, CAREER_APPLY_PATH, {
-    ...bodyOf(request),
-    submissionId: ticket.submissionId,
-    contentType: contentType satisfies CvContentType,
-    token: ticket.token,
-  });
-  if (!applied) return { status: "error" };
-  const answer = applied.body as Partial<CareerApplyResponse>;
-  if (applied.status === 200 && answer.status === "received") {
-    return { status: "received" };
-  }
-  return rejection(applied);
 }

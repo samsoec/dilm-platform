@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  CV_UPLOAD_TYPES,
-  type CareerProblems,
-  type SiteLocale,
-} from "@dilm/shared-types";
+import { CV_UPLOAD_TYPES, type SiteLocale } from "@dilm/shared-types";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/Button";
@@ -20,6 +16,7 @@ import {
   sendApplication,
   type ApplyField,
   type ApplyMessages,
+  type ApplyProblems,
   type ApplyValues,
 } from "@/forms/career/apply";
 
@@ -49,7 +46,7 @@ export type JobApplicationFormProps = {
     values?: Partial<Omit<ApplyValues, "file">>;
     fileName?: string;
     percent?: number;
-    problems?: CareerProblems;
+    problems?: ApplyProblems;
   };
 };
 
@@ -108,13 +105,16 @@ export function JobApplicationForm({
   const [status, setStatus] = useState<ApplicationStatus>(
     initial?.status ?? "idle",
   );
-  const [problems, setProblems] = useState<CareerProblems>(
+  const [problems, setProblems] = useState<ApplyProblems>(
     initial?.problems ?? {},
   );
   const [percent, setPercent] = useState(initial?.percent ?? 0);
   const form = useRef<HTMLFormElement>(null);
   const notice = useRef<HTMLDivElement>(null);
   const announce = useRef(false);
+  const flight = useRef<AbortController | null>(null);
+
+  useEffect(() => () => flight.current?.abort(), []);
 
   const errors = useMemo(
     () => applyErrors(problems, messages),
@@ -140,9 +140,11 @@ export function JobApplicationForm({
       const first = ORDER.find((name) =>
         name === "consent" ? errors.consent : errors.fields[name],
       );
-      const control = first
-        ? form.current?.elements.namedItem(first)
-        : notice.current;
+      const control = !first
+        ? notice.current
+        : first === "resume"
+          ? document.getElementById("apply-resume-action")
+          : form.current?.elements.namedItem(first);
       if (control instanceof HTMLElement) control.focus();
     }
   }, [status, errors.consent, errors.fields]);
@@ -166,15 +168,34 @@ export function JobApplicationForm({
     setProblems({});
     setPercent(0);
     setStatus("uploading");
-    const outcome = await sendApplication(request, {
-      onUploading: setPercent,
-      onSending: () => setStatus("submitting"),
-    });
+    const controller = new AbortController();
+    flight.current = controller;
+    const outcome = await sendApplication(
+      request,
+      {
+        onUploading: setPercent,
+        onSending: () => setStatus("submitting"),
+      },
+      controller.signal,
+    );
+    if (controller.signal.aborted) return;
     if (outcome.status === "received") setStatus("success");
     else if (outcome.status === "invalid") {
       setProblems(outcome.problems);
       setStatus("invalid");
     } else setStatus("error");
+  }
+
+  if (jobId === null) {
+    return (
+      <div
+        role="alert"
+        data-state="unavailable"
+        className="rounded-xlarge border border-border-error bg-surface-error p-xxxlarge text-body-3 text-text-error"
+      >
+        <p>{errorMessage}</p>
+      </div>
+    );
   }
 
   if (status === "success") {
@@ -225,7 +246,12 @@ export function JobApplicationForm({
             error: showErrors ? errors.fields[name] : undefined,
           };
           return name === "coverLetter" ? (
-            <TextArea key={name} {...shared} style={{ minHeight: "77px" }} />
+            <TextArea
+              key={name}
+              {...shared}
+              required
+              style={{ minHeight: "77px" }}
+            />
           ) : (
             <TextField
               key={name}
