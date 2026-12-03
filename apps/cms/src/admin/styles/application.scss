@@ -203,6 +203,15 @@
     }
   }
 
+  .dil-app-card__letter {
+    margin: 0;
+    padding: 14px 18px 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .dil-app-card__resume-error {
     flex-basis: 100%;
     color: var(--dil-danger);

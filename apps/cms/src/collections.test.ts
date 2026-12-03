@@ -639,6 +639,7 @@ describe("cv-submissions", () => {
       "email",
       "phone",
       "position",
+      "coverLetter",
       "resumeFileKey",
       "submittedAt",
       "status",

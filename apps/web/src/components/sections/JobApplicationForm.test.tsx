@@ -120,10 +120,12 @@ describe("sendApplication", () => {
       token: "t",
       contentType: "application/pdf",
     });
-    expect(
-      JSON.stringify([presign.mock.calls, enqueue.mock.calls]),
-    ).not.toContain("Hello");
-    expect(JSON.stringify(presign.mock.calls)).not.toContain("coverLetter");
+    expect(presign.mock.calls[0]![0]).toMatchObject({
+      fields: { coverLetter: "Hello" },
+    });
+    expect(enqueue.mock.calls[0]![0]).toMatchObject({
+      fields: { coverLetter: "Hello" },
+    });
   });
 
   it("maps a rejection and a failed upload", async () => {

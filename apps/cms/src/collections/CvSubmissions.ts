@@ -115,6 +115,14 @@ export const CvSubmissions = withTenantAccess({
     systemManaged({ name: "phone", type: "text", required: true }),
     systemManaged({ name: "position", type: "text", required: true }),
     systemManaged({
+      name: "coverLetter",
+      type: "textarea",
+      admin: {
+        description:
+          "As written by the applicant. Applications from before this field existed have none.",
+      },
+    }),
+    systemManaged({
       name: "resumeFileKey",
       type: "text",
       required: true,

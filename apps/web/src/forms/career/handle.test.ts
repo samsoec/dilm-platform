@@ -22,6 +22,7 @@ const application = {
     applicantName: "  Sari Wijaya ",
     email: "sari@example.test",
     phone: "+62 812 3456 7890",
+    coverLetter: "  I would like to apply.\n\nThank you.  ",
   },
   jobId: 42,
   locale: "id",
@@ -171,6 +172,7 @@ describe("handleApply", () => {
       fields: {
         ...application.fields,
         applicantName: "Sari Wijaya",
+        coverLetter: "I would like to apply.\n\nThank you.",
         position: "Process Engineer",
       },
       resumeFileKey: KEY,

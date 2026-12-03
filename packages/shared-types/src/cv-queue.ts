@@ -1,3 +1,4 @@
+import { CV_FIELD_LIMITS } from "./career-application";
 import { CONTENT_LOCALES } from "./detail-templates";
 import { TENANT_SLUGS, type TenantSlug } from "./tenant";
 
@@ -6,6 +7,7 @@ export interface CvSubmissionFields {
   email: string;
   phone: string;
   position: string;
+  coverLetter: string;
 }
 
 type ContentLocale = (typeof CONTENT_LOCALES)[number];
@@ -69,6 +71,7 @@ const CV_FIELD_NAMES = [
   "email",
   "phone",
   "position",
+  "coverLetter",
 ] as const satisfies readonly (keyof CvSubmissionFields)[];
 
 const CONTACT_FIELD_NAMES = Object.keys(
@@ -133,11 +136,14 @@ export function parseQueueMessage(body: string): QueueMessage {
       problems.push(`fields.${name} missing`);
       continue;
     }
-    if (kind === "contact") {
-      const limit = CONTACT_FIELD_LIMITS[name as keyof ContactSubmissionFields];
-      if (value.trim().length > limit) {
-        problems.push(`fields.${name} is longer than ${limit} characters`);
-      }
+    const limit =
+      kind === "contact"
+        ? CONTACT_FIELD_LIMITS[name as keyof ContactSubmissionFields]
+        : name === "coverLetter"
+          ? CV_FIELD_LIMITS.coverLetter
+          : undefined;
+    if (limit !== undefined && value.trim().length > limit) {
+      problems.push(`fields.${name} is longer than ${limit} characters`);
     }
   }
   if (

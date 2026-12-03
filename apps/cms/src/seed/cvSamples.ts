@@ -226,6 +226,9 @@ function iso(time: number): string {
   return new Date(time).toISOString();
 }
 
+const COVER_LETTER =
+  "I am applying for this position because my experience matches the role.\n\nI would welcome the chance to discuss how I can contribute to your team.";
+
 function sample(
   tenantSlug: TenantSlug,
   id: string,
@@ -250,6 +253,7 @@ function sample(
     email: fields.email ?? emailFor(fields.applicantName, submissionId),
     phone: fields.phone ?? phoneFor(index),
     position: fields.position,
+    coverLetter: COVER_LETTER,
     resumeFileKey: `${CV_SAMPLE_PREFIX}resumes/${tenantSlug}/${id}.pdf`,
     submittedAt: iso(fields.submittedAt),
     status: fields.status,

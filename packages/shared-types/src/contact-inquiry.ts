@@ -2,7 +2,9 @@ import {
   CONTROL_CHARACTER,
   CV_EMAIL_PATTERN,
   HONEYPOT_FIELD,
+  MULTILINE_CONTROL_CHARACTER,
   PUBLIC_FORM_PATH_PREFIX,
+  UNSENDABLE_CHARACTER,
   applicantNameProblem,
   formRecord,
   formText,
@@ -18,9 +20,6 @@ import {
 import { isSiteLocale, type SiteLocale } from "./site-api";
 
 export const CONTACT_SUBMIT_PATH = `${PUBLIC_FORM_PATH_PREFIX}contact`;
-
-const MESSAGE_CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
-const UNSENDABLE_CHARACTER = /[\p{Cs}\ufffe\uffff]/u;
 
 export interface ContactInquiry {
   fields: ContactSubmissionFields;
@@ -76,7 +75,7 @@ export function checkContactInquiry(
     const entry = formText(raw[name]);
     fields[name] = entry;
     const control =
-      name === "message" ? MESSAGE_CONTROL_CHARACTER : CONTROL_CHARACTER;
+      name === "message" ? MULTILINE_CONTROL_CHARACTER : CONTROL_CHARACTER;
     if (entry === "") problems[name] = "required";
     else if (entry.length > CONTACT_FIELD_LIMITS[name]) {
       problems[name] = "tooLong";

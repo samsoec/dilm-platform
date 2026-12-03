@@ -21,6 +21,7 @@ const form: CareerForm = {
     applicantName: "Sari Wijaya",
     email: "sari@example.test",
     phone: "081234567890",
+    coverLetter: "I would like to apply.",
   },
   jobId: 42,
   locale: "en",

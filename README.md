@@ -1017,6 +1017,12 @@ the normal success answer and nothing is signed or queued.
   punctuation only, and nothing that reads as a link: a scheme, `www.`, `@`, or
   a dotted word that ends in a listed domain ending or has `/` after it.
   Names such as `Muh.Yusuf` pass; `B.Com` without a space is refused.
+- Cover letter: required, up to 4000 characters, line breaks kept, and sent
+  with the other fields in the queue message. The CMS stores it on the
+  submission and shows it on the application screen. It is not put in emails
+  or in the job-platform webhook payload. Applications queued before this
+  field existed fail validation at the consumer and end in the CV DLQ, so
+  drain the queue before deploying.
 - `createCareerMachine(careerServices())` drives validate, presign, upload,
   enqueue and received, with retry, and cancel up to the moment the
   application is queued.
