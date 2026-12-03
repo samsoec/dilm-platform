@@ -72,9 +72,7 @@ export function ArticleHeader({
               </p>
             ) : null}
             {dated ? (
-              <p className={`text-body-3 text-text-subtle opacity-70 ${tall}`}>
-                {dated}
-              </p>
+              <p className={`text-body-3 text-text-subtle ${tall}`}>{dated}</p>
             ) : null}
           </div>
         ) : null}
