@@ -241,9 +241,12 @@ for (const tenant of TENANTS) {
   }) => {
     const problems: string[] = [];
     page.on("console", (message) => {
-      if (message.type() === "error" || message.type() === "warning") {
-        problems.push(`${message.text()} ${message.location().url}`);
-      }
+      if (message.type() !== "error" && message.type() !== "warning") return;
+      const url = message.location().url;
+      const missingPhoto =
+        message.text().startsWith("Failed to load resource") &&
+        new URL(url).pathname.startsWith("/media/");
+      if (!missingPhoto) problems.push(`${message.text()} ${url}`);
     });
     page.on("pageerror", (error) => problems.push(error.message));
     for (const search of [

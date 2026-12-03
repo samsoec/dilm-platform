@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CAREER_APPLY_PATH, CAREER_PRESIGN_PATH } from "@dilm/shared-types";
 
-import { proxy } from "./proxy";
+import { config, proxy } from "./proxy";
 
 function call(host: string, path = "/en/about") {
   return proxy(
@@ -14,6 +14,26 @@ function call(host: string, path = "/en/about") {
 function rewriteOf(response: Response) {
   return new URL(response.headers.get("x-middleware-rewrite")!).pathname;
 }
+
+describe("proxy matcher", () => {
+  const matcher = new RegExp(`^${config.matcher[0]}$`);
+
+  it("skips static assets", () => {
+    for (const path of [
+      "/maps/asean-australia.svg",
+      "/_next/x",
+      "/favicon.ico",
+    ]) {
+      expect(matcher.test(path), path).toBe(false);
+    }
+  });
+
+  it("still matches pages that merely start like a skipped prefix", () => {
+    for (const path of ["/maps", "/en/maps", "/maps-and-directions"]) {
+      expect(matcher.test(path), path).toBe(true);
+    }
+  });
+});
 
 describe("proxy", () => {
   it("rewrites /robots.txt to the tenant robots route", () => {
