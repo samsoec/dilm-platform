@@ -1,7 +1,19 @@
-import { Button, CMS_BUTTON_APPEARANCE } from "@/components/Button";
+import {
+  Button,
+  CMS_BUTTON_APPEARANCE,
+  type ButtonAppearance,
+} from "@/components/Button";
 import { WHOLE_PIXEL_HEIGHT } from "@/components/classes";
 import { SiteShell, type ShellData } from "@/components/SiteShell";
 import type { NotFoundContent } from "@/rendering/notFoundContent";
+
+export const NOT_FOUND_BUTTON_APPEARANCE: Record<
+  NotFoundContent["message"]["buttons"][number]["style"],
+  ButtonAppearance
+> = {
+  ...CMS_BUTTON_APPEARANCE,
+  text: { kind: "tertiary", variant: "invert" },
+};
 
 export function NotFoundSection({ message, locale }: NotFoundContent) {
   return (
@@ -41,9 +53,7 @@ export function NotFoundSection({ message, locale }: NotFoundContent) {
             label && href ? (
               <Button
                 key={index}
-                {...(style === "text"
-                  ? { kind: "tertiary", variant: "invert" }
-                  : CMS_BUTTON_APPEARANCE[style])}
+                {...NOT_FOUND_BUTTON_APPEARANCE[style]}
                 href={href}
                 locale={locale}
                 newTab={newTab}

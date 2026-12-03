@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { AxeResults } from "axe-core";
 import { TENANT_DOMAINS } from "@dilm/shared-types";
 import { expect, test } from "@playwright/test";
 
@@ -33,6 +34,22 @@ const REQUIRED_HEADERS = [
   "content-security-policy",
 ];
 
+function expectNoSeriousAxe(results: AxeResults) {
+  const serious = results.violations.filter(
+    (violation) =>
+      violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(
+    serious.map((violation) => ({
+      id: violation.id,
+      nodes: violation.nodes.map((node) => ({
+        target: node.target,
+        summary: node.any[0]?.message,
+      })),
+    })),
+  ).toEqual([]);
+}
+
 function expectSecurityHeaders(headers: Record<string, string>) {
   for (const name of REQUIRED_HEADERS) {
     expect(headers[name], name).toBeTruthy();
@@ -56,19 +73,7 @@ for (const tenant of TENANTS) {
       const results = await new AxeBuilder({ page })
         .exclude("[data-shell-overlay]")
         .analyze();
-      const serious = results.violations.filter(
-        (violation) =>
-          violation.impact === "serious" || violation.impact === "critical",
-      );
-      expect(
-        serious.map((violation) => ({
-          id: violation.id,
-          nodes: violation.nodes.map((node) => ({
-            target: node.target,
-            summary: node.any[0]?.message,
-          })),
-        })),
-      ).toEqual([]);
+      expectNoSeriousAxe(results);
     });
   }
 
@@ -86,19 +91,7 @@ for (const tenant of TENANTS) {
       const results = await new AxeBuilder({ page })
         .exclude("[data-shell-overlay]")
         .analyze();
-      const serious = results.violations.filter(
-        (violation) =>
-          violation.impact === "serious" || violation.impact === "critical",
-      );
-      expect(
-        serious.map((violation) => ({
-          id: violation.id,
-          nodes: violation.nodes.map((node) => ({
-            target: node.target,
-            summary: node.any[0]?.message,
-          })),
-        })),
-      ).toEqual([]);
+      expectNoSeriousAxe(results);
     });
   }
 
@@ -207,7 +200,7 @@ test("a path under /api/revalidate returns 404", async ({ request }) => {
   expect(response.status()).toBe(404);
 });
 
-for (const tenant of TENANTS.slice(0, 2)) {
+for (const tenant of TENANTS) {
   for (const locale of LOCALES) {
     test(`unmatched ${tenant.slug} ${locale} path renders the company noindex 404`, async ({
       page,
@@ -239,6 +232,11 @@ for (const tenant of TENANTS.slice(0, 2)) {
         headers: { host: TENANT_DOMAINS[tenant.slug] },
       });
       expect(await sitemap.text()).not.toContain("does-not-exist");
+      // TODO(DILM-231): Chat Us is white on #20b038 (2.86:1) as drawn in Figma; drop the exclusion once the design owner decides.
+      const results = await new AxeBuilder({ page })
+        .exclude("[data-shell-overlay]")
+        .analyze();
+      expectNoSeriousAxe(results);
     });
   }
 }
