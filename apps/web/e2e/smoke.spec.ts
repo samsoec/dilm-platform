@@ -204,6 +204,83 @@ for (const tenant of TENANTS) {
     });
   }
 
+  const CAREER_STATES = [
+    { name: "initial", search: "" },
+    { name: "search hit", search: "?q=engineer" },
+    { name: "search miss", search: "?q=zzz" },
+  ] as const;
+  for (const locale of LOCALES) {
+    for (const state of CAREER_STATES) {
+      test(`${tenant.slug} ${locale} career ${state.name} has one main heading and no serious axe violations`, async ({
+        page,
+      }) => {
+        const response = await page.goto(
+          `${origin(tenant.slug)}/${locale}/career${state.search}`,
+        );
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await expect(page.locator("main h1")).toHaveCount(1);
+        const cards = page.locator("main ul > li a[href*='/career/']");
+        if (state.name === "search miss") {
+          await expect(cards).toHaveCount(0);
+          await expect(page.locator("main h3").first()).toBeVisible();
+        } else {
+          await expect(cards.first()).toBeVisible();
+        }
+        // TODO(DILM-231): Chat Us is white on #20b038 (2.86:1) as drawn in Figma; drop the exclusion once the design owner decides.
+        const results = await new AxeBuilder({ page })
+          .exclude("[data-shell-overlay]")
+          .analyze();
+        expectNoSeriousAxe(results);
+      });
+    }
+  }
+
+  test(`${tenant.slug} career filters read bad values without a hydration warning`, async ({
+    page,
+  }) => {
+    const problems: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() !== "error" && message.type() !== "warning") return;
+      const url = message.location().url;
+      const missingPhoto =
+        message.text().startsWith("Failed to load resource") &&
+        new URL(url).pathname.startsWith("/media/");
+      if (!missingPhoto) problems.push(`${message.text()} ${url}`);
+    });
+    page.on("pageerror", (error) => problems.push(error.message));
+    for (const search of [
+      "?department=Nope&page=abc",
+      "?page=0",
+      "?page=-1",
+      "?page=999",
+      "?q=%20%20&department=",
+      "?department=Engineering&page=1.5",
+    ]) {
+      const response = await page.goto(
+        `${origin(tenant.slug)}/en/career${search}`,
+      );
+      expect(response?.status(), search).toBe(200);
+      await expect(page.locator("main h1")).toHaveCount(1);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test(`${tenant.slug} en career detail has one main heading and no serious axe violations`, async ({
+    page,
+  }) => {
+    const response = await page.goto(
+      `${origin(tenant.slug)}/en/career/process-engineer`,
+    );
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("main h1")).toHaveCount(1);
+    // TODO(DILM-231): Chat Us is white on #20b038 (2.86:1) as drawn in Figma; drop the exclusion once the design owner decides.
+    const results = await new AxeBuilder({ page })
+      .exclude("[data-shell-overlay]")
+      .analyze();
+    expectNoSeriousAxe(results);
+  });
+
   test(`${tenant.slug} serves its own robots.txt that blocks non-production`, async ({
     request,
   }) => {

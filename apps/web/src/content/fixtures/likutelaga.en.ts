@@ -1051,7 +1051,7 @@ export const routes = [
           jobType: true,
         },
         searchPlaceholder: "Search jobs or keywords...",
-        emptyText: null,
+        emptyText: "No open positions match your search.",
         items: [
           {
             id: 30,

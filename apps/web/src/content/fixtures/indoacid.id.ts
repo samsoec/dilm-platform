@@ -1051,7 +1051,7 @@ export const routes = [
           jobType: true,
         },
         searchPlaceholder: "Search jobs or keywords...",
-        emptyText: null,
+        emptyText: "Tidak ada lowongan yang sesuai dengan pencarian Anda.",
         items: [
           {
             id: 10,
