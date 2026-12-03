@@ -91,7 +91,7 @@ function Neighbour({
         </span>
         {item.date ? (
           <span
-            className={`text-body-3 text-text-subtle opacity-70 ${WHOLE_PIXEL_HEIGHT}`}
+            className={`text-body-3 text-text-subtle ${WHOLE_PIXEL_HEIGHT}`}
           >
             {item.date}
           </span>

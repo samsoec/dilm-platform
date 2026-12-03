@@ -144,6 +144,23 @@ for (const tenant of TENANTS) {
     }
   }
 
+  test(`${tenant.slug} en publication detail has one main heading and no serious axe violations`, async ({
+    page,
+  }) => {
+    const response = await page.goto(
+      `${origin(tenant.slug)}/en/category/company-news/driving-industrial-progress-through-continuous-improvement-story`,
+    );
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("main h1")).toHaveCount(1);
+    // TODO(DILM-231): Chat Us is white on #20b038 (2.86:1) as drawn in Figma; drop the exclusion once the design owner decides.
+    // TODO(DILM-249): the highlight ordinals are decorative (#d6dce7, 1.37:1) as drawn in Figma; drop the exclusion once the design owner decides.
+    const results = await new AxeBuilder({ page })
+      .exclude("[data-shell-overlay]")
+      .exclude('[data-slot="highlight-ordinal"]')
+      .analyze();
+    expectNoSeriousAxe(results);
+  });
+
   test(`${tenant.slug} publication pager keeps q and bad page values land on page 1`, async ({
     page,
   }) => {
