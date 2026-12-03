@@ -43,6 +43,7 @@ export const id = {
     allDepartments: "Semua Departemen",
     allLocations: "Semua Lokasi",
     allJobTypes: "Semua Tipe Pekerjaan",
+    upload: "Unggah Berkas",
     resultCount: "posisi ditemukan",
     experience: {
       entry: "Pemula",
