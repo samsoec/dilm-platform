@@ -41,10 +41,13 @@ export default $config({
     const rotation = await import("./src/rotation");
     const queue = await import("./src/queue");
     const observability = await import("./src/observability");
+    const demoEdge = await import("./src/demoEdge");
     const { WEBHOOK_FAILURE_STAGE_ENV } = await import("@dilm/shared-types");
     const { randomBytes } = await import("node:crypto");
     const production = $app.stage === "production";
     const senderSetting = sesSenderSetting($app.stage);
+    const demo = demoEdge.demoEdgeEnabled($app.stage);
+    const demoOrigin = demo ? demoEdge.demoUrl() : undefined;
 
     const caller = aws.getCallerIdentityOutput({});
     const partition = aws.getPartitionOutput({});
@@ -292,6 +295,7 @@ export default $config({
       logicalName: string,
       bucket: aws.s3.Bucket,
       name: string,
+      tlsPolicy = true,
     ) => {
       new aws.s3.BucketPublicAccessBlock(`${logicalName}PublicAccess`, {
         bucket: bucket.id,
@@ -309,6 +313,7 @@ export default $config({
           ],
         },
       );
+      if (!tlsPolicy) return;
       new aws.s3.BucketPolicy(`${logicalName}TlsOnly`, {
         bucket: bucket.id,
         policy: partition.partition.apply((partitionName) =>
@@ -330,7 +335,7 @@ export default $config({
       bucket: publicBucketName,
       forceDestroy: !production,
     });
-    bucketSecurity("PublicBucket", publicBucket, publicBucketName);
+    bucketSecurity("PublicBucket", publicBucket, publicBucketName, !demo);
     const publicBucketLinkable = new sst.Linkable("PublicBucket", {
       properties: {
         name: publicBucket.bucket,
@@ -471,6 +476,7 @@ export default $config({
       await payload.accountConcurrencyLimit($app.stage, REGION),
     );
     if (concurrencyPlan.warning) console.warn(concurrencyPlan.warning);
+    const payloadTls = payload.payloadFunctionTls($app.stage);
     const payloadFunction = new sst.aws.Function("PayloadCms", {
       bundle: $dev
         ? payload.payloadBundleDir($cli.paths.root)
@@ -493,7 +499,11 @@ export default $config({
       concurrency: concurrencyPlan.reserved
         ? { reserved: concurrencyPlan.reserved }
         : undefined,
-      ...payload.payloadFunctionTls($app.stage),
+      ...payloadTls,
+      environment: {
+        ...("environment" in payloadTls ? payloadTls.environment : {}),
+        ...(demoOrigin ? { REVALIDATE_ORIGIN: demoOrigin } : {}),
+      },
     });
     const adminInvoke = new aws.lambda.Permission("AdminApiInvokePayload", {
       action: "lambda:InvokeFunction",
@@ -779,7 +789,12 @@ export default $config({
     );
     new aws.s3.BucketCorsConfiguration("CvPrivateCors", {
       bucket: cvBucket.id,
-      corsRules: [web.cvUploadCorsRule()],
+      corsRules: [
+        ((rule) =>
+          demoOrigin
+            ? { ...rule, allowedOrigins: [...rule.allowedOrigins, demoOrigin] }
+            : rule)(web.cvUploadCorsRule()),
+      ],
     });
     new aws.s3.BucketLifecycleConfiguration("PublicWebCacheLifecycle", {
       bucket: publicBucket.id,
@@ -895,6 +910,122 @@ export default $config({
       principal: "events.amazonaws.com",
       sourceArn: webWarmRule.arn,
     });
+    let webDemoUrl: $util.Output<string> | undefined;
+    if (demo) {
+      const webDemoAccessControl = new aws.cloudfront.OriginAccessControl(
+        "WebDemoAccessControl",
+        {
+          name: `dilm-${$app.stage}-web-demo`,
+          originAccessControlOriginType: "s3",
+          signingBehavior: "always",
+          signingProtocol: "sigv4",
+        },
+      );
+      const webDemoRequest = new aws.cloudfront.Function("WebDemoRequest", {
+        name: `dilm-${$app.stage}-web-demo-request`,
+        runtime: "cloudfront-js-2.0",
+        comment:
+          "Demo only: /{tenant}/... picks a tenant and remembers it in a cookie; every request is forwarded with that tenant's domain as x-forwarded-host.",
+        publish: true,
+        code: demoEdge.demoViewerRequestCode(),
+      });
+      const webDemoResponse = new aws.cloudfront.Function("WebDemoResponse", {
+        name: `dilm-${$app.stage}-web-demo-response`,
+        runtime: "cloudfront-js-2.0",
+        comment:
+          "Demo only: maps redirects to a tenant domain back onto this distribution and marks every answer noindex.",
+        publish: true,
+        code: demoEdge.demoViewerResponseCode(),
+      });
+      const webDemoDistribution = new aws.cloudfront.Distribution(
+        "WebDemoDistribution",
+        {
+          enabled: true,
+          comment: `dilm-${$app.stage} web demo (all tenants on one host)`,
+          isIpv6Enabled: false,
+          httpVersion: "http2",
+          priceClass: "PriceClass_100",
+          origins: [
+            {
+              originId: "web",
+              domainName: webFunction.url.apply((url) => new URL(url).hostname),
+              customOriginConfig: {
+                httpPort: 80,
+                httpsPort: 443,
+                originProtocolPolicy: "https-only",
+                originSslProtocols: ["TLSv1.2"],
+                originReadTimeout: edge.ORIGIN_READ_TIMEOUT_SECONDS,
+              },
+            },
+            {
+              originId: "webStatic",
+              domainName: publicBucket.bucketRegionalDomainName,
+              originPath: `/${web.WEB_STATIC_PREFIX.replace(/\/$/, "")}`,
+              originAccessControlId: webDemoAccessControl.id,
+            },
+            {
+              originId: "publicBucket",
+              domainName: publicBucket.bucketRegionalDomainName,
+              originAccessControlId: webDemoAccessControl.id,
+            },
+          ],
+          defaultCacheBehavior: {
+            targetOriginId: "web",
+            viewerProtocolPolicy: "redirect-to-https",
+            allowedMethods: [
+              "GET",
+              "HEAD",
+              "OPTIONS",
+              "PUT",
+              "POST",
+              "PATCH",
+              "DELETE",
+            ],
+            cachedMethods: ["GET", "HEAD"],
+            cachePolicyId: edge.CACHING_DISABLED_POLICY_ID,
+            originRequestPolicyId: edge.ALL_VIEWER_EXCEPT_HOST_POLICY_ID,
+            compress: true,
+            functionAssociations: [
+              { eventType: "viewer-request", functionArn: webDemoRequest.arn },
+              {
+                eventType: "viewer-response",
+                functionArn: webDemoResponse.arn,
+              },
+            ],
+          },
+          orderedCacheBehaviors: demoEdge
+            .demoStaticPathPatterns(
+              edge.staticPathPatterns(webStaticAssets.map((a) => a.key)),
+            )
+            .map(({ pathPattern, origin }) => ({
+              pathPattern,
+              targetOriginId: origin,
+              viewerProtocolPolicy: "redirect-to-https",
+              allowedMethods: ["GET", "HEAD"],
+              cachedMethods: ["GET", "HEAD"],
+              cachePolicyId: edge.CACHING_OPTIMIZED_POLICY_ID,
+              compress: true,
+            })),
+          restrictions: { geoRestriction: { restrictionType: "none" } },
+          viewerCertificate: { cloudfrontDefaultCertificate: true },
+        },
+      );
+      new aws.s3.BucketPolicy("PublicBucketTlsOnly", {
+        bucket: publicBucket.id,
+        policy: $resolve([partition.partition, webDemoDistribution.arn]).apply(
+          ([partitionName, distributionArn]) =>
+            JSON.stringify(
+              demoEdge.demoPublicBucketPolicy(
+                partitionName,
+                publicBucketName,
+                distributionArn,
+                [...demoEdge.DEMO_BUCKET_PREFIXES, web.WEB_STATIC_PREFIX],
+              ),
+            ),
+        ),
+      });
+      webDemoUrl = $interpolate`https://${webDemoDistribution.domainName}`;
+    }
     const alarmPlan = observability.alarmEmailPlan(
       $app.stage,
       process.env.ALARM_EMAIL,
@@ -939,6 +1070,7 @@ export default $config({
       stage: $app.stage,
       adminUrl,
       webUrl: webFunction.url,
+      webDemoUrl,
       payloadFunctionUrl: payloadFunction.url,
       payloadSesSendPolicy: payloadSesSend.arn,
       publicBucket: publicBucket.bucket,

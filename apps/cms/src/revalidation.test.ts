@@ -356,6 +356,22 @@ describe("site revalidator", () => {
     );
   });
 
+  it("sends to the demo edge under the tenant's path when REVALIDATE_ORIGIN is set", () => {
+    const origin = "https://d111.cloudfront.net/";
+    expect(revalidateUrl("www.likutelaga.com", origin)).toBe(
+      "https://d111.cloudfront.net/likutelaga/api/revalidate",
+    );
+    expect(revalidateUrl("indonesianacidsindustry.com", origin)).toBe(
+      "https://d111.cloudfront.net/indoacid/api/revalidate",
+    );
+    expect(revalidateUrl("unknown.example", origin)).toBe(
+      "https://unknown.example/api/revalidate",
+    );
+    expect(revalidateUrl("likutelaga.com", "")).toBe(
+      "https://likutelaga.com/api/revalidate",
+    );
+  });
+
   it("logs what was requested when run from a hook", async () => {
     const { run, logger: log } = harness();
     await run(revalidateTenantLayout(siteRevalidator), { id: 1, tenant: 1 });
