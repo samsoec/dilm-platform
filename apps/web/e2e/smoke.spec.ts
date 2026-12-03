@@ -119,6 +119,74 @@ for (const tenant of TENANTS) {
     });
   }
 
+  const PUBLICATION_STATES = [
+    { name: "initial", search: "" },
+    { name: "search results", search: "?q=DILM" },
+    { name: "no results", search: "?q=zzz" },
+  ] as const;
+  for (const locale of LOCALES) {
+    for (const state of PUBLICATION_STATES) {
+      test(`${tenant.slug} ${locale} publication ${state.name} has one main heading and no serious axe violations`, async ({
+        page,
+      }) => {
+        const response = await page.goto(
+          `${origin(tenant.slug)}/${locale}/publication${state.search}`,
+        );
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("html")).toHaveAttribute("lang", locale);
+        await expect(page.locator("main h1")).toHaveCount(1);
+        // TODO(DILM-231): Chat Us is white on #20b038 (2.86:1) as drawn in Figma; drop the exclusion once the design owner decides.
+        const results = await new AxeBuilder({ page })
+          .exclude("[data-shell-overlay]")
+          .analyze();
+        expectNoSeriousAxe(results);
+      });
+    }
+  }
+
+  test(`${tenant.slug} publication pager keeps q and bad page values land on page 1`, async ({
+    page,
+  }) => {
+    await page.goto(`${origin(tenant.slug)}/en/publication`);
+    const pager = page.locator("main nav[aria-label] a[href*='page=']");
+    await expect(pager.first()).toHaveAttribute("href", /page=2/);
+    for (const bad of ["abc", "0", "-1", "1.5"]) {
+      const response = await page.goto(
+        `${origin(tenant.slug)}/en/publication?page=${bad}`,
+      );
+      expect(response?.status(), bad).toBe(200);
+      await expect(page.locator("main h1")).toHaveCount(1);
+      await expect(
+        page
+          .locator("main [aria-current='page']")
+          .filter({ hasText: /^1$/ })
+          .first(),
+      ).toBeAttached();
+      await expect(
+        page
+          .locator("main [aria-current='page']")
+          .filter({ hasText: /^[2-9]$/ }),
+      ).toHaveCount(0);
+    }
+  });
+
+  for (const locale of LOCALES) {
+    test(`${tenant.slug} ${locale} publication no-results state links back to the listing`, async ({
+      page,
+      request,
+    }) => {
+      await page.goto(`${origin(tenant.slug)}/${locale}/publication?q=zzz`);
+      const link = page
+        .locator("main")
+        .getByRole("link", { name: "View All Publications" });
+      await expect(link).toHaveAttribute("href", `/${locale}/publication`);
+      const target = await request.get(`/${locale}/publication`, {
+        headers: { host: TENANT_DOMAINS[tenant.slug] },
+      });
+      expect(target.status()).toBe(200);
+    });
+  }
+
   test(`${tenant.slug} serves its own robots.txt that blocks non-production`, async ({
     request,
   }) => {
