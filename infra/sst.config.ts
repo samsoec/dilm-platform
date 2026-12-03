@@ -925,7 +925,7 @@ export default $config({
         name: `dilm-${$app.stage}-web-demo-request`,
         runtime: "cloudfront-js-2.0",
         comment:
-          "Demo only: /{tenant}/... picks a tenant and remembers it in a cookie; every request is forwarded with that tenant's domain as x-forwarded-host.",
+          "Demo only: /{tenant} picks a tenant, kept in a cookie; forwards its domain as x-forwarded-host",
         publish: true,
         code: demoEdge.demoViewerRequestCode(),
       });
@@ -933,7 +933,7 @@ export default $config({
         name: `dilm-${$app.stage}-web-demo-response`,
         runtime: "cloudfront-js-2.0",
         comment:
-          "Demo only: maps redirects to a tenant domain back onto this distribution and marks every answer noindex.",
+          "Demo only: maps tenant-domain redirects onto this host; adds noindex",
         publish: true,
         code: demoEdge.demoViewerResponseCode(),
       });
