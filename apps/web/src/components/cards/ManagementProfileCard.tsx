@@ -35,9 +35,7 @@ export function ManagementProfileCard({
       </div>
       <div className="flex flex-col gap-medium">
         <Heading className="text-heading-6 text-text-default">{name}</Heading>
-        <p
-          className={`text-body-2 text-text-subtle opacity-70 ${WHOLE_PIXEL_HEIGHT}`}
-        >
+        <p className={`text-body-2 text-text-subtle ${WHOLE_PIXEL_HEIGHT}`}>
           {position}
         </p>
       </div>

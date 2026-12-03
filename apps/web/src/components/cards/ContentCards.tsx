@@ -19,7 +19,7 @@ type LinkProps = {
 };
 
 const CATEGORY = `text-caption-2 text-text-brand ${WHOLE_PIXEL_HEIGHT}`;
-const DATE = `text-body-3 text-text-subtle opacity-70 ${WHOLE_PIXEL_HEIGHT}`;
+const DATE = `text-body-3 text-text-subtle ${WHOLE_PIXEL_HEIGHT}`;
 const DESCRIPTION = `text-body-2 ${WHOLE_PIXEL_HEIGHT}`;
 const SUBTLE = "text-text-subtle";
 const BODY_TITLE = `line-clamp-2 text-body-1-bold text-text-default lift:text-text-brand ${WHOLE_PIXEL_HEIGHT}`;
@@ -555,6 +555,7 @@ export function RelatedArticleItem({
     >
       <span
         aria-hidden
+        data-slot="highlight-ordinal"
         className={`${hugging ? "layout:w-8xlarge" : "w-8xlarge"} shrink-0 self-start text-heading-4 text-text-disabled ${WHOLE_PIXEL_HEIGHT}`}
       >
         {String(index).padStart(2, "0")}
