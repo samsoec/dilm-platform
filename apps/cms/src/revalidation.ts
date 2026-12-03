@@ -11,6 +11,8 @@ import {
   signRevalidation,
 } from "@dilm/runtime-config";
 
+import { TENANT_DOMAINS, TENANT_SLUGS } from "@dilm/shared-types";
+
 import { normalizeDomain } from "./fields/linkResolve";
 import { localization } from "./localization";
 
@@ -105,7 +107,16 @@ export type SiteRevalidatorOptions = {
 export const REVALIDATION_REQUESTED = "Revalidation requested";
 export const REVALIDATE_TIMEOUT_MS = 20_000;
 
-export function revalidateUrl(host: string): string {
+export function revalidateUrl(
+  host: string,
+  demoOrigin: string | undefined = process.env.REVALIDATE_ORIGIN,
+): string {
+  const origin = demoOrigin?.trim().replace(/\/+$/, "");
+  const bare = host.toLowerCase().replace(/^www\./, "");
+  const slug = TENANT_SLUGS.find(
+    (candidate) => TENANT_DOMAINS[candidate] === bare,
+  );
+  if (origin && slug) return `${origin}/${slug}${REVALIDATE_PATH}`;
   const local = host.endsWith(".localhost") || /:\d+$/.test(host);
   return `${local ? "http" : "https"}://${host}${REVALIDATE_PATH}`;
 }
