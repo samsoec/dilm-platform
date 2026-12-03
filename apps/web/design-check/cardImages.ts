@@ -12,6 +12,7 @@ import {
   LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
   OTHER_CONTACT_LOGO_FILES,
+  OTHER_OPPORTUNITIES_PHOTO_FILE,
   POST_BODY_PHOTO_REGIONS,
   PUBLICATION_PHOTO_FILES,
   certificateFile,
@@ -56,6 +57,11 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
     write(`images/${file}`, file, (buffer) => buffer);
   }
   write(`images/${LIFE_AT_PHOTO_FILE}`, LIFE_AT_PHOTO_FILE, (file) => file);
+  write(
+    `images/${OTHER_OPPORTUNITIES_PHOTO_FILE}`,
+    OTHER_OPPORTUNITIES_PHOTO_FILE,
+    (file) => file,
+  );
   write(`images/${LOCATION_MAP_FILE}`, LOCATION_MAP_FILE, (file) => file);
   write("brand/logo-indo-acid-contact.png", OTHER_CONTACT_LOGO_FILES[1], (f) =>
     cropFraction(f, { x: 0, y: 0, width: 1, height: 0.8 }),

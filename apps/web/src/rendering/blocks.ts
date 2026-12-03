@@ -7,6 +7,7 @@ import { LocationMapSection } from "./LocationMapSection";
 import { ArticleHeaderSection } from "./ArticleHeaderSection";
 import { JobDetailSection } from "./JobDetailSection";
 import { JobListingSection } from "./JobListingSection";
+import { JobShowcaseSection } from "./JobShowcaseSection";
 import { PageHeroSection } from "./PageHeroSection";
 import { PostArticleSection } from "./PostArticleSection";
 import { PostListingSection } from "./PostListingSection";
@@ -37,7 +38,7 @@ export const blockComponents = {
   solutionShowcase: StubBlock,
   postShowcase: StubBlock,
   jobListing: JobListingSection,
-  jobShowcase: StubBlock,
+  jobShowcase: JobShowcaseSection,
   irDocuments: StubBlock,
   entityMap: StubBlock,
   groupShowcase: StubBlock,
