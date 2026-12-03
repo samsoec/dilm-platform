@@ -13,6 +13,7 @@ import {
 } from "./contact";
 import { contentCardEntries } from "./contentCards";
 import { featureGridEntries } from "./featureGrid";
+import { jobShowcaseEntries } from "./jobShowcase";
 import { formEntries } from "./forms";
 import { heroEntries } from "./heroes";
 import { iconEntries } from "./icons";
@@ -57,4 +58,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...postDetailEntries,
   ...jobDetailEntries,
   ...featureGridEntries,
+  ...jobShowcaseEntries,
 ];

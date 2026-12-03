@@ -7,6 +7,8 @@ export const OTHER_CONTACT_LOGO_FILES = {
 
 export const LIFE_AT_PHOTO_FILE = "life-at.jpg";
 
+export const OTHER_OPPORTUNITIES_PHOTO_FILE = "other-opportunities.jpg";
+
 export const LOCATION_MAP_FILE = "contact-location.png";
 
 export const MANAGEMENT_PHOTO_FILE = "card-management-photo.jpg";
