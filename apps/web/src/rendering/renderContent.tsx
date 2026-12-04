@@ -12,6 +12,7 @@ import { buildMetadata } from "@/seo/metadata";
 import { isLocale } from "@/tenant/locales";
 
 import { BlockList } from "./BlockList";
+import { headerVariantFor } from "./headerVariant";
 import { readShell } from "./readShell";
 import { resolveContent } from "./resolve";
 import type { QueryState } from "./types";
@@ -62,7 +63,7 @@ export async function renderContent(
   const shell = await readShell(tenant, locale, path, context.alternates);
   const named = doc as { title?: string | null; name?: string | null };
   const page = (
-    <SiteShell shell={shell}>
+    <SiteShell shell={shell} headerVariant={headerVariantFor(layout)}>
       <BlockList
         layout={layout}
         context={{

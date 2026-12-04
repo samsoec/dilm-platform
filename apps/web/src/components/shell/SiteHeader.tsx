@@ -378,8 +378,8 @@ export function SiteHeader({
       ref={wrapper}
       className={
         transparent
-          ? "absolute inset-x-none top-none z-30"
-          : "relative z-30 bg-surface-page layout:bg-surface-default"
+          ? "fixed inset-x-none top-none z-30"
+          : "fixed inset-x-none top-none z-30 bg-surface-page layout:bg-surface-default"
       }
     >
       <div className="flex h-[3.5rem] items-center justify-between pl-medium pr-4xlarge layout:h-[6.5rem] layout:justify-start layout:pl-7xlarge layout:pr-[1.3125rem]">
