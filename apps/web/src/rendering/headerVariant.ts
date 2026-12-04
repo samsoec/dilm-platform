@@ -18,3 +18,11 @@ export function headerVariantFor(layout: readonly Block[]): HeaderVariant {
     ? "transparent"
     : "white";
 }
+
+const RESERVES_TOP_BLOCKS: readonly string[] = ["articleHeader", "recordHero"];
+
+export function needsNavbarSpacer(layout: readonly Block[]): boolean {
+  if (headerVariantFor(layout) !== "white") return false;
+  const first = layout[0];
+  return !first || !RESERVES_TOP_BLOCKS.includes(first.blockType);
+}

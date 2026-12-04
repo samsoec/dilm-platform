@@ -26,11 +26,13 @@ export function SiteShell({
   showContactBand = true,
   shell,
   headerVariant = "white",
+  navbarSpacer = false,
 }: {
   children: ReactNode;
   showContactBand?: boolean;
   shell?: ShellData;
   headerVariant?: HeaderVariant;
+  navbarSpacer?: boolean;
 }) {
   return (
     <>
@@ -49,6 +51,9 @@ export function SiteShell({
       ) : (
         <header data-slot="site-header" />
       )}
+      {navbarSpacer ? (
+        <div aria-hidden="true" className="h-[3.5rem] layout:h-[6.5rem]" />
+      ) : null}
       <main id={MAIN_ID} tabIndex={-1}>
         {children}
       </main>

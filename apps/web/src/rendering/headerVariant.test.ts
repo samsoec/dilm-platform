@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { headerVariantFor } from "./headerVariant";
+import { headerVariantFor, needsNavbarSpacer } from "./headerVariant";
 import type { Block } from "./types";
 
 const block = (value: object) => value as Block;
@@ -39,5 +39,29 @@ describe("headerVariantFor", () => {
       block({ blockType: "pageHero" }),
     ];
     expect(headerVariantFor(layout)).toBe("white");
+  });
+});
+
+describe("needsNavbarSpacer", () => {
+  it("is false under the transparent navbar", () => {
+    expect(needsNavbarSpacer([block({ blockType: "pageHero" })])).toBe(false);
+  });
+
+  it.each(["articleHeader", "recordHero"])(
+    "is false when a white %s already reserves the top",
+    (blockType) => {
+      expect(needsNavbarSpacer([block({ blockType })])).toBe(false);
+    },
+  );
+
+  it.each(["featureGrid", "contactInquiry", "locationMap", "jobListing"])(
+    "is true when a white %s opens the page",
+    (blockType) => {
+      expect(needsNavbarSpacer([block({ blockType })])).toBe(true);
+    },
+  );
+
+  it("is true for an empty layout", () => {
+    expect(needsNavbarSpacer([])).toBe(true);
   });
 });
