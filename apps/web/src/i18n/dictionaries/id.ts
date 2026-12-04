@@ -2,7 +2,6 @@ import type { Dictionary } from "./en";
 
 export const id = {
   nav: {
-    skipToContent: "Langsung ke konten",
     onThisPage: "Di halaman ini",
     breadcrumb: "Jejak navigasi",
     pagination: "Halaman",

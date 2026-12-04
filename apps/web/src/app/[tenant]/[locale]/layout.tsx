@@ -6,9 +6,7 @@ import { readMeasurementId } from "@/analytics/measurementId";
 import { Analytics } from "@/components/Analytics";
 import { JsonLd } from "@/components/JsonLd";
 import { ScrollReveal } from "@/components/ScrollReveal";
-import { MAIN_ID } from "@/components/SiteShell";
 import { designCheckMode } from "@/gallery/enabled";
-import { getDictionary } from "@/i18n";
 import { organizationJsonLd } from "@/seo/organization";
 import { readSeoDefaults } from "@/seo/defaults";
 import { isLocale } from "@/tenant/locales";
@@ -29,7 +27,6 @@ export default async function LocaleLayout({
   if (slug === undefined || !isLocale(locale)) notFound();
   const seo = await readSeoDefaults(slug, locale);
   const measurementId = await readMeasurementId(slug, locale);
-  const dictionary = getDictionary(locale);
   return (
     <html
       lang={locale}
@@ -37,7 +34,6 @@ export default async function LocaleLayout({
       className={`${plusJakartaSans.variable} ${ibmPlexSans.variable} ${inter.variable}`}
     >
       <body>
-        <a href={`#${MAIN_ID}`}>{dictionary.nav.skipToContent}</a>
         <JsonLd data={organizationJsonLd(slug, seo)} />
         {children}
         {designCheckMode(process.env) ? null : <ScrollReveal />}
