@@ -64,7 +64,7 @@ function useDocumentName(): DocumentName {
   useEffect(() => {
     if (!needsFallback || !titleField) return;
     const controller = new AbortController();
-    const url = `${config.serverURL}${config.routes.api}/${collectionSlug}/${id}?locale=${defaultLocale}&depth=0&fallback-locale=none`;
+    const url = `${config.serverURL}${config.routes.api}/${collectionSlug}${id === undefined ? "" : `/${id}`}?locale=${defaultLocale}&depth=0&fallback-locale=none`;
     fetch(url, { credentials: "include", signal: controller.signal })
       .then((response) => (response.ok ? response.json() : undefined))
       .then((doc) => setDefaultLocaleTitle(doc?.[titleField]))
@@ -94,14 +94,12 @@ export function UnsavedChangesReporter() {
   const entity = collectionSlug
     ? getEntityConfig({ collectionSlug })
     : undefined;
-  const hasDrafts =
-    id !== undefined &&
-    Boolean(
-      entity &&
-      "versions" in entity &&
-      (entity.versions as { drafts?: unknown })?.drafts,
-    );
-  const formAction = `${config.serverURL}${config.routes.api}/${collectionSlug}/${id}?locale=${localeCode}&depth=0&fallback-locale=null`;
+  const hasDrafts = Boolean(
+    entity &&
+    "versions" in entity &&
+    (entity.versions as { drafts?: unknown })?.drafts,
+  );
+  const formAction = `${config.serverURL}${config.routes.api}/${collectionSlug}${id === undefined ? "" : `/${id}`}?locale=${localeCode}&depth=0&fallback-locale=null`;
 
   useEffect(() => {
     report({
