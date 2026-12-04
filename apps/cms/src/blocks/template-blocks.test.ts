@@ -52,6 +52,7 @@ import { postArticle } from "./postArticle";
 import { productApplications } from "./productApplications";
 import { productOverview } from "./productOverview";
 import { productSpecifications } from "./productSpecifications";
+import { missingHeroWarning } from "../detailTemplates";
 import { recordHero } from "./recordHero";
 import { solutionApplications } from "./solutionApplications";
 import { solutionImpact } from "./solutionImpact";
@@ -245,6 +246,35 @@ describe("recordHero (§4.5.28)", () => {
     for (const field of labels.fields as { localized?: boolean }[]) {
       expect(field.localized).toBe(true);
     }
+  });
+
+  it("shows only the fact labels of the template's record type", () => {
+    const labels = named(recordHero.fields, "metaLabels") as GroupField;
+    const shown = (recordType: string) =>
+      (
+        labels.fields as {
+          name: string;
+          admin?: { condition?: (data: object) => boolean };
+        }[]
+      )
+        .filter((field) => field.admin?.condition?.({ recordType }))
+        .map((field) => field.name);
+    expect(shown("job")).toEqual([...HERO_ATTRIBUTES.job]);
+    expect(shown("post")).toEqual([...HERO_ATTRIBUTES.post]);
+  });
+
+  it("describes the block in plain words", () => {
+    expect(recordHero.admin?.custom?.catalog.purpose).toContain(
+      "Title, summary and facts come from each record. Set only the labels.",
+    );
+  });
+
+  it("warns when a product, solution, job or post template has no hero", () => {
+    expect(missingHeroWarning("job", [{ blockType: "jobDetail" }])).toContain(
+      "no Record hero",
+    );
+    expect(missingHeroWarning("job", [{ blockType: "recordHero" }])).toBeNull();
+    expect(missingHeroWarning("category", [])).toBeNull();
   });
 });
 

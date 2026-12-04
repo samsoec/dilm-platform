@@ -161,3 +161,21 @@ export async function countGovernedRecords(
     }
   }
 }
+
+export const HERO_RECORD_TYPES: readonly DetailRecordType[] = [
+  "product",
+  "solution",
+  "job",
+  "post",
+];
+
+export function missingHeroWarning(
+  recordType: unknown,
+  layout: unknown,
+): string | null {
+  if (!HERO_RECORD_TYPES.includes(recordType as DetailRecordType)) return null;
+  const rows = Array.isArray(layout) ? layout : [];
+  if (rows.some((row) => row?.blockType === "recordHero")) return null;
+  const label = RECORD_TYPE_LABELS[recordType as DetailRecordType];
+  return `This ${label.toLowerCase()} template has no Record hero. Pages built from it will have no title, breadcrumb or facts at the top. Add a Record hero as the first section.`;
+}

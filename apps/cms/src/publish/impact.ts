@@ -13,7 +13,7 @@ import {
   hasTenantAccess,
   isTenantEditorOrAbove,
 } from "../access";
-import { countGovernedRecords } from "../detailTemplates";
+import { countGovernedRecords, missingHeroWarning } from "../detailTemplates";
 import {
   ALL_SITE_COLLECTIONS,
   allSitesLabel,
@@ -432,6 +432,9 @@ export async function publishImpact(
         )
       : null,
     block: publishBlock(collection, doc),
+    warning: detail
+      ? missingHeroWarning(doc.recordType, (doc as { layout?: unknown }).layout)
+      : null,
     note: await publishNote(payload, req, collection, doc),
     template,
     live: doc._status === "published" && !doc.deletedAt,
