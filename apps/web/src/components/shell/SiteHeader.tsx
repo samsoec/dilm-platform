@@ -27,6 +27,7 @@ import { ChevronDownIcon, MenuListIcon, SearchIcon, XIcon } from "../icons";
 import { LanguageSwitch, switchLocaleHref } from "../LanguageSwitch";
 import { NavListItem } from "../NavListItem";
 import { useModalFocus } from "../popups/useModalFocus";
+import { useScrolled } from "./useScrolled";
 
 export type HeaderVariant = "white" | "transparent";
 
@@ -324,8 +325,9 @@ export function SiteHeader({
   variant = "white",
   openMenu = null,
 }: SiteHeaderProps) {
-  const transparent = variant === "transparent";
   const [drawer, setDrawer] = useState(false);
+  const scrolled = useScrolled(variant === "transparent");
+  const transparent = variant === "transparent" && !scrolled && !drawer;
   const dictionary = getDictionary(locale);
   const wrapper = useModalFocus(drawer, () => setDrawer(false));
 
@@ -376,11 +378,11 @@ export function SiteHeader({
   return (
     <div
       ref={wrapper}
-      className={
+      className={`fixed inset-x-none top-none z-30 transition-interactive ${
         transparent
-          ? "fixed inset-x-none top-none z-30"
-          : "fixed inset-x-none top-none z-30 bg-surface-page layout:bg-surface-default"
-      }
+          ? "bg-transparent"
+          : "bg-surface-page layout:bg-surface-default"
+      }`}
     >
       <div className="flex h-[3.5rem] items-center justify-between pl-medium pr-4xlarge layout:h-[6.5rem] layout:justify-start layout:pl-7xlarge layout:pr-[1.3125rem]">
         <a
