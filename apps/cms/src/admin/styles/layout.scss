@@ -628,6 +628,21 @@
     cursor: pointer;
   }
 
+  .dil-section-row__handle:not(:focus-visible) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dil-section-row__handle,
+  .dil-section-row__menu,
+  .dil-section-row__insert {
+    pointer-events: auto;
+  }
+
   .dil-section-row__number,
   .dil-section-row__slug {
     color: var(--dil-muted);
