@@ -44,12 +44,20 @@ export const HERO_ATTRIBUTE_OWNERS: Record<
   publishedDate: "post",
 };
 
+export function showsFactLabel(
+  key: (typeof HERO_ATTRIBUTE_KEYS)[number],
+  data: { recordType?: string | null } | undefined,
+): boolean {
+  return !data?.recordType || data.recordType === HERO_ATTRIBUTE_OWNERS[key];
+}
+
 const metaLabelFields: Field[] = HERO_ATTRIBUTE_KEYS.map((key) =>
   withSameAsEnTag({
     name: key,
-    label: `${HERO_ATTRIBUTE_LABELS[key]} (${HERO_ATTRIBUTE_OWNERS[key]} pages)`,
+    label: HERO_ATTRIBUTE_LABELS[key],
     type: "text",
     localized: true,
+    admin: { condition: (data) => showsFactLabel(key, data) },
   }),
 );
 
@@ -62,7 +70,7 @@ export const recordHero = sectionBlock({
   catalog: {
     name: "Record hero",
     purpose:
-      "The top of a product, solution, job or post page: breadcrumb, title, subtitle and a row of facts, all read from the record. You set only the labels.",
+      "The top of a product, solution, job or post page: breadcrumb, title, summary and a row of facts. Title, summary and facts come from each record. Set only the labels.",
     figma: [
       "section/hero-products",
       "section/hero-detail-solution",
@@ -88,7 +96,7 @@ export const recordHero = sectionBlock({
       type: "group",
       admin: {
         description:
-          "One label for each fact in the row. Each record type shows its own facts; the facts themselves come from the record.",
+          "One label for each fact in the row. This template shows the facts of its own record type.",
       },
       fields: metaLabelFields,
     },

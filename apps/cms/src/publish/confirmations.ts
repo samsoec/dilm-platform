@@ -43,6 +43,7 @@ export type Impact = {
   placements: Placement[];
   refusal: TrashRefusal | null;
   block: PublishBlock | null;
+  warning?: string | null;
   note?: BaseNote | null;
   template: TemplateChange | null;
   live: boolean;

@@ -166,6 +166,9 @@ export function PublishConfirm({
           {impact?.template && <p>{templateChangeText(impact.template)}</p>}
           {questions}
           {impact?.note && <BaseNoteBanner note={impact.note} />}
+          {impact?.warning && !block && (
+            <Banner tone="warning">{impact.warning}</Banner>
+          )}
           {block && <Banner tone="error">{block}</Banner>}
         </>
       }
