@@ -1,6 +1,5 @@
 export const en = {
   nav: {
-    skipToContent: "Skip to content",
     onThisPage: "On this page",
     breadcrumb: "Breadcrumb",
     pagination: "Pagination",
