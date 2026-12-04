@@ -76,7 +76,7 @@ function GridItem({
       {marker ? (
         <p
           aria-hidden
-          className={`shrink-0 self-start text-heading-3 text-text-disabled ${WHOLE_PIXEL_HEIGHT} ${WHOLE_PIXEL_WIDTH}`}
+          className={`shrink-0 self-start text-heading-3 text-text-subtle ${WHOLE_PIXEL_HEIGHT} ${WHOLE_PIXEL_WIDTH}`}
         >
           {marker}
         </p>

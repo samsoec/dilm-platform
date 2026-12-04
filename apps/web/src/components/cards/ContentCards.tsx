@@ -556,7 +556,7 @@ export function RelatedArticleItem({
       <span
         aria-hidden
         data-slot="highlight-ordinal"
-        className={`${hugging ? "layout:w-8xlarge" : "w-8xlarge"} shrink-0 self-start text-heading-4 text-text-disabled ${WHOLE_PIXEL_HEIGHT}`}
+        className={`${hugging ? "layout:w-8xlarge" : "w-8xlarge"} shrink-0 self-start text-heading-4 text-text-subtle ${WHOLE_PIXEL_HEIGHT}`}
       >
         {String(index).padStart(2, "0")}
       </span>

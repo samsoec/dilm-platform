@@ -2,3 +2,13 @@
 @import "@dilm/config/tailwind/base.css";
 @import "./theme.css";
 @import "./motion.css";
+
+html {
+  scroll-padding-top: 3.5rem;
+}
+
+@media (width >= theme(--breakpoint-layout)) {
+  html {
+    scroll-padding-top: 6.5rem;
+  }
+}
