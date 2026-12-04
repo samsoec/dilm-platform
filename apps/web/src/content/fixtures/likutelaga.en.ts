@@ -526,6 +526,10 @@ export const routes = [
           },
           buttonStyle: "primary",
         },
+        noPostsState: {
+          title: "No publications yet",
+          description: "New stories and updates will appear here soon.",
+        },
         highlights: {
           title: "Highlighted Updates",
           items: [

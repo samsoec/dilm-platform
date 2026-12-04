@@ -186,6 +186,29 @@ export const postListing = sectionBlock({
         buttonStyleField({ name: "buttonStyle" }),
       ],
     },
+    {
+      name: "noPostsState",
+      label: "No posts yet",
+      type: "group",
+      admin: {
+        description:
+          "Shown when the listing has no posts at all and nobody is searching.",
+      },
+      fields: [
+        withSameAsEnTag({
+          name: "title",
+          label: "Title",
+          type: "text",
+          localized: true,
+        }),
+        withSameAsEnTag({
+          name: "description",
+          label: "Description",
+          type: "textarea",
+          localized: true,
+        }),
+      ],
+    },
     highlightsField(
       "An optional title and up to 5 hand-picked posts, shown as a numbered side list. It stays while a visitor searches.",
     ),

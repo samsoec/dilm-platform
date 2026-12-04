@@ -1511,6 +1511,10 @@ function publicationListing(
         "We couldn't find any publications matching your search. Try different keywords or explore our latest articles.",
       button: link("View All Publications", "/publication"),
     },
+    noPostsState: {
+      title: "No publications yet",
+      description: "New stories and updates will appear here soon.",
+    },
     highlights: highlighted(ctx.posts),
   } as PageBlock & TemplateBlock;
 }

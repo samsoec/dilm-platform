@@ -113,6 +113,22 @@ describe("post listing states", () => {
     expect(view.highlights).toBe(block.highlights);
   });
 
+  it("shows the no-posts state when the listing is empty and nobody searches", () => {
+    const view = postListingView(
+      {
+        ...block,
+        noPostsState: { title: "No publications yet", description: "Soon." },
+      },
+      listing({ total: 0 }),
+      "en",
+    );
+    expect(view.state).toBe("none");
+    expect(view.emptyState?.title).toBe("No publications yet");
+    expect(view.emptyState?.description).toBe("Soon.");
+    expect(view.featured).toBeNull();
+    expect(view.resultsLabel).toBeNull();
+  });
+
   it("reads the requested page", async () => {
     const view = await loadPostListing(
       block,

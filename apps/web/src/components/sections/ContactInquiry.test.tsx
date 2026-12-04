@@ -145,8 +145,9 @@ describe("ContactInquiry", () => {
     expect((busy as HTMLButtonElement).disabled).toBe(true);
     finish(Response.json({ status: "received" }));
     await screen.findByText(/Your inquiry has been sent/);
-    const status = screen.getByRole("status");
-    expect(document.activeElement).toBe(status);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("status")),
+    );
     expect(send).toHaveBeenCalledTimes(1);
     const body = JSON.parse(
       String((send.mock.calls[0] as unknown as [string, RequestInit])[1].body),

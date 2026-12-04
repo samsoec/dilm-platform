@@ -14,7 +14,7 @@ type Ref = number | { id: number } | null | undefined;
 
 export type LabelSegment = { text: string; strong: boolean };
 
-export type PostListingState = "initial" | "search" | "empty";
+export type PostListingState = "initial" | "none" | "search" | "empty";
 
 export type PostListingView = Pick<
   SitePostListing,
@@ -60,7 +60,9 @@ export function postListingView(
 ): PostListingView {
   const { query, featured, items, page, pageCount, links, total } = listing;
   const state: PostListingState = !query
-    ? "initial"
+    ? total > 0
+      ? "initial"
+      : "none"
     : total > 0
       ? "search"
       : "empty";
@@ -84,7 +86,13 @@ export function postListingView(
     emptyState:
       state === "empty"
         ? { ...empty, title: fillTokens(empty?.title, values) }
-        : null,
+        : state === "none"
+          ? {
+              ...empty,
+              title: block.noPostsState?.title,
+              description: block.noPostsState?.description,
+            }
+          : null,
     highlights: block.highlights,
   };
 }
