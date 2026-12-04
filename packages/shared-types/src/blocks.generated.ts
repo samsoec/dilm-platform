@@ -3497,7 +3497,7 @@ export interface RecordHeroBlock {
    */
   currentLabel?: string | null;
   /**
-   * One label for each fact in the row. Each record type shows its own facts; the facts themselves come from the record.
+   * One label for each fact in the row. This template shows the facts of its own record type.
    */
   metaLabels?: {
     formula?: string | null;
