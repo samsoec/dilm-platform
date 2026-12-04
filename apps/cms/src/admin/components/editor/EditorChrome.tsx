@@ -41,7 +41,12 @@ import { DOCUMENT_ACTIONS_ID, PUBLISH_FOLLOW_UP, viewerNotice } from "./editor";
 import { PreviewMenu } from "../preview/PreviewMenu";
 import { LegalDateConfirm } from "../legal/LegalDateConfirm";
 import { useLegalSnapshot } from "../legal/legalForm";
-import { draftSaveAction, needsIndonesian, withLocale } from "./languageSwitch";
+import {
+  createdUrl,
+  needsIndonesian,
+  saveDraftDocument,
+  withLocale,
+} from "./languageSwitch";
 import { RefusalBanner } from "./RefusalBanner";
 import { UrlChangeGuard } from "./UrlChangeGuard";
 import type { UrlSeed } from "./useEditorUrls";
@@ -175,15 +180,20 @@ export function EditorActions({
   const saveDraftAndOpenIndonesian = async () => {
     if (busy) return;
     setBusy(true);
-    const result = await submit({
-      action: draftSaveAction(action),
-      overrides: { _status: "draft" },
-      disableSuccessStatus: true,
-      skipValidation: true,
-    }).catch(() => undefined);
+    const saved = await saveDraftDocument({
+      id,
+      action,
+      getData,
+      submit,
+    });
     setBusy(false);
-    if (!result?.res.ok) return;
-    router.push(withLocale(window.location.href, "id"));
+    if (!saved.ok) return;
+    const target = withLocale(window.location.href, "id");
+    router.push(
+      saved.createdId === undefined
+        ? target
+        : createdUrl(target, saved.createdId),
+    );
   };
 
   const publish = async (impactNow?: Impact) => {

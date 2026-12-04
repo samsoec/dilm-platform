@@ -119,7 +119,7 @@ afterEach(cleanup);
 describe("UnsavedChangesProvider (G-03, FR-UI-74)", () => {
   it("saves a draft, not the live save, before a language switch", async () => {
     const save = vi.fn(async () => true);
-    const saveDraft = vi.fn(async () => true);
+    const saveDraft = vi.fn(async () => ({ ok: true }));
     const { user, action } = await start("language", {
       ...dirtyForm(save),
       saveDraft,
@@ -132,9 +132,22 @@ describe("UnsavedChangesProvider (G-03, FR-UI-74)", () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it("hands the new document id to the action once", async () => {
+    const saveDraft = vi.fn(async () => ({ ok: true, createdId: 42 }));
+    const { user, action } = await start("language", {
+      ...dirtyForm(async () => true),
+      saveDraft,
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Save draft and switch" }),
+    );
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(action).toHaveBeenCalledWith(42);
+  });
+
   it("keeps the live save for the other triggers", async () => {
     const save = vi.fn(async () => true);
-    const saveDraft = vi.fn(async () => true);
+    const saveDraft = vi.fn(async () => ({ ok: true }));
     const { user, action } = await start("leave", {
       ...dirtyForm(save),
       saveDraft,

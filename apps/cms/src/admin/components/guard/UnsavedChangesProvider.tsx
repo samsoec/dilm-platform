@@ -24,20 +24,26 @@ export type FormReport = {
   title: string;
   titled?: boolean;
   save: () => Promise<boolean>;
-  saveDraft?: () => Promise<boolean>;
+  saveDraft?: () => Promise<{
+    ok: boolean;
+    createdId?: string | number;
+  }>;
 };
 
 export type GuardCompany = { name: string; domain?: string };
 
 type Pending = {
   trigger: GuardTrigger;
-  action: () => void;
+  action: (createdId?: string | number) => void;
   form: FormReport;
 };
 
 type GuardContext = {
   company?: GuardCompany;
-  guard: (trigger: GuardTrigger, action: () => void) => void;
+  guard: (
+    trigger: GuardTrigger,
+    action: (createdId?: string | number) => void,
+  ) => void;
   report: (form: FormReport | undefined) => void;
   setCompany: (company: GuardCompany | undefined) => void;
 };
@@ -70,7 +76,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const guard = useCallback(
-    (trigger: GuardTrigger, action: () => void) => {
+    (trigger: GuardTrigger, action: (createdId?: string | number) => void) => {
       const current = form.current;
       if (!current?.modified) {
         action();
@@ -91,9 +97,15 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const saveAndContinue = async () => {
     if (!pending) return;
     const { form: current, trigger } = pending;
-    const saved = await (trigger === "language" && current.saveDraft
-      ? current.saveDraft()
-      : current.save());
+    let createdId: string | number | undefined;
+    let saved: boolean;
+    if (trigger === "language" && current.saveDraft) {
+      const draft = await current.saveDraft();
+      saved = draft.ok;
+      createdId = draft.createdId;
+    } else {
+      saved = await current.save();
+    }
     if (!saved) {
       notify({
         tone: "error",
@@ -102,7 +114,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
       });
       return;
     }
-    pending.action();
+    pending.action(createdId);
   };
 
   return (

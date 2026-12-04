@@ -13,7 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { draftSaveAction } from "../editor/languageSwitch";
+import { createdUrl, saveDraftDocument } from "../editor/languageSwitch";
 import { countChanges, leaveTrigger } from "./changes";
 import { type DocumentName, resolveDocumentName } from "./documentName";
 import { useUnsavedChangesGuard } from "./UnsavedChangesProvider";
@@ -82,7 +82,7 @@ function useDocumentName(): DocumentName {
 export function UnsavedChangesReporter() {
   const modified = useFormModified();
   const [fields] = useAllFormFields();
-  const { submit } = useForm();
+  const { getData, submit } = useForm();
   const { collectionSlug, id } = useDocumentInfo();
   const { config, getEntityConfig } = useConfig();
   const { code: localeCode } = useLocale();
@@ -112,18 +112,21 @@ export function UnsavedChangesReporter() {
         return Boolean(result && result.res.ok);
       },
       saveDraft: hasDrafts
-        ? async () => {
-            const result = await submit({
-              overrides: { _status: "draft" },
-              skipValidation: true,
-              disableSuccessStatus: true,
-              action: draftSaveAction(formAction),
-            });
-            return Boolean(result && result.res.ok);
-          }
+        ? () => saveDraftDocument({ id, action: formAction, getData, submit })
         : undefined,
     });
-  }, [fields, modified, report, submit, title, titled, hasDrafts, formAction]);
+  }, [
+    fields,
+    modified,
+    report,
+    submit,
+    title,
+    titled,
+    hasDrafts,
+    formAction,
+    id,
+    getData,
+  ]);
 
   useEffect(() => () => report(undefined), [report]);
 
@@ -142,7 +145,9 @@ export function UnsavedChangesReporter() {
     closeModal(NATIVE_LEAVE_SLUG);
     const href = lastHref.current;
     if (!href) return;
-    guard(leaveTrigger(window.location.href, href), () => router.push(href));
+    guard(leaveTrigger(window.location.href, href), (createdId) =>
+      router.push(createdId === undefined ? href : createdUrl(href, createdId)),
+    );
   }, [closeModal, guard, nativeOpen, router]);
 
   return null;

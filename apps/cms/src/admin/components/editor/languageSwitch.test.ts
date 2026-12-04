@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { consentMissingMessage } from "../../../blocks/consentForm";
 import {
+  createdUrl,
   draftSaveAction,
+  saveDraftDocument,
   isStructureRefusal,
   needsIndonesian,
   refusalMessageOf,
@@ -67,6 +69,71 @@ describe("urls", () => {
     );
     expect(draftSaveAction("/api/pages/3?draft=true")).toBe(
       "/api/pages/3?draft=true",
+    );
+  });
+});
+
+describe("saving a brand-new document as a draft", () => {
+  it("creates once through a plain POST and returns the new id", async () => {
+    const submit = vi.fn();
+    const fetchMock = vi.fn(async () =>
+      Response.json({ doc: { id: 42 } }, { status: 201 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const saved = await saveDraftDocument({
+      id: undefined,
+      action: "/api/pages?locale=en&depth=0",
+      getData: () => ({ title: "Typed" }),
+      submit,
+    });
+    vi.unstubAllGlobals();
+    expect(saved).toEqual({ ok: true, createdId: 42 });
+    expect(submit).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe("/api/pages?locale=en&depth=0&draft=true");
+    expect(JSON.parse(init.body as string)).toEqual({
+      title: "Typed",
+      _status: "draft",
+    });
+  });
+
+  it("reports a failed create", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: 400 })),
+    );
+    const saved = await saveDraftDocument({
+      id: undefined,
+      action: "/api/pages",
+      getData: () => ({}),
+      submit: vi.fn(),
+    });
+    vi.unstubAllGlobals();
+    expect(saved).toEqual({ ok: false });
+  });
+
+  it("goes through the form submit for an existing document", async () => {
+    const submit = vi.fn(async () => ({ res: { ok: true } }));
+    const saved = await saveDraftDocument({
+      id: 7,
+      action: "/api/pages/7?locale=en",
+      getData: () => ({}),
+      submit,
+    });
+    expect(saved).toEqual({ ok: true });
+    expect(submit).toHaveBeenCalledOnce();
+  });
+
+  it("points the language switch at the new document, not /create", () => {
+    expect(
+      createdUrl("http://x/admin/collections/pages/create?locale=id", 42),
+    ).toBe("/admin/collections/pages/42?locale=id");
+    expect(createdUrl("/admin/collections/pages/5?locale=id", 42)).toBe(
+      "/admin/collections/pages/5?locale=id",
     );
   });
 });
