@@ -1445,7 +1445,7 @@ export function contactLayout(ctx: SeedContext): PageBlock[] {
           "Something went wrong and your inquiry was not sent. Please try again.",
       },
     },
-    { blockType: "locationMap", linkLabel: "Open Google Map" },
+    { blockType: "locationMap" },
     {
       blockType: "entityContacts",
       heading: head(
@@ -1616,6 +1616,7 @@ const EMPTY_BODY = lexical([paragraph([])]);
 
 export const COOKIE_PLACEHOLDER_BODY = paragraphs([
   "The text of this policy will be added here.",
+  "The location map on our Contact Us page is an embedded Google Maps map. When it loads, Google Maps may set cookies and receive your IP address and device details, subject to Google's own privacy policy.",
 ]);
 
 export function legalLayout(ctx: SeedContext, kind: LegalPage): PageBlock[] {

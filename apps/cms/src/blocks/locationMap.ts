@@ -10,9 +10,9 @@ export const locationMap = sectionBlock({
   catalog: {
     name: "Location map",
     purpose:
-      "A map with the company's name and address card and an Open Google Map link. It shows the company of the site it is viewed on unless you pick another.",
+      "A full-width Google Maps embed of the company, set in Company settings. It shows the company of the site it is viewed on unless you pick another.",
     figma: ["section/contact-location"],
-    summary: "The link label",
+    summary: "The company",
   },
   fields: [
     {
@@ -28,6 +28,11 @@ export const locationMap = sectionBlock({
           "Leave empty to show the company of the site the page is viewed on.",
       },
     },
-    withSameAsEnTag({ name: "linkLabel", type: "text", localized: true }),
+    withSameAsEnTag({
+      name: "linkLabel",
+      type: "text",
+      localized: true,
+      admin: { hidden: true },
+    }),
   ],
 });

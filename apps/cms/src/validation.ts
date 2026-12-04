@@ -47,3 +47,25 @@ export const isPhoneNumber = optional((value) =>
     ? true
     : "Use digits, spaces, dashes or brackets, optionally starting with +.",
 );
+
+export const MAPS_EMBED_PREFIX = "https://www.google.com/maps/embed?pb=";
+
+export const MAPS_EMBED_MESSAGE =
+  "Paste the embed code from Google Maps > Share > Embed a map";
+
+export function mapsEmbedSrc(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const trimmed = value.trim();
+  if (!/<iframe/i.test(trimmed)) return trimmed;
+  const match = /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(trimmed);
+  const src = match?.[1] ?? match?.[2];
+  return src === undefined ? trimmed : src.replaceAll("&amp;", "&").trim();
+}
+
+export const isMapsEmbed = optional((value) =>
+  value.startsWith(MAPS_EMBED_PREFIX) &&
+  value.length > MAPS_EMBED_PREFIX.length &&
+  !/\s/.test(value)
+    ? true
+    : MAPS_EMBED_MESSAGE,
+);

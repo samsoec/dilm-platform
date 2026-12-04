@@ -475,14 +475,25 @@ const SEED_PHONES: Record<TenantSlug, string> = {
   likutelaga: "+62 313-951-670",
 };
 
+export const SEED_MAPS_EMBEDS: Record<TenantSlug, string> = {
+  duniakimia:
+    "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3984!2d104.7754!3d-2.9761!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2sid",
+  indoacid:
+    "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3966!2d106.9!3d-6.18!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2sid",
+  likutelaga:
+    "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3956!2d112.6561!3d-7.1539!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2sid",
+};
+
 type StoredContact = {
   contactEmail?: string | null;
   contactPhone?: string | null;
   brand?: Record<string, unknown> | null;
+  profile?: Record<string, unknown> | null;
 };
 
 function missingContact(slug: TenantSlug, existing: object = {}) {
-  const { contactEmail, contactPhone, brand } = existing as StoredContact;
+  const { contactEmail, contactPhone, brand, profile } =
+    existing as StoredContact;
   const blank = {
     ...(brand?.legalName ? {} : { legalName: legalName(slug) }),
     ...(brand?.address ? {} : { address: CONTACTS[slug].address }),
@@ -490,6 +501,9 @@ function missingContact(slug: TenantSlug, existing: object = {}) {
   return {
     ...(contactEmail ? {} : { contactEmail: CONTACTS[slug].email }),
     ...(contactPhone ? {} : { contactPhone: SEED_PHONES[slug] }),
+    ...(profile?.googleMapsEmbed
+      ? {}
+      : { profile: { googleMapsEmbed: SEED_MAPS_EMBEDS[slug] } }),
     ...(Object.keys(blank).length > 0 ? { brand: { ...brand, ...blank } } : {}),
   };
 }

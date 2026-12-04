@@ -41,7 +41,12 @@ const SETTINGS_SELECT = {
   contactEmail: true,
   contactPhone: true,
   waLink: true,
-  profile: { coverImage: true, mapLocation: true, googleMapsUrl: true },
+  profile: {
+    coverImage: true,
+    mapLocation: true,
+    googleMapsUrl: true,
+    googleMapsEmbed: true,
+  },
 } as const;
 
 const SETTINGS_POPULATE = {
@@ -101,6 +106,7 @@ function toCompany(
         longitude: profile?.mapLocation?.longitude ?? null,
       },
       googleMapsUrl: text(profile?.googleMapsUrl),
+      googleMapsEmbed: text(profile?.googleMapsEmbed),
     },
   };
 }

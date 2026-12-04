@@ -5,6 +5,8 @@ import {
   isGa4MeasurementId,
   isHttpsUrl,
   isInternalPath,
+  isMapsEmbed,
+  mapsEmbedSrc,
   isPhoneNumber,
   isWhatsAppLink,
 } from "./validation";
@@ -64,5 +66,34 @@ describe("field validators", () => {
   it("accept phone numbers but not free text", () => {
     expect(check(isPhoneNumber, "+62 21 555-0100")).toBe(true);
     expect(check(isPhoneNumber, "call us")).toBeTypeOf("string");
+  });
+});
+
+describe("Google Maps embed", () => {
+  const src = "https://www.google.com/maps/embed?pb=!1m18!1m12&amp;x";
+  const html = `<iframe src="${src}" width="600" height="450" loading="lazy"></iframe>`;
+
+  it("keeps only the iframe src from pasted embed HTML", () => {
+    expect(mapsEmbedSrc(html)).toBe(src.replace("&amp;", "&"));
+    expect(mapsEmbedSrc(`  ${src}  `)).toBe(src);
+    expect(mapsEmbedSrc(undefined)).toBeUndefined();
+  });
+
+  it("accepts only https://www.google.com/maps/embed?pb=", () => {
+    expect(check(isMapsEmbed, mapsEmbedSrc(html) as string)).toBe(true);
+    expect(check(isMapsEmbed, "")).toBe(true);
+    for (const bad of [
+      "https://www.google.com/maps/embed?pb=",
+      "https://www.google.com/maps?q=x",
+      "https://maps.google.com/maps/embed?pb=x",
+      "http://www.google.com/maps/embed?pb=x",
+      "https://evil.test/?https://www.google.com/maps/embed?pb=x",
+      "<iframe src='https://evil.test/x'></iframe>",
+      "<iframe></iframe>",
+    ]) {
+      expect(check(isMapsEmbed, mapsEmbedSrc(bad) as string)).toBeTypeOf(
+        "string",
+      );
+    }
   });
 });

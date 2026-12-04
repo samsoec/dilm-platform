@@ -51,6 +51,7 @@ import * as migration_20261123_091911_company_map_cards from './20261123_091911_
 import * as migration_20261124_213356_media_width_ladder from './20261124_213356_media_width_ladder';
 import * as migration_20261129_135533_form_messages from './20261129_135533_form_messages';
 import * as migration_20261203_041302_cv_cover_letter from './20261203_041302_cv_cover_letter';
+import * as migration_20261204_023311_google_maps_embed from './20261204_023311_google_maps_embed';
 
 export const migrations = [
   {
@@ -316,6 +317,11 @@ export const migrations = [
   {
     up: migration_20261203_041302_cv_cover_letter.up,
     down: migration_20261203_041302_cv_cover_letter.down,
-    name: '20261203_041302_cv_cover_letter'
+    name: '20261203_041302_cv_cover_letter',
+  },
+  {
+    up: migration_20261204_023311_google_maps_embed.up,
+    down: migration_20261204_023311_google_maps_embed.down,
+    name: '20261204_023311_google_maps_embed'
   },
 ];

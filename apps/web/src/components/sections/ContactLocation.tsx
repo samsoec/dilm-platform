@@ -1,61 +1,27 @@
-import type {
-  LocationMapBlock,
-  SiteCompany,
-  SiteLocale,
-} from "@dilm/shared-types";
-import Image from "next/image";
+import type { SiteCompany } from "@dilm/shared-types";
 
-import { MapLocationCard } from "@/components/cards/MapLocationCard";
-import { MarkerIcon } from "@/components/icons";
-import { mediaSrc, type MediaDoc } from "@/images/mediaImage";
+const EMBED_PREFIX = "https://www.google.com/maps/embed?pb=";
 
-export function ContactLocation({
-  block,
-  company,
-  locale,
-  image = null,
-}: {
-  block: LocationMapBlock;
-  company: SiteCompany | null;
-  locale: SiteLocale;
-  image?: MediaDoc | null;
-}) {
-  if (company === null) return null;
-  const { address } = company.brand;
-  const url = company.profile.googleMapsUrl;
-  const src = image === null ? null : mediaSrc(image);
-  const action =
-    block.linkLabel && url ? { label: block.linkLabel, href: url } : undefined;
+export function mapsEmbedSrc(value: string | null | undefined): string | null {
+  const src = value?.trim();
+  return src && src.startsWith(EMBED_PREFIX) && src.length > EMBED_PREFIX.length
+    ? src
+    : null;
+}
+
+export function ContactLocation({ company }: { company: SiteCompany | null }) {
+  const src = mapsEmbedSrc(company?.profile.googleMapsEmbed);
+  if (company === null || src === null) return null;
   return (
-    <section
-      data-block="locationMap"
-      className="relative isolate flex h-[35rem] items-center justify-center overflow-hidden bg-surface-brand-subtle px-4xlarge layout:px-none"
-    >
-      {image === null || src === null ? null : (
-        <Image
-          src={src}
-          alt={image.alt}
-          fill
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
-      )}
-      <div
-        data-reveal
-        className="flex w-full flex-col items-center gap-xlarge layout:w-[30rem] [--typography-heading-heading-6-size:1.25rem] [--typography-heading-heading-6-line-height:1.625rem] [--typography-body-body-2-size:1rem] [--typography-body-body-2-line-height:1.6rem] [--typography-action-action-1-size:1rem] [--typography-action-action-1-line-height:1.6rem]"
-      >
-        <MapLocationCard
-          name={company.name}
-          address={address ?? ""}
-          action={action}
-          locale={locale}
-        />
-        <MarkerIcon
-          size={32}
-          label={company.name}
-          className="text-icon-invert"
-        />
-      </div>
+    <section data-block="locationMap" className="w-full">
+      <iframe
+        src={src}
+        title={company.name}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+        className="block h-[35rem] w-full border-0"
+      />
     </section>
   );
 }

@@ -36,6 +36,8 @@ import {
   type SeedContext,
 } from "./pageContent";
 import { linkedPageIds } from "../siteMessages";
+import { isMapsEmbed } from "../validation";
+import { SEED_MAPS_EMBEDS } from "./pages";
 
 const ctx = (tenant?: TenantSlug): SeedContext => ({
   image: 1,
@@ -137,6 +139,17 @@ describe("seeded layouts follow the Figma section order", () => {
     expect(types(layout)).toEqual(["publicationHero", "postListing"]);
     expect(layout[1]).toMatchObject({ source: "all" });
     expect(layout[0]).toMatchObject({ categories: [10, 11, 12] });
+  });
+
+  it("the Cookie Policy seed copy names Google Maps", () => {
+    const body = JSON.stringify(legalLayout(ctx("indoacid"), "cookie")[1]);
+    expect(body).toContain("Google Maps");
+  });
+
+  it("seeds a Google Maps embed address for every company", () => {
+    for (const embed of Object.values(SEED_MAPS_EMBEDS)) {
+      expect(isMapsEmbed(embed, {} as never)).toBe(true);
+    }
   });
 
   it("the legal pages share the Terms structure", () => {

@@ -205,6 +205,7 @@ export type SiteCompany = {
     coverImage: SiteMedia | null;
     mapLocation: { latitude: number | null; longitude: number | null };
     googleMapsUrl: string | null;
+    googleMapsEmbed: string | null;
   };
 };
 

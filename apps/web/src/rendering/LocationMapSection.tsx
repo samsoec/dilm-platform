@@ -14,7 +14,5 @@ export function LocationMapSection({
       : block.entity;
   const id = entity ?? context.currentCompanyId;
   const company = id == null ? null : (context.companies[String(id)] ?? null);
-  return (
-    <ContactLocation block={block} company={company} locale={context.locale} />
-  );
+  return <ContactLocation company={company} />;
 }

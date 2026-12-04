@@ -641,6 +641,7 @@ type CompanySettings = {
     coverImage?: Parameters<typeof refId>[0];
     mapLocation?: { latitude?: unknown; longitude?: unknown } | null;
     googleMapsUrl?: unknown;
+    googleMapsEmbed?: unknown;
   } | null;
 };
 
@@ -659,6 +660,7 @@ function shownCompanyDetails(settings: CompanySettings | undefined): string {
       profile?.mapLocation?.latitude,
       profile?.mapLocation?.longitude,
       profile?.googleMapsUrl,
+      profile?.googleMapsEmbed,
     ].map((value) => (value === "" ? null : (value ?? null))),
   );
 }
