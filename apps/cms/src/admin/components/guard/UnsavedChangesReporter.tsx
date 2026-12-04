@@ -13,6 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { draftSaveAction } from "../editor/languageSwitch";
 import { countChanges, leaveTrigger } from "./changes";
 import { type DocumentName, resolveDocumentName } from "./documentName";
 import { useUnsavedChangesGuard } from "./UnsavedChangesProvider";
@@ -82,11 +83,25 @@ export function UnsavedChangesReporter() {
   const modified = useFormModified();
   const [fields] = useAllFormFields();
   const { submit } = useForm();
+  const { collectionSlug, id } = useDocumentInfo();
+  const { config, getEntityConfig } = useConfig();
+  const { code: localeCode } = useLocale();
   const { guard, report } = useUnsavedChangesGuard();
   const { closeModal, isModalOpen } = useModal();
   const router = useRouter();
   const { title, titled } = useDocumentName();
   const lastHref = useRef<string>(undefined);
+  const entity = collectionSlug
+    ? getEntityConfig({ collectionSlug })
+    : undefined;
+  const hasDrafts =
+    id !== undefined &&
+    Boolean(
+      entity &&
+      "versions" in entity &&
+      (entity.versions as { drafts?: unknown })?.drafts,
+    );
+  const formAction = `${config.serverURL}${config.routes.api}/${collectionSlug}/${id}?locale=${localeCode}&depth=0&fallback-locale=null`;
 
   useEffect(() => {
     report({
@@ -98,8 +113,19 @@ export function UnsavedChangesReporter() {
         const result = await submit();
         return Boolean(result && result.res.ok);
       },
+      saveDraft: hasDrafts
+        ? async () => {
+            const result = await submit({
+              overrides: { _status: "draft" },
+              skipValidation: true,
+              disableSuccessStatus: true,
+              action: draftSaveAction(formAction),
+            });
+            return Boolean(result && result.res.ok);
+          }
+        : undefined,
     });
-  }, [fields, modified, report, submit, title, titled]);
+  }, [fields, modified, report, submit, title, titled, hasDrafts, formAction]);
 
   useEffect(() => () => report(undefined), [report]);
 

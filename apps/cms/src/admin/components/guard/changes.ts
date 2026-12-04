@@ -2,7 +2,7 @@ export type GuardTrigger = "company" | "language" | "leave" | "sign-out";
 
 export const CONTINUE_VERBS: Record<GuardTrigger, string> = {
   company: "Save and switch company",
-  language: "Save and switch language",
+  language: "Save draft and switch",
   leave: "Save and continue",
   "sign-out": "Save and sign out",
 };

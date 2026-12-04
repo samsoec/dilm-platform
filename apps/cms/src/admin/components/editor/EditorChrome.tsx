@@ -41,6 +41,12 @@ import { DOCUMENT_ACTIONS_ID, PUBLISH_FOLLOW_UP, viewerNotice } from "./editor";
 import { PreviewMenu } from "../preview/PreviewMenu";
 import { LegalDateConfirm } from "../legal/LegalDateConfirm";
 import { useLegalSnapshot } from "../legal/legalForm";
+import {
+  draftSaveAction,
+  needsIndonesian,
+  refusalMessageOf,
+  withLocale,
+} from "./languageSwitch";
 import { UrlChangeGuard } from "./UrlChangeGuard";
 import type { UrlSeed } from "./useEditorUrls";
 
@@ -139,6 +145,28 @@ export function EditorActions({
   const [host, setHost] = useState<HTMLElement | null>(null);
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<FieldProblem[]>([]);
+  const [refusal, setRefusal] = useState<string>();
+
+  useEffect(() => {
+    const original = window.fetch;
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      if (response.status === 400) {
+        void response
+          .clone()
+          .json()
+          .then((body: unknown) => {
+            const message = refusalMessageOf(body);
+            if (message) setRefusal(message);
+          })
+          .catch(() => undefined);
+      }
+      return response;
+    };
+    return () => {
+      window.fetch = original;
+    };
+  }, []);
 
   useEffect(() => {
     setHost(document.getElementById(DOCUMENT_ACTIONS_ID));
@@ -168,6 +196,21 @@ export function EditorActions({
     }
     setProblems([]);
     openModal(legalTextChanged ? LEGAL_DATE_SLUG : PUBLISH_SLUG);
+  };
+
+  const saveDraftAndOpenIndonesian = async () => {
+    if (busy) return;
+    setBusy(true);
+    setRefusal(undefined);
+    const result = await submit({
+      action: draftSaveAction(action),
+      overrides: { _status: "draft" },
+      disableSuccessStatus: true,
+      skipValidation: true,
+    }).catch(() => undefined);
+    setBusy(false);
+    if (!result?.res.ok) return;
+    router.push(withLocale(window.location.href, "id"));
   };
 
   const publish = async (impactNow?: Impact) => {
@@ -301,7 +344,19 @@ export function EditorActions({
       <UrlChangeGuard domain={seed.domain} />
       {host && createPortal(controls, host)}
       {baseNote && <BaseNoteBanner note={baseNote} />}
-      <ValidationSummary problems={problems} />
+      {refusal && (
+        <Banner tone="error" title="Not saved.">
+          {refusal}
+        </Banner>
+      )}
+      <ValidationSummary
+        onOpenIndonesian={
+          needsIndonesian(problems, locale) && canEdit
+            ? () => void saveDraftAndOpenIndonesian()
+            : undefined
+        }
+        problems={problems}
+      />
       <LegalDateConfirm
         onContinue={() => openModal(PUBLISH_SLUG)}
         slug={LEGAL_DATE_SLUG}
