@@ -17,6 +17,7 @@ exports[`tenant-settings data shape (FR-UI-44) > keeps every data path, so the a
   "defaultSeo: group",
   "privacyPolicyVersion: text required=true",
   "profile.coverImage: upload relationTo=media",
+  "profile.googleMapsEmbed: text",
   "profile.googleMapsUrl: text",
   "profile.hubLabel: text localized=true",
   "profile.mapLocation.latitude: number min=-90 max=90",

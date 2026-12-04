@@ -29,7 +29,9 @@ import { withTenantAccess } from "../tenancy";
 import {
   isGa4MeasurementId,
   isHttpsUrl,
+  isMapsEmbed,
   isPhoneNumber,
+  mapsEmbedSrc,
   isWhatsAppLink,
 } from "../validation";
 
@@ -441,6 +443,22 @@ export const TenantSettings = withTenantAccess(
                       className: "dil-mono-input",
                       placeholder: "https://",
                       description: 'Opened by the "Open Google Map" button.',
+                    },
+                  },
+                  {
+                    name: "googleMapsEmbed",
+                    label: "Google Maps embed",
+                    type: "text",
+                    validate: isMapsEmbed,
+                    hooks: {
+                      beforeValidate: [({ value }) => mapsEmbedSrc(value)],
+                    },
+                    admin: {
+                      className: "dil-mono-input",
+                      placeholder:
+                        '<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>',
+                      description:
+                        "In Google Maps choose Share, then Embed a map, copy the HTML and paste it here. Only the map address is kept. It is shown on the location map.",
                     },
                   },
                   {

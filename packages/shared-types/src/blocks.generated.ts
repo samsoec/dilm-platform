@@ -114,6 +114,10 @@ export interface TenantSetting {
      * Opened by the "Open Google Map" button.
      */
     googleMapsUrl?: string | null;
+    /**
+     * In Google Maps choose Share, then Embed a map, copy the HTML and paste it here. Only the map address is kept. It is shown on the location map.
+     */
+    googleMapsEmbed?: string | null;
   };
   /**
    * Each platform once per company. Used platforms stay listed but can't be picked.

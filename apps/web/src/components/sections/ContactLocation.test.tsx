@@ -1,47 +1,51 @@
-import type { LocationMapBlock, SiteCompany } from "@dilm/shared-types";
-import { cleanup, render, screen } from "@testing-library/react";
+import type { SiteCompany } from "@dilm/shared-types";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ContactLocation } from "./ContactLocation";
+import { ContactLocation, mapsEmbedSrc } from "./ContactLocation";
 
-const block = {
-  blockType: "locationMap",
-  linkLabel: "Open Google Map",
-} as LocationMapBlock;
+const SRC = "https://www.google.com/maps/embed?pb=!1m18!1m12";
 
-const company = (url: string | null) =>
+const company = (embed: string | null) =>
   ({
     name: "Dunia Kimia Utama",
-    brand: { address: "Jl. Raya 24" },
-    profile: { googleMapsUrl: url },
+    profile: { googleMapsEmbed: embed },
   }) as SiteCompany;
 
 afterEach(cleanup);
 
+describe("mapsEmbedSrc", () => {
+  it("accepts only Google Maps embed addresses", () => {
+    expect(mapsEmbedSrc(SRC)).toBe(SRC);
+    expect(mapsEmbedSrc("https://www.google.com/maps/embed?pb=")).toBeNull();
+    expect(mapsEmbedSrc("https://maps.google.com/?q=x")).toBeNull();
+    expect(mapsEmbedSrc("http://www.google.com/maps/embed?pb=x")).toBeNull();
+    expect(mapsEmbedSrc("javascript:alert(1)")).toBeNull();
+    expect(mapsEmbedSrc("")).toBeNull();
+    expect(mapsEmbedSrc(null)).toBeNull();
+  });
+});
+
 describe("ContactLocation", () => {
-  it("shows the company, address and a keyboard-reachable map link", () => {
-    render(
-      <ContactLocation
-        block={block}
-        company={company("https://maps.example/x")}
-        locale="en"
-      />,
-    );
-    expect(
-      screen.getByRole("heading", { name: "Dunia Kimia Utama" }),
-    ).toBeTruthy();
-    expect(screen.getByText("Jl. Raya 24")).toBeTruthy();
-    const link = screen.getByRole("link", { name: "Open Google Map" });
-    expect(link.getAttribute("href")).toBe("https://maps.example/x");
-    expect(link.getAttribute("tabindex")).not.toBe("-1");
+  it("renders a lazy full-width iframe titled with the company name", () => {
+    const { container } = render(<ContactLocation company={company(SRC)} />);
+    const frame = container.querySelector("iframe")!;
+    expect(frame.getAttribute("src")).toBe(SRC);
+    expect(frame.getAttribute("loading")).toBe("lazy");
+    expect(frame.getAttribute("title")).toBe("Dunia Kimia Utama");
+    expect(frame.className).toContain("h-[35rem]");
+    expect(frame.className).toContain("w-full");
+    expect(container.querySelector("a, h1, h2, h3, h4, h5, h6")).toBeNull();
   });
 
-  it("omits the link without a map URL and the section without a company", () => {
+  it("renders nothing without an embed or a company", () => {
     const { container, rerender } = render(
-      <ContactLocation block={block} company={company(null)} locale="en" />,
+      <ContactLocation company={company(null)} />,
     );
-    expect(screen.queryByRole("link")).toBeNull();
-    rerender(<ContactLocation block={block} company={null} locale="en" />);
+    expect(container.firstChild).toBeNull();
+    rerender(<ContactLocation company={null} />);
+    expect(container.firstChild).toBeNull();
+    rerender(<ContactLocation company={company("https://evil.test/x")} />);
     expect(container.firstChild).toBeNull();
   });
 });

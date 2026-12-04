@@ -19,6 +19,7 @@ export type EntityRecord = {
       longitude?: number | null;
     } | null;
     googleMapsUrl?: string | null;
+    googleMapsEmbed?: string | null;
   } | null;
 };
 

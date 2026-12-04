@@ -68,6 +68,7 @@ describe("tenant-settings data shape (FR-UI-44)", () => {
       "profile.mapLocation.latitude: number min=-90 max=90",
       "profile.mapLocation.longitude: number min=-180 max=180",
       "profile.googleMapsUrl: text",
+      "profile.googleMapsEmbed: text",
     ]);
   });
 

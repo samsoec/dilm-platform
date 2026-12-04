@@ -397,6 +397,7 @@ describe("readSiteRoute company sections", () => {
         coverImage: null,
         mapLocation: { latitude: 2, longitude: 2 },
         googleMapsUrl: null,
+        googleMapsEmbed: null,
       },
     });
     expect(JSON.stringify(found)).not.toMatch(/recruiter|editor@/);

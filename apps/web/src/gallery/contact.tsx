@@ -1,7 +1,6 @@
 import type {
   ContactInquiryBlock,
   EntityContactsBlock,
-  LocationMapBlock,
   SiteCompany,
 } from "@dilm/shared-types";
 
@@ -11,7 +10,7 @@ import { routes } from "@/content/fixtures/duniakimia.en";
 
 import { ContactLocation } from "@/components/sections/ContactLocation";
 import { ContactEntities } from "@/components/sections/ContactEntities";
-import { LOCATION_MAP_FILE, OTHER_CONTACT_LOGO_FILES } from "./cardImages";
+import { OTHER_CONTACT_LOGO_FILES } from "./cardImages";
 import type { GalleryEntry } from "./registry";
 
 const route = routes.find((candidate) => candidate.path === "/contact-us");
@@ -87,32 +86,19 @@ export const contactEntries: GalleryEntry[] = [
   })),
 ];
 
-const locationBlock = (
-  route?.layout as { blockType: string }[] | undefined
-)?.find(
-  (candidate) => candidate.blockType === "locationMap",
-) as unknown as LocationMapBlock;
-
 export const contactLocationEntries: GalleryEntry[] = [
   {
     id: "contact-us/contact-us/contact-location",
     frame: "full",
     render: () => (
       <ContactLocation
-        block={locationBlock}
         company={{
           ...company,
           profile: {
             ...company.profile,
-            googleMapsUrl: "https://maps.google.com/?q=dunia+kimia+utama",
+            googleMapsEmbed:
+              "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3984!2d104.7754!3d-2.9761!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2sid",
           },
-        }}
-        locale="en"
-        image={{
-          filename: LOCATION_MAP_FILE,
-          alt: "",
-          width: 1280,
-          height: 1280,
         }}
       />
     ),
