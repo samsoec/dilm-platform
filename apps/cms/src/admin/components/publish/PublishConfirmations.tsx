@@ -27,7 +27,9 @@ import {
   type Impact,
   validationSummary,
 } from "../../../publish/confirmations";
+import { ActionButton } from "../kit/ActionButton";
 import { Banner } from "../kit/Banner";
+import { SAVE_DRAFT_AND_OPEN_INDONESIAN } from "../editor/languageSwitch";
 import { BaseNoteBanner } from "../kit/BaseNoteBanner";
 import { ConfirmDialog } from "../kit/ConfirmDialog";
 import { ReachBadge } from "../kit/ReachBadge";
@@ -324,7 +326,13 @@ export function TrashConfirm({
   );
 }
 
-export function ValidationSummary({ problems }: { problems: FieldProblem[] }) {
+export function ValidationSummary({
+  problems,
+  onOpenIndonesian,
+}: {
+  problems: FieldProblem[];
+  onOpenIndonesian?: () => void;
+}) {
   if (problems.length === 0) return null;
   return (
     <Banner tone="error" title={validationSummary(problems.length)}>
@@ -349,6 +357,11 @@ export function ValidationSummary({ problems }: { problems: FieldProblem[] }) {
           </li>
         ))}
       </ul>
+      {onOpenIndonesian && (
+        <ActionButton onClick={onOpenIndonesian} type="button">
+          {SAVE_DRAFT_AND_OPEN_INDONESIAN}
+        </ActionButton>
+      )}
     </Banner>
   );
 }

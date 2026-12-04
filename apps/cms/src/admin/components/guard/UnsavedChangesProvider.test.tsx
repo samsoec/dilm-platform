@@ -51,7 +51,7 @@ vi.mock("@payloadcms/ui", async () => {
 
 const TRIGGERS: [GuardTrigger, string][] = [
   ["company", "Save and switch company"],
-  ["language", "Save and switch language"],
+  ["language", "Save draft and switch"],
   ["leave", "Save and continue"],
   ["sign-out", "Save and sign out"],
 ];
@@ -117,6 +117,49 @@ async function start(trigger: GuardTrigger, form?: FormReport) {
 afterEach(cleanup);
 
 describe("UnsavedChangesProvider (G-03, FR-UI-74)", () => {
+  it("saves a draft, not the live save, before a language switch", async () => {
+    const save = vi.fn(async () => true);
+    const saveDraft = vi.fn(async () => ({ ok: true }));
+    const { user, action } = await start("language", {
+      ...dirtyForm(save),
+      saveDraft,
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Save draft and switch" }),
+    );
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(saveDraft).toHaveBeenCalledOnce();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("hands the new document id to the action once", async () => {
+    const saveDraft = vi.fn(async () => ({ ok: true, createdId: 42 }));
+    const { user, action } = await start("language", {
+      ...dirtyForm(async () => true),
+      saveDraft,
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Save draft and switch" }),
+    );
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(action).toHaveBeenCalledWith(42);
+  });
+
+  it("keeps the live save for the other triggers", async () => {
+    const save = vi.fn(async () => true);
+    const saveDraft = vi.fn(async () => ({ ok: true }));
+    const { user, action } = await start("leave", {
+      ...dirtyForm(save),
+      saveDraft,
+    });
+    await user.click(
+      await screen.findByRole("button", { name: "Save and continue" }),
+    );
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(save).toHaveBeenCalledOnce();
+    expect(saveDraft).not.toHaveBeenCalled();
+  });
+
   describe.each(TRIGGERS)("the %s trigger", (trigger, verb) => {
     it("skips the guard when the form is clean", async () => {
       const save = vi.fn();
@@ -143,7 +186,11 @@ describe("UnsavedChangesProvider (G-03, FR-UI-74)", () => {
         titled: false,
       });
       const dialog = await screen.findByRole("alertdialog");
-      expect(dialog.textContent).toContain("Save changes to this post first?");
+      expect(dialog.textContent).toContain(
+        trigger === "language"
+          ? "Save draft and switch?"
+          : "Save changes to this post first?",
+      );
     });
 
     it("asks first when the form is dirty, naming document, count and domain", async () => {
@@ -153,10 +200,19 @@ describe("UnsavedChangesProvider (G-03, FR-UI-74)", () => {
       );
       const dialog = await screen.findByRole("alertdialog");
       expect(action).not.toHaveBeenCalled();
-      expect(dialog.textContent).toContain("Save changes to the Header first?");
       expect(dialog.textContent).toContain(
-        "You have 3 unsaved changes for Dunia Kimia Utama. Saving puts them on duniakimiautama.com.",
+        trigger === "language"
+          ? "Save draft and switch?"
+          : "Save changes to the Header first?",
       );
+      expect(dialog.textContent).toContain(
+        trigger === "language"
+          ? "You have 3 unsaved changes for Dunia Kimia Utama."
+          : "You have 3 unsaved changes for Dunia Kimia Utama. Saving puts them on duniakimiautama.com.",
+      );
+      if (trigger === "language") {
+        expect(dialog.textContent).not.toContain("Saving puts");
+      }
       expect(screen.getByRole("button", { name: verb })).toBeTruthy();
       expect(screen.getByRole("button", { name: "Discard" })).toBeTruthy();
       expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();

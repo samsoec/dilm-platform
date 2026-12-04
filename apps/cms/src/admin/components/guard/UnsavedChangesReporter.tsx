@@ -13,6 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { createdUrl, saveDraftDocument } from "../editor/languageSwitch";
 import { countChanges, leaveTrigger } from "./changes";
 import { type DocumentName, resolveDocumentName } from "./documentName";
 import { useUnsavedChangesGuard } from "./UnsavedChangesProvider";
@@ -63,7 +64,7 @@ function useDocumentName(): DocumentName {
   useEffect(() => {
     if (!needsFallback || !titleField) return;
     const controller = new AbortController();
-    const url = `${config.serverURL}${config.routes.api}/${collectionSlug}/${id}?locale=${defaultLocale}&depth=0&fallback-locale=none`;
+    const url = `${config.serverURL}${config.routes.api}/${collectionSlug}${id === undefined ? "" : `/${id}`}?locale=${defaultLocale}&depth=0&fallback-locale=none`;
     fetch(url, { credentials: "include", signal: controller.signal })
       .then((response) => (response.ok ? response.json() : undefined))
       .then((doc) => setDefaultLocaleTitle(doc?.[titleField]))
@@ -81,12 +82,24 @@ function useDocumentName(): DocumentName {
 export function UnsavedChangesReporter() {
   const modified = useFormModified();
   const [fields] = useAllFormFields();
-  const { submit } = useForm();
+  const { getData, submit } = useForm();
+  const { collectionSlug, id } = useDocumentInfo();
+  const { config, getEntityConfig } = useConfig();
+  const { code: localeCode } = useLocale();
   const { guard, report } = useUnsavedChangesGuard();
   const { closeModal, isModalOpen } = useModal();
   const router = useRouter();
   const { title, titled } = useDocumentName();
   const lastHref = useRef<string>(undefined);
+  const entity = collectionSlug
+    ? getEntityConfig({ collectionSlug })
+    : undefined;
+  const hasDrafts = Boolean(
+    entity &&
+    "versions" in entity &&
+    (entity.versions as { drafts?: unknown })?.drafts,
+  );
+  const formAction = `${config.serverURL}${config.routes.api}/${collectionSlug}${id === undefined ? "" : `/${id}`}?locale=${localeCode}&depth=0&fallback-locale=null`;
 
   useEffect(() => {
     report({
@@ -98,8 +111,22 @@ export function UnsavedChangesReporter() {
         const result = await submit();
         return Boolean(result && result.res.ok);
       },
+      saveDraft: hasDrafts
+        ? () => saveDraftDocument({ id, action: formAction, getData, submit })
+        : undefined,
     });
-  }, [fields, modified, report, submit, title, titled]);
+  }, [
+    fields,
+    modified,
+    report,
+    submit,
+    title,
+    titled,
+    hasDrafts,
+    formAction,
+    id,
+    getData,
+  ]);
 
   useEffect(() => () => report(undefined), [report]);
 
@@ -118,7 +145,9 @@ export function UnsavedChangesReporter() {
     closeModal(NATIVE_LEAVE_SLUG);
     const href = lastHref.current;
     if (!href) return;
-    guard(leaveTrigger(window.location.href, href), () => router.push(href));
+    guard(leaveTrigger(window.location.href, href), (createdId) =>
+      router.push(createdId === undefined ? href : createdUrl(href, createdId)),
+    );
   }, [closeModal, guard, nativeOpen, router]);
 
   return null;

@@ -41,6 +41,13 @@ import { DOCUMENT_ACTIONS_ID, PUBLISH_FOLLOW_UP, viewerNotice } from "./editor";
 import { PreviewMenu } from "../preview/PreviewMenu";
 import { LegalDateConfirm } from "../legal/LegalDateConfirm";
 import { useLegalSnapshot } from "../legal/legalForm";
+import {
+  createdUrl,
+  needsIndonesian,
+  saveDraftDocument,
+  withLocale,
+} from "./languageSwitch";
+import { RefusalBanner } from "./RefusalBanner";
 import { UrlChangeGuard } from "./UrlChangeGuard";
 import type { UrlSeed } from "./useEditorUrls";
 
@@ -168,6 +175,25 @@ export function EditorActions({
     }
     setProblems([]);
     openModal(legalTextChanged ? LEGAL_DATE_SLUG : PUBLISH_SLUG);
+  };
+
+  const saveDraftAndOpenIndonesian = async () => {
+    if (busy) return;
+    setBusy(true);
+    const saved = await saveDraftDocument({
+      id,
+      action,
+      getData,
+      submit,
+    });
+    setBusy(false);
+    if (!saved.ok) return;
+    const target = withLocale(window.location.href, "id");
+    router.push(
+      saved.createdId === undefined
+        ? target
+        : createdUrl(target, saved.createdId),
+    );
   };
 
   const publish = async (impactNow?: Impact) => {
@@ -301,7 +327,15 @@ export function EditorActions({
       <UrlChangeGuard domain={seed.domain} />
       {host && createPortal(controls, host)}
       {baseNote && <BaseNoteBanner note={baseNote} />}
-      <ValidationSummary problems={problems} />
+      <RefusalBanner />
+      <ValidationSummary
+        onOpenIndonesian={
+          needsIndonesian(problems, locale) && canEdit
+            ? () => void saveDraftAndOpenIndonesian()
+            : undefined
+        }
+        problems={problems}
+      />
       <LegalDateConfirm
         onContinue={() => openModal(PUBLISH_SLUG)}
         slug={LEGAL_DATE_SLUG}
