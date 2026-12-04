@@ -2855,7 +2855,15 @@ export interface JobListingBlock {
    * How many jobs show per page.
    */
   pageSize: number;
-  emptyText?: string | null;
+  noMatch?: {
+    title?: string | null;
+    description?: string | null;
+    resetLabel?: string | null;
+  };
+  noJobs?: {
+    title?: string | null;
+    description?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: "jobListing";

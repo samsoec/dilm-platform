@@ -51,6 +51,32 @@ export const jobListing = sectionBlock({
       max: MAX_JOB_PAGE_SIZE,
       admin: { step: 1, description: "How many jobs show per page." },
     },
-    withSameAsEnTag({ name: "emptyText", type: "text", localized: true }),
+    {
+      name: "noMatch",
+      label: "Nothing matches the filters",
+      type: "group",
+      fields: [
+        withSameAsEnTag({ name: "title", type: "text", localized: true }),
+        withSameAsEnTag({
+          name: "description",
+          type: "textarea",
+          localized: true,
+        }),
+        withSameAsEnTag({ name: "resetLabel", type: "text", localized: true }),
+      ],
+    },
+    {
+      name: "noJobs",
+      label: "No jobs published",
+      type: "group",
+      fields: [
+        withSameAsEnTag({ name: "title", type: "text", localized: true }),
+        withSameAsEnTag({
+          name: "description",
+          type: "textarea",
+          localized: true,
+        }),
+      ],
+    },
   ],
 });

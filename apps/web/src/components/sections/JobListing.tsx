@@ -6,6 +6,7 @@ import { getDictionary } from "@/i18n";
 import type { Locale } from "@/tenant/locales";
 
 import { CareerOpeningCard } from "../cards/ContentCards";
+import { Button } from "../Button";
 import { SearchIcon, ChevronDownIcon } from "../icons";
 import { SearchField, SelectField } from "../form/fields";
 import { Pagination } from "../Pagination";
@@ -44,6 +45,42 @@ export type JobListingFilters = {
   jobType: boolean;
 };
 
+export type JobListingEmpty = {
+  title: string;
+  description: string;
+  resetLabel?: string;
+};
+
+function EmptyState({
+  title,
+  description,
+  resetLabel,
+  onReset,
+}: JobListingEmpty & { onReset?: () => void }) {
+  return (
+    <div className="flex flex-col items-center gap-[2rem] py-[2rem] text-center">
+      <span className="flex size-[4rem] items-center justify-center text-icon-default">
+        <SearchIcon size={64} />
+      </span>
+      <div className="flex w-full flex-col items-center gap-[1rem]">
+        <h3 className="w-full text-heading-5 text-text-default">{title}</h3>
+        {description ? (
+          <p className="w-full text-body-2 text-text-subtle">
+            <span className="mx-auto line-clamp-2 max-w-[26.5rem] whitespace-pre-line">
+              {description}
+            </span>
+          </p>
+        ) : null}
+      </div>
+      {onReset && resetLabel ? (
+        <Button kind="secondary" variant="invert" onClick={onReset}>
+          {resetLabel}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 export function JobListing({
   locale,
   path,
@@ -51,7 +88,8 @@ export function JobListing({
   jobs,
   filters,
   searchPlaceholder,
-  emptyText,
+  noMatch,
+  noJobs,
   pageSize,
 }: {
   locale: Locale;
@@ -60,7 +98,8 @@ export function JobListing({
   jobs: JobCardData[];
   filters: JobListingFilters;
   searchPlaceholder: string;
-  emptyText: string;
+  noMatch: JobListingEmpty;
+  noJobs: JobListingEmpty;
   pageSize: number;
 }) {
   const copy = getDictionary(locale).jobs;
@@ -138,7 +177,15 @@ export function JobListing({
   const pick = (value: string) => (value === ALL ? "" : value);
 
   const hasFilters =
-    filters.search || filters.department || filters.location || filters.jobType;
+    jobs.length > 0 &&
+    (filters.search ||
+      filters.department ||
+      filters.location ||
+      filters.jobType);
+
+  function reset() {
+    update({ ...EMPTY_JOB_FILTER });
+  }
 
   return (
     <section
@@ -218,15 +265,12 @@ export function JobListing({
             {matches.length} {copy.resultCount}
           </p>
           {matches.length === 0 ? (
-            emptyText ? (
-              <div className="flex flex-col items-center gap-[2rem] py-[2rem] text-center">
-                <span className="flex size-[4rem] items-center justify-center text-icon-default">
-                  <SearchIcon size={64} />
-                </span>
-                <h3 className="text-heading-5 text-text-default">
-                  {emptyText}
-                </h3>
-              </div>
+            jobs.length === 0 ? (
+              noJobs.title ? (
+                <EmptyState {...noJobs} />
+              ) : null
+            ) : noMatch.title ? (
+              <EmptyState {...noMatch} onReset={reset} />
             ) : null
           ) : (
             <>

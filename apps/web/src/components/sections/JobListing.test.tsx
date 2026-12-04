@@ -49,7 +49,12 @@ const view = (patch: Partial<Parameters<typeof JobListing>[0]> = {}) =>
         jobType: true,
       }}
       searchPlaceholder="Search"
-      emptyText="Nothing here"
+      noMatch={{
+        title: "Nothing here",
+        description: "Try again",
+        resetLabel: "Reset filters",
+      }}
+      noJobs={{ title: "No jobs", description: "Check back soon" }}
       pageSize={2}
       {...patch}
     />,
@@ -134,8 +139,31 @@ describe("JobListing", () => {
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("renders nothing for the empty state without empty text", () => {
-    view({ jobs: [], emptyText: "" });
+  it("resets the filters from the no-match state", () => {
+    view();
+    act(() => {
+      fireEvent.change(screen.getByRole("searchbox"), {
+        target: { value: "zzz" },
+      });
+    });
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+    });
+    expect(window.location.search).toBe("");
+    expect(screen.queryByText("Nothing here")).toBeNull();
+    expect(screen.getByText("Role 1")).toBeTruthy();
+  });
+
+  it("shows the no-jobs state without filters or a button", () => {
+    view({ jobs: [] });
+    expect(screen.getByText("No jobs")).toBeTruthy();
+    expect(screen.getByText("Check back soon")).toBeTruthy();
+    expect(screen.queryByRole("search")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("renders nothing for the empty state without a title", () => {
+    view({ jobs: [], noJobs: { title: "", description: "x" } });
     expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
   });
 
