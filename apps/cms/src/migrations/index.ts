@@ -53,6 +53,7 @@ import * as migration_20261129_135533_form_messages from './20261129_135533_form
 import * as migration_20261203_041302_cv_cover_letter from './20261203_041302_cv_cover_letter';
 import * as migration_20261204_023311_google_maps_embed from './20261204_023311_google_maps_embed';
 import * as migration_20261204_030934_job_listing_empty_states from './20261204_030934_job_listing_empty_states';
+import * as migration_20261204_033149_publication_no_posts_state from './20261204_033149_publication_no_posts_state';
 
 export const migrations = [
   {
@@ -328,6 +329,11 @@ export const migrations = [
   {
     up: migration_20261204_030934_job_listing_empty_states.up,
     down: migration_20261204_030934_job_listing_empty_states.down,
-    name: '20261204_030934_job_listing_empty_states'
+    name: '20261204_030934_job_listing_empty_states',
+  },
+  {
+    up: migration_20261204_033149_publication_no_posts_state.up,
+    down: migration_20261204_033149_publication_no_posts_state.down,
+    name: '20261204_033149_publication_no_posts_state'
   },
 ];

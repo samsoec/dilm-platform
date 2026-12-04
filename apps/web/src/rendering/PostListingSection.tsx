@@ -27,7 +27,10 @@ export async function PostListingSection({
     locale,
   );
   const empty = view.emptyState;
-  const href = empty ? buttonHref(empty.button, links) : null;
+  const href =
+    empty && (view.state !== "none" || context.recordType === "category")
+      ? buttonHref(empty.button, links)
+      : null;
   const emptyView: ListingEmpty | null =
     empty && empty.title
       ? {

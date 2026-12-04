@@ -170,6 +170,7 @@ describe("postListing fields (§4.5.19)", () => {
       "pageSize",
       "resultsLabel",
       "emptyState",
+      "noPostsState",
       "highlights",
     ]);
     const empty = named(postListing.fields, "emptyState") as GroupField;

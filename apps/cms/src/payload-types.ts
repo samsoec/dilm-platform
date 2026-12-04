@@ -4380,6 +4380,13 @@ export interface PostListingBlock {
     buttonStyle: 'primary' | 'light' | 'text';
   };
   /**
+   * Shown when the listing has no posts at all and nobody is searching.
+   */
+  noPostsState?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  /**
    * An optional title and up to 5 hand-picked posts, shown as a numbered side list. It stays while a visitor searches.
    */
   highlights?: {
@@ -7679,6 +7686,12 @@ export interface PostListingBlockSelect<T extends boolean = true> {
               label?: T;
             };
         buttonStyle?: T;
+      };
+  noPostsState?:
+    | T
+    | {
+        title?: T;
+        description?: T;
       };
   highlights?:
     | T
