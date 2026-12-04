@@ -1051,7 +1051,17 @@ export const routes = [
           jobType: true,
         },
         searchPlaceholder: "Search jobs or keywords...",
-        emptyText: "No open positions match your search.",
+        noMatch: {
+          title: "No positions match your search",
+          description:
+            "Try different keywords or reset the filters to see all openings.",
+          resetLabel: "Reset filters",
+        },
+        noJobs: {
+          title: "No open positions right now",
+          description:
+            "New opportunities will be posted here. Check back soon.",
+        },
         items: [
           {
             id: 20,

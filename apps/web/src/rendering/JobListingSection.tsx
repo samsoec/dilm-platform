@@ -23,7 +23,15 @@ export function JobListingSection({
           jobType: filters?.jobType !== false,
         }}
         searchPlaceholder={block.searchPlaceholder ?? ""}
-        emptyText={block.emptyText ?? ""}
+        noMatch={{
+          title: block.noMatch?.title ?? "",
+          description: block.noMatch?.description ?? "",
+          resetLabel: block.noMatch?.resetLabel ?? "",
+        }}
+        noJobs={{
+          title: block.noJobs?.title ?? "",
+          description: block.noJobs?.description ?? "",
+        }}
         pageSize={block.pageSize}
       />
     </div>

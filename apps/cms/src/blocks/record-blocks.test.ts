@@ -551,7 +551,8 @@ describe("jobListing (§4.5.20)", () => {
       "filters",
       "searchPlaceholder",
       "pageSize",
-      "emptyText",
+      "noMatch",
+      "noJobs",
     ]);
     expect(names(subfields(named(fields, "filters")))).toEqual([
       "search",

@@ -1051,7 +1051,17 @@ export const routes = [
           jobType: true,
         },
         searchPlaceholder: "Search jobs or keywords...",
-        emptyText: "Tidak ada lowongan yang sesuai dengan pencarian Anda.",
+        noMatch: {
+          title: "Tidak ada posisi yang sesuai dengan pencarian Anda",
+          description:
+            "Coba kata kunci lain atau atur ulang filter untuk melihat semua lowongan.",
+          resetLabel: "Atur ulang filter",
+        },
+        noJobs: {
+          title: "Belum ada lowongan terbuka saat ini",
+          description:
+            "Peluang baru akan diumumkan di sini. Silakan cek kembali nanti.",
+        },
         items: [
           {
             id: 10,

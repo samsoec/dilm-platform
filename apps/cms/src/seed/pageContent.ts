@@ -1378,6 +1378,16 @@ export function careerLayout(ctx: SeedContext): PageBlock[] {
       },
       searchPlaceholder: "Search jobs or keywords...",
       pageSize: DEFAULT_PAGE_SIZE,
+      noMatch: {
+        title: "No positions match your search",
+        description:
+          "Try different keywords or reset the filters to see all openings.",
+        resetLabel: "Reset filters",
+      },
+      noJobs: {
+        title: "No open positions right now",
+        description: "New opportunities will be posted here. Check back soon.",
+      },
     },
   ];
 }

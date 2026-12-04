@@ -54,7 +54,7 @@ const many: Job[] = Array.from({ length: 100 }, (_, index) => ({
   path: `/career/process-engineer-${index + 1}`,
 }));
 
-function Listing({ jobs, emptyText }: { jobs: Job[]; emptyText: string }) {
+function Listing({ jobs }: { jobs: Job[] }) {
   return (
     <div className="max-layout:[&_ul>li:nth-of-type(n+8)]:hidden">
       <JobListing
@@ -69,7 +69,17 @@ function Listing({ jobs, emptyText }: { jobs: Job[]; emptyText: string }) {
           jobType: true,
         }}
         searchPlaceholder={block.searchPlaceholder ?? ""}
-        emptyText={emptyText}
+        noMatch={{
+          title: "No positions match your search",
+          description:
+            "Try different keywords or reset the filters to see all openings.",
+          resetLabel: "Reset filters",
+        }}
+        noJobs={{
+          title: "No open positions right now",
+          description:
+            "New opportunities will be posted here. Check back soon.",
+        }}
         pageSize={block.pageSize}
       />
     </div>
@@ -80,13 +90,11 @@ export const jobListingEntries: GalleryEntry[] = [
   {
     id: "career/list/open-positions",
     frame: "full",
-    render: () => <Listing jobs={many} emptyText="" />,
+    render: () => <Listing jobs={many} />,
   },
   {
     id: "career/list/open-positions-empty",
     frame: "full",
-    render: () => (
-      <Listing jobs={[]} emptyText="No open positions match your search." />
-    ),
+    render: () => <Listing jobs={[]} />,
   },
 ];

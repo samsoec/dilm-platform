@@ -3132,7 +3132,15 @@ export interface JobListingBlock {
    * How many jobs show per page.
    */
   pageSize: number;
-  emptyText?: string | null;
+  noMatch?: {
+    title?: string | null;
+    description?: string | null;
+    resetLabel?: string | null;
+  };
+  noJobs?: {
+    title?: string | null;
+    description?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'jobListing';
@@ -7053,7 +7061,19 @@ export interface JobListingBlockSelect<T extends boolean = true> {
       };
   searchPlaceholder?: T;
   pageSize?: T;
-  emptyText?: T;
+  noMatch?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        resetLabel?: T;
+      };
+  noJobs?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   id?: T;
   blockName?: T;
 }
