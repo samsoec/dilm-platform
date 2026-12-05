@@ -99,8 +99,9 @@ extensionless relative imports because Turbopack can't resolve `./x.js` to
 
 - [.claude/agents/](.claude/agents/) and
   [.claude/skills/epic-run/](.claude/skills/epic-run/SKILL.md) — how tickets
-  are run by subagents: one `dilm-executor` per ticket, a fresh
-  `dilm-reviewer` per pull request. [apps/cms/CLAUDE.md](apps/cms/CLAUDE.md)
+  are run by subagents: independent tickets in parallel, each in its own
+  worktree, one `dilm-executor` per ticket and one `dilm-reviewer` per pull
+  request, reviewing while CI runs. [apps/cms/CLAUDE.md](apps/cms/CLAUDE.md)
   holds the CMS patterns and gotchas.
 
 ## Task workflow
