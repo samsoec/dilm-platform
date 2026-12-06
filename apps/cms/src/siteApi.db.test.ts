@@ -1074,17 +1074,77 @@ describe.skipIf(!database)(
       });
 
       it.each([
-        ["an unknown tenant", "tenant=nobody&locale=en&types=news"],
-        ["an unknown language", "tenant=duniakimia&locale=fr&types=news"],
+        ["an unknown tenant", "tenant=nobody&locale=en&types=news", /tenant/],
+        [
+          "an unknown language",
+          "tenant=duniakimia&locale=fr&types=news",
+          /locale/,
+        ],
         [
           "an unknown type",
           "tenant=duniakimia&locale=en&types=news,prospectus",
+          /prospectus/,
         ],
-      ])("rejects %s with a clear error", async (_name, query) => {
+        ["missing types", "tenant=duniakimia&locale=en", /types is required/],
+        [
+          "empty types",
+          "tenant=duniakimia&locale=en&types=",
+          /types is required/,
+        ],
+      ])("rejects %s with a clear error", async (_name, query, message) => {
         const { response, body } = await read(query);
         expect(response.status).toBe(400);
         expect(body.error.code).toBe("bad-request");
-        expect(body.error.message).toMatch(/must be known/);
+        expect(body.error.message).toMatch(message);
+      });
+
+      it("returns the cover image with its width ladder", async () => {
+        const cover = await payload.create({
+          collection: "media",
+          data: { tenant: tenantId.likutelaga, alt: "Cover alt" } as never,
+          file: {
+            data: PNG,
+            mimetype: "image/png",
+            name: "ir-cover.png",
+            size: PNG.length,
+          },
+          overrideAccess: true,
+        });
+        await payload.create({
+          collection: "ir-documents",
+          data: {
+            tenant: tenantId.likutelaga,
+            title: "With cover",
+            documentType: "sustainability-report",
+            locale: "en",
+            publishedDate: "2025-03-01T00:00:00.000Z",
+            summary: "A summary",
+            coverImage: cover.id,
+            _status: "published",
+          } as never,
+          file: {
+            data: PDF,
+            mimetype: "application/pdf",
+            name: "with-cover.pdf",
+            size: PDF.length,
+          },
+          overrideAccess: true,
+        });
+        const { body } = await read(
+          "tenant=likutelaga&locale=en&types=sustainability-report",
+        );
+        const [item] = body.data.items;
+        expect(item).toMatchObject({
+          title: "With cover",
+          summary: "A summary",
+          coverImage: {
+            id: cover.id,
+            alt: "Cover alt",
+            mimeType: "image/png",
+            sizes: expect.any(Object),
+          },
+        });
+        expect(item.coverImage.url).toEqual(expect.any(String));
       });
     });
 

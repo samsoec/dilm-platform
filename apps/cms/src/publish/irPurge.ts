@@ -4,6 +4,17 @@ import type {
   PayloadRequest,
 } from "payload";
 
+import {
+  SITE_IR_DOCUMENTS_ENDPOINT,
+  siteTag,
+  type SiteLocale,
+  type TenantSlug,
+} from "@dilm/shared-types";
+
+import { loadTenants } from "../publishRevalidation";
+import type { RevalidationChange, Revalidator } from "../revalidation";
+import type { Tenant } from "../revalidationTargets";
+
 export const IR_COLLECTION = "ir-documents";
 
 export const SKIP_IR_PURGE = "skipIrPurge";
@@ -25,13 +36,14 @@ export type LiveRow = {
 };
 
 export type PurgeRequest = {
+  tenants: (number | string)[];
+  locales: string[];
   transition: IrTransition;
   documentId: number | string;
   tenant: number | string;
   host?: string;
   paths: string[];
   files: string[];
-  tags: string[];
 };
 
 export type PurgeLogger = Pick<PayloadRequest["payload"]["logger"], "info">;
@@ -39,6 +51,7 @@ export type PurgeLogger = Pick<PayloadRequest["payload"]["logger"], "info">;
 export type CachePurger = (
   request: PurgeRequest,
   logger: PurgeLogger,
+  req: PayloadRequest,
 ) => Promise<void>;
 
 function isLive(row: LiveRow | null | undefined): boolean {
@@ -99,18 +112,57 @@ export function purgeRequest({
     documentId,
     tenant,
     host,
+    tenants: [
+      ...new Set(
+        [idOf(before?.tenant), tenant].filter(
+          (id): id is number | string => id !== undefined,
+        ),
+      ),
+    ],
+    locales: unique([before?.locale, after.locale]),
     paths: unique([before?.locale, after.locale]).map(
       (locale) => `/${locale}/investor`,
     ),
     files: unique([before?.filename, after.filename]),
-    tags: [IR_COLLECTION, `${IR_COLLECTION}:tenant:${tenant}`],
   };
 }
 
-// TODO(DILM-32): swap for the Cloudflare cache purge + apps/web revalidation once that mechanism exists.
-export const stubPurger: CachePurger = async (request, logger) => {
-  logger.info({ purge: request }, "IR cache purge (stubbed until DILM-32)");
-};
+export function irChange(
+  request: PurgeRequest,
+  tenants: Tenant[],
+): RevalidationChange {
+  const owners = tenants.filter((tenant) =>
+    request.tenants.map(String).includes(tenant.id),
+  );
+  return {
+    collection: IR_COLLECTION,
+    reason: request.transition,
+    tags: owners.flatMap((tenant) =>
+      request.locales.map((locale) =>
+        siteTag(
+          { tenant: tenant.slug as TenantSlug, locale: locale as SiteLocale },
+          SITE_IR_DOCUMENTS_ENDPOINT,
+        ),
+      ),
+    ),
+    purge: owners.flatMap((tenant) =>
+      request.paths.map((pathPrefix) => ({ host: tenant.host, pathPrefix })),
+    ),
+  };
+}
+
+export function sitePurger(revalidator: Revalidator): CachePurger {
+  return async (request, _logger, req) => {
+    const tenants = await loadTenants(req.payload, req);
+    await revalidator.revalidate(
+      irChange(request, tenants),
+      req.payload.logger,
+      {
+        req,
+      },
+    );
+  };
+}
 
 const contextKey = (id: number | string) => `irLiveRowBefore:${id}`;
 
@@ -179,7 +231,7 @@ export function purgeOnLiveChange(
         host: tenant === undefined ? undefined : await tenantHost(req, tenant),
       });
       if (!request) return doc;
-      await purger(request, req.payload.logger);
+      await purger(request, req.payload.logger, req);
     } catch (error) {
       status = "failed";
       req.payload.logger.error(

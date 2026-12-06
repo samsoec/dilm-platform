@@ -281,6 +281,10 @@ export function routeTag(
   return `route:${tenant ?? "shared"}:${locale}:${path}`;
 }
 
+export function siteTag(scope: SiteScope, endpoint: string): string {
+  return `site:${scope.tenant}:${scope.locale}:${endpoint}`;
+}
+
 export function listTag(scope: string, collection: string): string {
   return `list:${scope}:${collection}`;
 }

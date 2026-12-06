@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { SITE_IR_DOCUMENTS_ENDPOINT, siteTag } from "@dilm/shared-types";
+
 import { IrDocuments } from "../collections/IrDocuments";
 import {
   captureLiveRow,
+  irChange,
   irTransition,
+  sitePurger,
   type LiveRow,
   purgeOnLiveChange,
   purgeRequest,
@@ -87,10 +91,11 @@ describe("purgeRequest", () => {
       transition: "update",
       documentId: 7,
       tenant: 2,
+      tenants: [2],
+      locales: ["id", "en"],
       host: "duniakimiautama.com",
       paths: ["/id/investor", "/en/investor"],
       files: ["old.pdf", "new.pdf"],
-      tags: ["ir-documents", "ir-documents:tenant:2"],
     });
   });
 
@@ -100,8 +105,8 @@ describe("purgeRequest", () => {
         transition: "publish",
         before: undefined,
         after: row({ tenant: { id: 3 } }),
-      })?.tags,
-    ).toEqual(["ir-documents", "ir-documents:tenant:3"]);
+      })?.tenants,
+    ).toEqual([3]);
     expect(
       purgeRequest({
         transition: "publish",
@@ -221,5 +226,59 @@ describe("purge hooks", () => {
   it("is wired into IR documents", () => {
     expect(IrDocuments.hooks?.beforeChange).toContain(captureLiveRow);
     expect(IrDocuments.hooks?.afterChange).toHaveLength(1);
+  });
+});
+
+describe("the site refresh", () => {
+  const tenants = [
+    { id: "2", slug: "duniakimia", host: "duniakimiautama.com" },
+    { id: "3", slug: "likutelaga", host: "likutelaga.com" },
+  ];
+
+  it("refreshes the tag the site reads the endpoint under, for every tenant and language involved", () => {
+    const request = purgeRequest({
+      transition: "update",
+      before: row({ _status: "published", locale: "id", tenant: 2 }),
+      after: row({ _status: "published", locale: "en", tenant: 3 }),
+    })!;
+    const change = irChange(request, tenants);
+    expect(change.tags.sort()).toEqual(
+      [
+        siteTag({ tenant: "duniakimia", locale: "id" }, "ir-documents"),
+        siteTag({ tenant: "duniakimia", locale: "en" }, "ir-documents"),
+        siteTag({ tenant: "likutelaga", locale: "id" }, "ir-documents"),
+        siteTag({ tenant: "likutelaga", locale: "en" }, "ir-documents"),
+      ].sort(),
+    );
+    expect(change.tags).toContain("site:duniakimia:id:ir-documents");
+    expect(SITE_IR_DOCUMENTS_ENDPOINT).toBe("ir-documents");
+    expect(change.purge.map((purge) => purge.host).sort()).toEqual([
+      "duniakimiautama.com",
+      "duniakimiautama.com",
+      "likutelaga.com",
+      "likutelaga.com",
+    ]);
+  });
+
+  it("sends the change to the site revalidator", async () => {
+    const revalidate = vi.fn().mockResolvedValue(undefined);
+    const req = {
+      payload: {
+        find: vi.fn().mockResolvedValue({
+          docs: [{ id: 2, slug: "duniakimia", domain: "duniakimiautama.com" }],
+        }),
+        logger: { info: vi.fn() },
+      },
+    };
+    const request = purgeRequest({
+      transition: "publish",
+      before: undefined,
+      after: row({ _status: "published", tenant: 2 }),
+    })!;
+    await sitePurger({ revalidate })(request, req.payload.logger, req as never);
+    expect(revalidate.mock.calls[0]![0]).toMatchObject({
+      tags: ["site:duniakimia:id:ir-documents"],
+      reason: "publish",
+    });
   });
 });

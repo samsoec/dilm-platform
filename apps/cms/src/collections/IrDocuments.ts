@@ -14,8 +14,9 @@ import {
   captureLiveRow,
   PURGE_STATUSES,
   purgeOnLiveChange,
-  stubPurger,
+  sitePurger,
 } from "../publish/irPurge";
+import { siteRevalidator } from "../revalidation";
 import { withTenantAccess } from "../tenancy";
 import { withTrashedBy, withUploadedBy } from "../fields/authoring";
 import { requiredToPublish } from "../admin/components/ir/irEditor";
@@ -50,7 +51,7 @@ export const IrDocuments = withTenantAccess(
             keepPublishedFile,
             captureLiveRow,
           ],
-          afterChange: [purgeOnLiveChange(stubPurger)],
+          afterChange: [purgeOnLiveChange(sitePurger(siteRevalidator))],
         },
         admin: {
           group: navGroup("investor"),

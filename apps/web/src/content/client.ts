@@ -16,6 +16,7 @@ import {
   routeTag,
   siteEndpointPath,
   sitePreviewSubject,
+  siteTag,
   sitemapTag,
   type SiteEnvelope,
   type SiteLayout,
@@ -60,10 +61,7 @@ type Request = {
 };
 
 export function contentTags(endpoint: string, scope: SiteScope): string[] {
-  return [
-    layoutTag(scope.tenant),
-    `site:${scope.tenant}:${scope.locale}:${endpoint}`,
-  ];
+  return [layoutTag(scope.tenant), siteTag(scope, endpoint)];
 }
 
 function assertScope(scope: SiteScope): void {
