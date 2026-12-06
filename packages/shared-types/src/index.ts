@@ -13,3 +13,4 @@ export * from "./provinces";
 export * from "./site-api";
 export * from "./preview";
 export * from "./locales";
+export * from "./ir-documents";

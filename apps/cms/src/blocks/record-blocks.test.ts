@@ -624,14 +624,11 @@ describe("irDocuments (§4.5.25)", () => {
     expect(layout.defaultValue).toBe("list");
   });
 
-  it("defaults the page size to 5 for the list and 12 for the grid", async () => {
+  it("stores no page size default so it resolves at read time", () => {
     const size = named(fields, "pageSize") as NumberField;
-    const hook = size.hooks!.beforeValidate![0] as (args: never) => unknown;
-    const run = (value: unknown, layout: string) =>
-      hook({ value, siblingData: { layout } } as never);
-    expect(await run(undefined, "list")).toBe(5);
-    expect(await run(undefined, "grid")).toBe(12);
-    expect(await run(8, "grid")).toBe(8);
+    expect(size.required).toBeFalsy();
+    expect(size.defaultValue).toBeUndefined();
+    expect(size.hooks?.beforeValidate ?? []).toEqual([]);
   });
 
   it("offers every IR document type as a multi-select that may stay empty", async () => {

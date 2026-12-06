@@ -1,4 +1,5 @@
 import {
+  REPORT_DOCUMENT_TYPES,
   TENANT_NAMES,
   type ProvinceCode,
   type TenantSlug,
@@ -1343,14 +1344,6 @@ export function investorLayout(ctx: SeedContext): PageBlock[] {
   ];
 }
 
-export const REPORT_DOCUMENT_TYPES = [
-  "annual-report",
-  "quarterly-report",
-  "audited-financial",
-  "news",
-  "sustainability-report",
-] as const;
-
 export function investorReportsBlock(): PageBlock {
   return {
     blockType: "irDocuments",
@@ -1362,7 +1355,6 @@ export function investorReportsBlock(): PageBlock {
     ),
     layout: "grid",
     documentTypes: [...REPORT_DOCUMENT_TYPES],
-    pageSize: 12,
   };
 }
 

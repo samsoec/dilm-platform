@@ -26,6 +26,22 @@ describe("section rows", () => {
     expect(sectionCountText(7, 30)).toBe("7 of 30 sections");
   });
 
+  it("adds the layout to the investor documents summary", () => {
+    const heading = { eyebrow: "Reports", title: "Reports & Financial" };
+    expect(
+      sectionSummary(
+        { blockType: "irDocuments", heading, layout: "grid" },
+        true,
+      ),
+    ).toBe("Reports · Reports & Financial · Grid");
+    expect(
+      sectionSummary(
+        { blockType: "irDocuments", heading, layout: "list" },
+        true,
+      ),
+    ).toBe("Reports · Reports & Financial · List");
+  });
+
   it("summarises by heading, then by item count, then by record", () => {
     expect(
       sectionSummary(

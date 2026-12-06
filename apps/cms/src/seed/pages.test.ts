@@ -138,7 +138,6 @@ describe("seeded layouts follow the Figma section order", () => {
         "news",
         "sustainability-report",
       ],
-      pageSize: 12,
     });
     expect(investorLayout(c)[1]).toMatchObject({
       layout: "list",

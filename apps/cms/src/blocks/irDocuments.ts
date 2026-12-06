@@ -2,10 +2,6 @@ import { IR_DOCUMENT_TYPE_OPTIONS } from "../irDocumentTypes";
 import { headingField } from "./factories";
 import { sectionBlock } from "./sectionBlock";
 
-export const DEFAULT_IR_PAGE_SIZE = 5;
-
-export const DEFAULT_IR_GRID_PAGE_SIZE = 12;
-
 export const MAX_IR_PAGE_SIZE = 50;
 
 export const irDocuments = sectionBlock({
@@ -49,15 +45,6 @@ export const irDocuments = sectionBlock({
     {
       name: "pageSize",
       type: "number",
-      hooks: {
-        beforeValidate: [
-          ({ value, siblingData }) =>
-            value ??
-            ((siblingData as { layout?: string }).layout === "grid"
-              ? DEFAULT_IR_GRID_PAGE_SIZE
-              : DEFAULT_IR_PAGE_SIZE),
-        ],
-      },
       min: 1,
       max: MAX_IR_PAGE_SIZE,
       admin: {

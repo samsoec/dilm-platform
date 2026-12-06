@@ -405,8 +405,10 @@ async function addReportsGrid(payload: Payload, reports: Doc): Promise<void> {
       id: reports.id,
       locale,
       depth: 0,
+      draft: true,
       fallbackLocale: false,
     });
+    if (current._status !== "published") continue;
     const layout = (current.layout ?? []) as { blockType?: string }[];
     const untouched = layout.every((block) => block.blockType === "pageHero");
     if (!untouched || layout.length === 0) continue;

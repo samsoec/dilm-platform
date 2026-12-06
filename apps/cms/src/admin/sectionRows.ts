@@ -45,8 +45,12 @@ export function sectionSummary(
   const source = data.heading ?? data.banner;
   const eyebrow = text(source?.eyebrow);
   const title = text(source?.title);
-  if (eyebrow && title) return `${eyebrow} · ${title}`;
-  if (title || eyebrow) return title || eyebrow;
+  const layout =
+    data.blockType === "irDocuments" && text(data.layout)
+      ? variantText(data.layout)
+      : "";
+  const base = eyebrow && title ? `${eyebrow} · ${title}` : title || eyebrow;
+  if (base) return layout ? `${base} · ${layout}` : base;
   for (const [key, one, many] of COUNTED) {
     const value = data[key];
     if (Array.isArray(value) && value.length > 0) {
