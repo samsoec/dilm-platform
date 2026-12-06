@@ -168,3 +168,14 @@ describe("texts", () => {
     expect(dayText(null)).toBe("—");
   });
 });
+
+describe("career limit warning", () => {
+  it("warns only above the Career query cap", async () => {
+    const { MAX_RECORD_QUERY } = await import("@dilm/shared-types");
+    const { overCareerLimit, careerLimitWarning } = await import("./jobs");
+    expect(overCareerLimit(MAX_RECORD_QUERY)).toBe(false);
+    expect(overCareerLimit(MAX_RECORD_QUERY + 1)).toBe(true);
+    expect(careerLimitWarning(101, "en")).toContain("1 oldest");
+    expect(careerLimitWarning(101, "id")).toContain("1 lowongan terlama");
+  });
+});
