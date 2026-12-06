@@ -3051,12 +3051,12 @@ export interface IrDocumentsBlock {
    */
   documentTypes?:
     | (
-        | "annual-report"
-        | "financial-statement"
-        | "sustainability-report"
         | "public-disclosure"
-        | "shareholder-meeting"
-        | "prospectus"
+        | "annual-report"
+        | "quarterly-report"
+        | "audited-financial"
+        | "news"
+        | "sustainability-report"
       )[]
     | null;
   /**
