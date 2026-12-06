@@ -35,3 +35,23 @@ describe("Function handlers resolve from the SST root (infra/)", () => {
     expect(existsSync(path.resolve(path.dirname(entry), target))).toBe(true);
   });
 });
+
+describe("CV consumer links what readRuntimeConfigFromAws requires", () => {
+  it("links every required resource", () => {
+    const config = readFileSync(path.join(infraRoot, "sst.config.ts"), "utf8");
+    const start = config.indexOf("cvQueue.subscribe(");
+    const block = config.slice(
+      start,
+      config.indexOf("]", config.indexOf("link: [", start)),
+    );
+    for (const linkable of [
+      "databaseLinkable",
+      "publicBucketLinkable",
+      "cvPrivateBucketLinkable",
+      "emailSenderLinkable",
+      "runtimeConfigParametersLinkable",
+    ]) {
+      expect(block, linkable).toContain(linkable);
+    }
+  });
+});
