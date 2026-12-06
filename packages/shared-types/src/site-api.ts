@@ -203,6 +203,7 @@ export type SiteCompany = {
   };
   profile: {
     coverImage: SiteMedia | null;
+    regions: string[];
     mapLocation: { latitude: number | null; longitude: number | null };
     googleMapsUrl: string | null;
     googleMapsEmbed: string | null;

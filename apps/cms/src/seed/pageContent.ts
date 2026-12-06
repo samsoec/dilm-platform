@@ -1464,6 +1464,7 @@ export function contactLayout(ctx: SeedContext): PageBlock[] {
         undefined,
       ),
       source: "others",
+      visitLabel: "Visit {company}",
     },
   ];
 }

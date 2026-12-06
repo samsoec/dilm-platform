@@ -69,6 +69,24 @@ describe("tokenProblem (TP-02)", () => {
     { id: "a1", blockType: "sectionHeading", blockName: "{x}", title: text },
   ];
 
+  it("allows {company} only in the visit label on a normal page", () => {
+    const contacts = (visitLabel: string, eyebrow = "Other") => [
+      {
+        id: "c1",
+        blockType: "entityContacts",
+        visitLabel: { en: visitLabel },
+        heading: { eyebrow },
+      },
+    ];
+    expect(tokenProblem(contacts("Visit {company}"), false)).toBeUndefined();
+    expect(tokenProblem(contacts("Visit {title}"), false)).toBe(
+      "Only {company} works in this label.",
+    );
+    expect(tokenProblem(contacts("Visit", "{company}"), false)).toBe(
+      "Placeholders only work in detail templates.",
+    );
+  });
+
   it("allows {title} in a template", () => {
     expect(tokenProblem(section("Where {title} fits"), true)).toBeUndefined();
   });

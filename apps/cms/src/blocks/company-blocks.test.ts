@@ -264,7 +264,12 @@ describe("entityContacts (§4.5.24)", () => {
   const source = named(fields, "source") as SelectField;
 
   it("offers every other company or a hand-picked list, defaulting to the others", async () => {
-    expect(names(fields)).toEqual(["heading", "source", "entities"]);
+    expect(names(fields)).toEqual([
+      "heading",
+      "source",
+      "visitLabel",
+      "entities",
+    ]);
     expect(source.options).toEqual([
       { value: "others", label: "Every other company" },
       { value: "manual", label: "Hand-picked" },

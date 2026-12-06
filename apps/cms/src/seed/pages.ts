@@ -194,13 +194,15 @@ async function publishDraft(
 
 function indonesianLayout(layout: unknown): unknown {
   if (!Array.isArray(layout)) return layout;
-  return (layout as { form?: object }[]).map((block) =>
-    block.form
-      ? {
-          ...block,
-          form: { ...block.form, messages: FORM_MESSAGE_DEFAULTS.id },
-        }
-      : block,
+  return (layout as { form?: object; blockType?: string }[]).map((block) =>
+    block.blockType === "entityContacts"
+      ? { ...block, visitLabel: "Kunjungi {company}" }
+      : block.form
+        ? {
+            ...block,
+            form: { ...block.form, messages: FORM_MESSAGE_DEFAULTS.id },
+          }
+        : block,
   );
 }
 
@@ -484,6 +486,18 @@ export const SEED_MAPS_EMBEDS: Record<TenantSlug, string> = {
     "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3956!2d112.6561!3d-7.1539!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2sid",
 };
 
+export const SEED_REGIONS: Record<TenantSlug, string[]> = {
+  indoacid: ["Banten", "DKI Jakarta", "West Java", "Middle Java"],
+  duniakimia: ["South Sumatra", "Lampung", "Jambi"],
+  likutelaga: ["East Java"],
+};
+
+export const SEED_REGIONS_ID: Record<TenantSlug, string[]> = {
+  indoacid: ["Banten", "DKI Jakarta", "Jawa Barat", "Jawa Tengah"],
+  duniakimia: ["Sumatera Selatan", "Lampung", "Jambi"],
+  likutelaga: ["Jawa Timur"],
+};
+
 type StoredContact = {
   contactEmail?: string | null;
   contactPhone?: string | null;
@@ -501,11 +515,53 @@ function missingContact(slug: TenantSlug, existing: object = {}) {
   return {
     ...(contactEmail ? {} : { contactEmail: CONTACTS[slug].email }),
     ...(contactPhone ? {} : { contactPhone: SEED_PHONES[slug] }),
-    ...(profile?.googleMapsEmbed
+    ...(profile?.googleMapsEmbed && (profile.regions as unknown[])?.length
       ? {}
-      : { profile: { googleMapsEmbed: SEED_MAPS_EMBEDS[slug] } }),
+      : {
+          profile: {
+            ...(profile?.googleMapsEmbed
+              ? {}
+              : { googleMapsEmbed: SEED_MAPS_EMBEDS[slug] }),
+            ...((profile?.regions as unknown[])?.length
+              ? {}
+              : { regions: SEED_REGIONS[slug].map((name) => ({ name })) }),
+          },
+        }),
     ...(Object.keys(blank).length > 0 ? { brand: { ...brand, ...blank } } : {}),
   };
+}
+
+async function regionsId(
+  payload: Payload,
+  id: Ref,
+  slug: TenantSlug,
+): Promise<{ id?: string; name: string }[]> {
+  const doc = (await payload.findByID({
+    collection: "tenant-settings",
+    id,
+    locale: EN,
+    depth: 0,
+  })) as unknown as { profile?: { regions?: { id?: string }[] | null } | null };
+  return (doc.profile?.regions ?? []).map((row, index) => ({
+    id: row.id,
+    name: SEED_REGIONS_ID[slug][index] ?? SEED_REGIONS[slug][index],
+  }));
+}
+
+async function seedRegionsId(
+  payload: Payload,
+  id: Ref,
+  slug: TenantSlug,
+): Promise<void> {
+  const regions = await regionsId(payload, id, slug);
+  if (regions.length === 0) return;
+  await payload.update({
+    collection: "tenant-settings",
+    id,
+    locale: ID,
+    depth: 0,
+    data: { profile: { regions } } as never,
+  });
 }
 
 async function ensureTenantSettings(
@@ -541,6 +597,7 @@ async function ensureTenantSettings(
         privacyPolicyVersion: PRIVACY_POLICY_VERSION_START,
       } as never,
     });
+    const regions = await regionsId(payload, created.id, slug);
     await payload.update({
       collection: "tenant-settings",
       id: created.id,
@@ -549,6 +606,7 @@ async function ensureTenantSettings(
       data: {
         siteName: created.siteName,
         brand: { address: CONTACTS[slug].address },
+        ...(regions.length > 0 ? { profile: { regions } } : {}),
       } as never,
     });
     outcomes[label] = "created";
@@ -586,6 +644,9 @@ async function ensureTenantSettings(
         : {}),
     } as never,
   });
+  if ((contact.profile as { regions?: unknown } | undefined)?.regions) {
+    await seedRegionsId(payload, existing.id, slug);
+  }
   outcomes[label] = "created";
 }
 

@@ -68,7 +68,9 @@ const DRAFT_PATHS = ["/privacy-policy"];
 
 const withoutMessages = (layout: Block[] = []) =>
   layout.map(({ form, ...block }) =>
-    form ? { ...block, form: { ...form, messages: undefined } } : block,
+    form
+      ? { ...block, form: { ...form, messages: undefined } }
+      : { ...block, visitLabel: undefined },
   );
 
 describe.skipIf(!database)(
@@ -350,6 +352,49 @@ describe.skipIf(!database)(
       const [en] = await find("shared-pages", { path: { equals: "/" } });
       const [id] = await find("shared-pages", { path: { equals: "/" } }, "id");
       expect(id!.layout).toEqual(en!.layout);
+    });
+
+    it("seeds the visit label with {company} on a normal page in both languages", async () => {
+      for (const [locale, label] of [
+        ["en", "Visit {company}"],
+        ["id", "Kunjungi {company}"],
+      ] as const) {
+        const block = (
+          await page("duniakimia", "/contact-us", locale)
+        ).layout.find(
+          (row: { blockType: string }) => row.blockType === "entityContacts",
+        ) as unknown as { visitLabel?: string };
+        expect(block.visitLabel).toBe(label);
+      }
+    });
+
+    it("seeds the regions served in both languages", async () => {
+      const expected = {
+        indoacid: [
+          ["Banten", "DKI Jakarta", "West Java", "Middle Java"],
+          ["Banten", "DKI Jakarta", "Jawa Barat", "Jawa Tengah"],
+        ],
+        duniakimia: [
+          ["South Sumatra", "Lampung", "Jambi"],
+          ["Sumatera Selatan", "Lampung", "Jambi"],
+        ],
+        likutelaga: [["East Java"], ["Jawa Timur"]],
+      } as const;
+      for (const slug of TENANT_SLUGS) {
+        for (const [index, locale] of ["en", "id"].entries()) {
+          const [settings] = await find(
+            "tenant-settings",
+            { tenant: { equals: tenantId[slug] } },
+            locale,
+          );
+          const names = (
+            settings as unknown as {
+              profile: { regions: { name: string }[] };
+            }
+          ).profile.regions.map((row) => row.name);
+          expect(names).toEqual(expected[slug][index]);
+        }
+      }
     });
 
     const forms = async (locale: string) => [

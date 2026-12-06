@@ -195,6 +195,14 @@ export function unknownUploadingTokenMessage(): string {
   return "Only {percent} works in this message.";
 }
 
+export const VISIT_LABEL_TOKENS = ["company"] as const;
+
+export const VISIT_LABEL_PATH = "visitLabel";
+
+export function unknownVisitLabelTokenMessage(): string {
+  return "Only {company} works in this label.";
+}
+
 const FORM_MESSAGE_RULES: readonly ScopedTokenRule[] = [
   {
     path: UPLOADING_MESSAGE_PATH,
@@ -216,6 +224,13 @@ export const SCOPED_TOKEN_RULES: Readonly<
       path: EMPTY_TITLE_PATH,
       allowed: EMPTY_TITLE_TOKENS,
       message: unknownEmptyTitleTokenMessage,
+    },
+  ],
+  entityContacts: [
+    {
+      path: VISIT_LABEL_PATH,
+      allowed: VISIT_LABEL_TOKENS,
+      message: unknownVisitLabelTokenMessage,
     },
   ],
   contactInquiry: FORM_MESSAGE_RULES,
