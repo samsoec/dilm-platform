@@ -12,8 +12,7 @@ import { mediaSrc } from "@/images/mediaImage";
 
 import { WHOLE_PIXEL_HEIGHT } from "../classes";
 import { RichHeading } from "../shell/RichHeading";
-
-import { telHref } from "./ContactInquiry";
+import { ContactLinks, mailHref, telHref } from "./ContactLinks";
 
 export type ContactEntityExtras = {
   areas?: string[];
@@ -46,7 +45,7 @@ function EntityCard({
   extras: ContactEntityExtras;
 }) {
   const { address, logoOnLight } = company.brand;
-  const { phone, email } = company.contact;
+  const { phones, emails } = company.contact;
   const logoSrc = logoOnLight === null ? null : mediaSrc(logoOnLight);
   const areas = extras.areas ?? [];
   return (
@@ -92,32 +91,20 @@ function EntityCard({
           </ul>
         ) : null}
       </div>
-      {phone || email ? (
+      {phones.length > 0 || emails.length > 0 ? (
         <div className="flex flex-col items-start gap-xxxlarge">
-          {phone ? (
-            <Button
-              kind="link"
-              variant="invert"
-              href={telHref(phone)}
-              locale={locale}
-              iconStart={PhoneIcon}
-              className={`max-w-full ${WHOLE_PIXEL_HEIGHT}`}
-            >
-              {phone}
-            </Button>
-          ) : null}
-          {email ? (
-            <Button
-              kind="link"
-              variant="invert"
-              href={`mailto:${email}`}
-              locale={locale}
-              iconStart={MailIcon}
-              className={`max-w-full ${WHOLE_PIXEL_HEIGHT}`}
-            >
-              {email}
-            </Button>
-          ) : null}
+          <ContactLinks
+            values={phones}
+            href={telHref}
+            icon={PhoneIcon}
+            locale={locale}
+          />
+          <ContactLinks
+            values={emails}
+            href={mailHref}
+            icon={MailIcon}
+            locale={locale}
+          />
         </div>
       ) : null}
       {extras.visitLabel ? (

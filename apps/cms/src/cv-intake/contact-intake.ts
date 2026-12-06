@@ -1,6 +1,7 @@
 import type { ContactQueueMessage, TenantSlug } from "@dilm/shared-types";
 import type { Payload } from "payload";
 
+import { contactValues } from "../contactLists";
 import { recordConsent } from "../consent/recordConsent";
 import { tenantSender } from "../email";
 import { SYSTEM_WRITE } from "../fields/systemWrite";
@@ -49,12 +50,14 @@ async function contactEmail(payload: Payload, tenant: Tenant) {
     limit: 1,
     depth: 0,
   });
-  if (!settings?.contactEmail) {
+  const recipient =
+    contactValues(settings?.contactEmails)[0] ?? settings?.contactEmail;
+  if (!recipient) {
     throw new Error(
       `Tenant "${tenant.slug}" has no contactEmail in tenant-settings`,
     );
   }
-  return settings.contactEmail;
+  return recipient;
 }
 
 async function stampNotified(

@@ -214,8 +214,8 @@ export const layout = {
     tagline: null,
     address:
       "JL. Raya Palembang-Indralaya KM 24, Desa Pulau Semambu, Kecamatan Indralaya Utara, Kabupaten Ogan Ilir, Provinsi Sumatera Selatan, 30862, Indonesia",
-    phone: "+62 711-311-772",
-    email: "product-area.dku@dilmgroup.com",
+    phones: ["+62 711-311-772"],
+    emails: ["product-area.dku@dilmgroup.com"],
     waLink: "https://wa.me/6281233334444",
     socialLinks: [],
   },
@@ -1656,8 +1656,8 @@ export const routes = [
             logoOnDark: null,
           },
           contact: {
-            email: "product-area.iai@dilmgroup.com",
-            phone: "021-4602203",
+            emails: ["product-area.iai@dilmgroup.com"],
+            phones: ["021-4602203"],
             waLink: null,
           },
           profile: {
@@ -1679,8 +1679,8 @@ export const routes = [
             logoOnDark: null,
           },
           contact: {
-            email: "product-area.dku@dilmgroup.com",
-            phone: "+62 711-311-772",
+            emails: ["product-area.dku@dilmgroup.com"],
+            phones: ["+62 711-311-772"],
             waLink: null,
           },
           profile: {
@@ -1702,8 +1702,8 @@ export const routes = [
             logoOnDark: null,
           },
           contact: {
-            email: "product-area.ltg@dilmgroup.com",
-            phone: "+62 313-951-670",
+            emails: ["product-area.ltg@dilmgroup.com"],
+            phones: ["+62 313-951-670"],
             waLink: null,
           },
           profile: {

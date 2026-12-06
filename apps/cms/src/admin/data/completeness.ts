@@ -1,3 +1,4 @@
+import { contactValues } from "../../contactLists";
 import type { TenantSetting } from "../../payload-types";
 
 export const SETTINGS_TABS = [
@@ -24,6 +25,8 @@ export type CompletenessInput = {
   siteName?: TenantSetting["siteName"] | null;
   contactEmail?: TenantSetting["contactEmail"];
   contactPhone?: TenantSetting["contactPhone"];
+  contactEmails?: TenantSetting["contactEmails"];
+  contactPhones?: TenantSetting["contactPhones"];
   recruiterEmail?: TenantSetting["recruiterEmail"];
   brand?: Partial<
     Pick<
@@ -94,9 +97,12 @@ export const COMPLETENESS_RULES: readonly Rule[] = [
     section: "contact",
     severity: "warning",
     total: 1,
-    missing: ({ contactEmail, contactPhone }) =>
+    missing: ({ contactEmail, contactPhone, contactEmails, contactPhones }) =>
       gaps([
-        filled(contactEmail) || filled(contactPhone),
+        filled(contactEmail) ||
+          filled(contactPhone) ||
+          contactValues(contactEmails).length > 0 ||
+          contactValues(contactPhones).length > 0,
         { label: "email or phone", path: "contactEmail" },
       ]),
   },
@@ -147,6 +153,8 @@ export const COMPLETENESS_SELECT = {
   siteName: true,
   contactEmail: true,
   contactPhone: true,
+  contactEmails: true,
+  contactPhones: true,
   recruiterEmail: true,
   brand: { logoOnDark: true, logoOnLight: true, legalName: true },
   defaultSeo: { title: true },
@@ -228,6 +236,8 @@ export const COMPLETENESS_PATHS = [
   "siteName",
   "contactEmail",
   "contactPhone",
+  "contactEmails.0.value",
+  "contactPhones.0.value",
   "recruiterEmail",
   "brand.logoOnDark",
   "brand.logoOnLight",
@@ -270,6 +280,12 @@ export function completenessFromValues(
     siteName: read("siteName") as string | null,
     contactEmail: read("contactEmail") as string | null,
     contactPhone: read("contactPhone") as string | null,
+    contactEmails: [
+      { value: (read("contactEmails.0.value") as string | null) ?? "" },
+    ],
+    contactPhones: [
+      { value: (read("contactPhones.0.value") as string | null) ?? "" },
+    ],
     recruiterEmail: read("recruiterEmail") as string | null,
     brand: {
       logoOnDark: read("brand.logoOnDark") as number | null,

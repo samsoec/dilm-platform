@@ -392,7 +392,11 @@ describe("readSiteRoute company sections", () => {
         logoOnLight: expect.objectContaining({ id: 90, url: "/logo.png" }),
         logoOnDark: null,
       },
-      contact: { email: "hello2@example.test", phone: null, waLink: null },
+      contact: {
+        emails: ["hello2@example.test"],
+        phones: [],
+        waLink: null,
+      },
       profile: {
         coverImage: null,
         regions: [],

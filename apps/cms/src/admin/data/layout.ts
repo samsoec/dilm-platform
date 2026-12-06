@@ -4,7 +4,12 @@ import type { TenantSetting } from "../../payload-types";
 
 export type LayoutSources = Pick<
   TenantSetting,
-  "id" | "contactEmail" | "contactPhone" | "socialLinks"
+  | "id"
+  | "contactEmail"
+  | "contactPhone"
+  | "contactEmails"
+  | "contactPhones"
+  | "socialLinks"
 > & {
   brand?: Pick<
     NonNullable<TenantSetting["brand"]>,
@@ -38,6 +43,8 @@ export async function loadLayoutSources(
     select: {
       contactEmail: true,
       contactPhone: true,
+      contactEmails: true,
+      contactPhones: true,
       socialLinks: true,
       brand: {
         logoOnDark: true,

@@ -11,6 +11,7 @@ import {
 } from "@dilm/shared-types";
 
 import { SITE_READ_CONTEXT } from "./access";
+import { contactValues } from "./contactLists";
 import { idOf, type Ref } from "./fields/link";
 import type { Media, Tenant, TenantSetting } from "./payload-types";
 import { toSiteMedia } from "./siteLayout";
@@ -40,6 +41,8 @@ const SETTINGS_SELECT = {
   },
   contactEmail: true,
   contactPhone: true,
+  contactEmails: true,
+  contactPhones: true,
   waLink: true,
   profile: {
     coverImage: true,
@@ -96,8 +99,8 @@ function toCompany(
       logoOnDark: media(brand?.logoOnDark),
     },
     contact: {
-      email: text(settings?.contactEmail),
-      phone: text(settings?.contactPhone),
+      emails: contactValues(settings?.contactEmails, settings?.contactEmail),
+      phones: contactValues(settings?.contactPhones, settings?.contactPhone),
       waLink: text(settings?.waLink),
     },
     profile: {

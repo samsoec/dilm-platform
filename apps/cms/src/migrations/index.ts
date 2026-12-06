@@ -55,6 +55,7 @@ import * as migration_20261204_023311_google_maps_embed from './20261204_023311_
 import * as migration_20261204_030934_job_listing_empty_states from './20261204_030934_job_listing_empty_states';
 import * as migration_20261204_033149_publication_no_posts_state from './20261204_033149_publication_no_posts_state';
 import * as migration_20261206_080153_contact_card_visit_label from './20261206_080153_contact_card_visit_label';
+import * as migration_20261206_100218_contact_lists from './20261206_100218_contact_lists';
 
 export const migrations = [
   {
@@ -340,6 +341,11 @@ export const migrations = [
   {
     up: migration_20261206_080153_contact_card_visit_label.up,
     down: migration_20261206_080153_contact_card_visit_label.down,
-    name: '20261206_080153_contact_card_visit_label'
+    name: '20261206_080153_contact_card_visit_label',
+  },
+  {
+    up: migration_20261206_100218_contact_lists.up,
+    down: migration_20261206_100218_contact_lists.down,
+    name: '20261206_100218_contact_lists'
   },
 ];

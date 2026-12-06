@@ -1,3 +1,4 @@
+import { contactValues } from "./contactLists";
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
@@ -636,6 +637,8 @@ type CompanySettings = {
   } | null;
   contactEmail?: unknown;
   contactPhone?: unknown;
+  contactEmails?: Parameters<typeof contactValues>[0];
+  contactPhones?: Parameters<typeof contactValues>[0];
   waLink?: unknown;
   profile?: {
     coverImage?: Parameters<typeof refId>[0];
@@ -655,6 +658,8 @@ function shownCompanyDetails(settings: CompanySettings | undefined): string {
       refId(brand?.logoOnDark),
       settings?.contactEmail,
       settings?.contactPhone,
+      contactValues(settings?.contactEmails),
+      contactValues(settings?.contactPhones),
       settings?.waLink,
       refId(profile?.coverImage),
       profile?.mapLocation?.latitude,

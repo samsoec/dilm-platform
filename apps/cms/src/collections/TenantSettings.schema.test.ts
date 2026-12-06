@@ -40,7 +40,13 @@ describe("tenant-settings data shape (FR-UI-44)", () => {
     ).toEqual({
       General: ["siteName", "routing", "privacyPolicyVersion"],
       Brand: ["brand"],
-      Contact: ["contactEmail", "contactPhone", "waLink"],
+      Contact: [
+        "contactEmail",
+        "contactPhone",
+        "contactEmails",
+        "contactPhones",
+        "waLink",
+      ],
       Careers: ["recruiterEmail"],
       "Profile · optional": ["profile"],
       "Social · optional": ["socialLinks"],

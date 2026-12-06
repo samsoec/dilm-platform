@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { UIFieldServerProps } from "payload";
 import { formatAdminURL } from "payload/shared";
 
+import { contactValues } from "../../../contactLists";
 import {
   documentTenant,
   type LayoutSources,
@@ -46,8 +47,18 @@ function footerSources(sources: LayoutSources | undefined): Source[] {
   return [
     { label: "Logo", tab: "brand", ok: filled(brand?.logoOnDark) },
     { label: "Tagline", tab: "brand", ok: filled(brand?.tagline) },
-    { label: "Phone", tab: "contact", ok: filled(sources?.contactPhone) },
-    { label: "Email", tab: "contact", ok: filled(sources?.contactEmail) },
+    {
+      label: "Phone",
+      tab: "contact",
+      ok:
+        contactValues(sources?.contactPhones, sources?.contactPhone).length > 0,
+    },
+    {
+      label: "Email",
+      tab: "contact",
+      ok:
+        contactValues(sources?.contactEmails, sources?.contactEmail).length > 0,
+    },
     { label: "Address", tab: "brand", ok: filled(brand?.address) },
     {
       label: social > 0 ? `Social links · ${social}` : "Social links",

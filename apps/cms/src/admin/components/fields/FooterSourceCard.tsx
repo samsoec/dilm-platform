@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { UIFieldServerProps } from "payload";
 import { formatAdminURL } from "payload/shared";
 
+import { contactValues } from "../../../contactLists";
 import { documentTenant, loadLayoutSources } from "../../data/layout";
 
 type Kind = "brand" | "contact";
@@ -76,8 +77,14 @@ export async function FooterSourceCard({
   }
 
   const rows: [string, string | null | undefined][] = [
-    ["Phone", sources?.contactPhone],
-    ["Email", sources?.contactEmail],
+    [
+      "Phone",
+      contactValues(sources?.contactPhones, sources?.contactPhone).join(" / "),
+    ],
+    [
+      "Email",
+      contactValues(sources?.contactEmails, sources?.contactEmail).join(" / "),
+    ],
     ["Address", sources?.brand?.address],
   ];
   return (
