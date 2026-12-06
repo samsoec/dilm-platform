@@ -89,7 +89,11 @@ export function tokenHint(type: DetailRecordType | undefined): string {
 
 export const TOKEN_OPEN_NOTE = "Typing { also opens this list.";
 
-export const TOKEN_FIELD_EXEMPT = ["resultsLabel", "emptyState.title"];
+export const TOKEN_FIELD_EXEMPT = [
+  "resultsLabel",
+  "emptyState.title",
+  "visitLabel",
+];
 
 export function isTokenField(id: string): boolean {
   return (

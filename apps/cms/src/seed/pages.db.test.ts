@@ -68,7 +68,9 @@ const DRAFT_PATHS = ["/privacy-policy"];
 
 const withoutMessages = (layout: Block[] = []) =>
   layout.map(({ form, ...block }) =>
-    form ? { ...block, form: { ...form, messages: undefined } } : block,
+    form
+      ? { ...block, form: { ...form, messages: undefined } }
+      : { ...block, visitLabel: undefined },
   );
 
 describe.skipIf(!database)(
@@ -350,6 +352,20 @@ describe.skipIf(!database)(
       const [en] = await find("shared-pages", { path: { equals: "/" } });
       const [id] = await find("shared-pages", { path: { equals: "/" } }, "id");
       expect(id!.layout).toEqual(en!.layout);
+    });
+
+    it("seeds the visit label with {company} on a normal page in both languages", async () => {
+      for (const [locale, label] of [
+        ["en", "Visit {company}"],
+        ["id", "Kunjungi {company}"],
+      ] as const) {
+        const block = (
+          await page("duniakimia", "/contact-us", locale)
+        ).layout.find(
+          (row: { blockType: string }) => row.blockType === "entityContacts",
+        ) as unknown as { visitLabel?: string };
+        expect(block.visitLabel).toBe(label);
+      }
     });
 
     const forms = async (locale: string) => [

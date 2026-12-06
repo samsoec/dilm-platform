@@ -492,6 +492,12 @@ export const SEED_REGIONS: Record<TenantSlug, string[]> = {
   likutelaga: ["East Java"],
 };
 
+export const SEED_REGIONS_ID: Record<TenantSlug, string[]> = {
+  indoacid: ["Banten", "DKI Jakarta", "Jawa Barat", "Jawa Tengah"],
+  duniakimia: ["Sumatera Selatan", "Lampung", "Jambi"],
+  likutelaga: ["Jawa Timur"],
+};
+
 type StoredContact = {
   contactEmail?: string | null;
   contactPhone?: string | null;
@@ -566,6 +572,9 @@ async function ensureTenantSettings(
       data: {
         siteName: created.siteName,
         brand: { address: CONTACTS[slug].address },
+        profile: {
+          regions: SEED_REGIONS_ID[slug].map((name) => ({ name })),
+        },
       } as never,
     });
     outcomes[label] = "created";
