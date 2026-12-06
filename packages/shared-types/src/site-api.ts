@@ -13,6 +13,7 @@ import type {
   TenantSetting,
 } from "./blocks.generated";
 import type { DetailRecordType } from "./detail-templates";
+import type { IrDocumentType } from "./ir-documents";
 import { LOCALES, type Locale } from "./locales";
 import type { TenantSlug } from "./tenant";
 
@@ -340,3 +341,22 @@ export function siteEndpointPath(
 export function isSiteLocale(value: unknown): value is SiteLocale {
   return (SITE_LOCALES as readonly unknown[]).includes(value);
 }
+
+export const SITE_IR_DOCUMENTS_ENDPOINT = "ir-documents";
+
+export type SiteIrDocument = {
+  id: number;
+  title: string;
+  documentType: IrDocumentType;
+  publishedDate: string;
+  summary: string | null;
+  coverImage: SiteMedia | null;
+  url: string | null;
+  filename: string | null;
+  filesize: number | null;
+};
+
+export type SiteIrDocuments = SiteScope & {
+  types: IrDocumentType[];
+  items: SiteIrDocument[];
+};
