@@ -82,7 +82,7 @@ const named = (fields: Field[], ...path: string[]): Field => {
 
 describe("the template blocks are registered (FR-PM-28, FR-PM-33)", () => {
   it("appends the eight blocks after the company blocks", () => {
-    expect(pageBlocks.length).toBe(38);
+    expect(pageBlocks.length).toBe(39);
     expect(pageBlocks.slice(27, 35).map(({ slug }) => slug)).toEqual(
       Object.keys(blocks),
     );

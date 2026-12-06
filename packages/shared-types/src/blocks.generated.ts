@@ -198,6 +198,7 @@ export interface Page {
         | PublicationHeroBlock
         | PostListingBlock
         | DataTableBlock
+        | IrContactBlock
       )[]
     | null;
   title: string;
@@ -508,6 +509,7 @@ export interface SharedPage {
         | PublicationHeroBlock
         | PostListingBlock
         | DataTableBlock
+        | IrContactBlock
       )[]
     | null;
   title: string;
@@ -4163,6 +4165,51 @@ export interface DataTableBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: "dataTable";
+}
+
+export interface IrContactBlock {
+  heading: {
+    eyebrow?: string | null;
+    /**
+     * Plain or italic only, to emphasise a word. Pasted bold, links or lists are turned into plain text.
+     */
+    title?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ("ltr" | "rtl") | null;
+        format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    description?: string | null;
+    align: "center" | "left" | "split";
+  };
+  /**
+   * Shown above the address.
+   */
+  company: string;
+  /**
+   * Use a new line wherever the address should break.
+   */
+  address: string;
+  /**
+   * Shown as written and linked to the dialler, for example "(+62) 711-311-772".
+   */
+  phone: string;
+  /**
+   * Shown as a mailto link.
+   */
+  email: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: "irContact";
 }
 
 export interface Header {

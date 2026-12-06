@@ -24,6 +24,7 @@ import { jobListing } from "./jobListing";
 import { jobShowcase } from "./jobShowcase";
 import { irDocuments } from "./irDocuments";
 import { dataTable } from "./dataTable";
+import { irContact } from "./irContact";
 import { entityMap } from "./entityMap";
 import { groupShowcase } from "./groupShowcase";
 import { entityContacts } from "./entityContacts";
@@ -87,6 +88,7 @@ const sharedBlocks: Block[] = [
   publicationHero,
   postListing,
   dataTable,
+  irContact,
 ];
 
 export const pageBlocks: Block[] = sharedBlocks.map((block) => ({

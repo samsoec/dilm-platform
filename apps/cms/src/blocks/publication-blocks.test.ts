@@ -74,7 +74,7 @@ const t = (key: string) => key;
 
 describe("the publication blocks are registered (FR-PM-33)", () => {
   it("appends publicationHero and postListing after the template blocks", () => {
-    expect(pageBlocks.length).toBe(38);
+    expect(pageBlocks.length).toBe(39);
     expect(pageBlocks.slice(35, 37).map(({ slug }) => slug)).toEqual([
       "publicationHero",
       "postListing",
