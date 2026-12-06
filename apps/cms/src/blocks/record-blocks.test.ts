@@ -607,11 +607,31 @@ describe("irDocuments (§4.5.25)", () => {
   const fields = irDocuments.fields;
 
   it("lists the left heading, the document types and the page size", () => {
-    expect(names(fields)).toEqual(["heading", "documentTypes", "pageSize"]);
+    expect(names(fields)).toEqual([
+      "heading",
+      "layout",
+      "documentTypes",
+      "pageSize",
+    ]);
     expect(
       (named(fields, "heading", "align") as SelectField).defaultValue,
     ).toBe("left");
-    expect((named(fields, "pageSize") as NumberField).defaultValue).toBe(5);
+  });
+
+  it("offers a list layout by default and a grid layout", () => {
+    const layout = named(fields, "layout") as SelectField;
+    expect(optionValues(layout)).toEqual(["list", "grid"]);
+    expect(layout.defaultValue).toBe("list");
+  });
+
+  it("defaults the page size to 5 for the list and 12 for the grid", async () => {
+    const size = named(fields, "pageSize") as NumberField;
+    const hook = size.hooks!.beforeValidate![0] as (args: never) => unknown;
+    const run = (value: unknown, layout: string) =>
+      hook({ value, siblingData: { layout } } as never);
+    expect(await run(undefined, "list")).toBe(5);
+    expect(await run(undefined, "grid")).toBe(12);
+    expect(await run(8, "grid")).toBe(8);
   });
 
   it("offers every IR document type as a multi-select that may stay empty", async () => {

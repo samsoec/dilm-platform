@@ -22,6 +22,7 @@ import {
   investorLayout,
   investorContactLayout,
   investorTabLayout,
+  investorReportsLayout,
   jobTemplate,
   journeyLayout,
   legalLayout,
@@ -124,6 +125,25 @@ describe("seeded layouts follow the Figma section order", () => {
     ]);
     expect(types(investorLayout(c))).toEqual(["pageHero", "irDocuments"]);
     expect(types(investorTabLayout(c))).toEqual(["pageHero"]);
+    expect(types(investorReportsLayout(c))).toEqual([
+      "pageHero",
+      "irDocuments",
+    ]);
+    expect(investorReportsLayout(c)[1]).toMatchObject({
+      layout: "grid",
+      documentTypes: [
+        "annual-report",
+        "quarterly-report",
+        "audited-financial",
+        "news",
+        "sustainability-report",
+      ],
+      pageSize: 12,
+    });
+    expect(investorLayout(c)[1]).toMatchObject({
+      layout: "list",
+      documentTypes: ["public-disclosure"],
+    });
     expect(types(investorContactLayout(c))).toEqual(["pageHero", "irContact"]);
     expect(types(careerLayout(c))).toEqual([
       "pageHero",
