@@ -179,11 +179,30 @@ function world(over: Record<string, Doc[]> = {}) {
     ],
     ...over,
   };
-  const find = vi.fn(async (args: { collection: string; where: Doc }) => ({
-    docs: structuredClone(
-      (data[args.collection] ?? []).filter((doc) => matches(doc, args.where)),
-    ),
-  }));
+  const find = vi.fn(
+    async (args: {
+      collection: string;
+      where: Doc;
+      sort?: string | string[];
+    }) => {
+      const keys = [args.sort ?? []].flat();
+      const compare = (a: Doc, b: Doc) => {
+        for (const key of keys) {
+          const x = a[key] ?? Infinity;
+          const y = b[key] ?? Infinity;
+          if (x !== y) return (x as number) < (y as number) ? -1 : 1;
+        }
+        return 0;
+      };
+      return {
+        docs: structuredClone(
+          (data[args.collection] ?? [])
+            .filter((doc) => matches(doc, args.where))
+            .sort(compare),
+        ),
+      };
+    },
+  );
   const logger = { error: vi.fn(), warn: vi.fn() };
   const collections = new Proxy(
     {},
@@ -343,10 +362,12 @@ describe("readSiteRoute sibling menu", () => {
     ...over,
   });
   const tabs = [
-    tab(91, "one"),
-    tab(92, "two", { _status: "draft" }),
-    tab(93, "three"),
-    tab(94, "other", { tenant: dku }),
+    tab(91, "one", { menuOrder: 1 }),
+    tab(92, "two", { _status: "draft", menuOrder: 2 }),
+    tab(93, "three", { menuOrder: 3 }),
+    tab(94, "other", { tenant: dku, menuOrder: 0 }),
+    tab(5, "contact", { menuOrder: 4 }),
+    tab(6, "unnumbered"),
   ];
   const setup = () =>
     world({
@@ -370,6 +391,12 @@ describe("readSiteRoute sibling menu", () => {
     expect(result?.context.siblings).toEqual([
       { title: "Tab 91", path: "/investor-relations/one", current: false },
       { title: "Tab 93", path: "/investor-relations/three", current: true },
+      { title: "Tab 5", path: "/investor-relations/contact", current: false },
+      {
+        title: "Tab 6",
+        path: "/investor-relations/unnumbered",
+        current: false,
+      },
     ]);
   });
 

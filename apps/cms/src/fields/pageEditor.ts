@@ -179,6 +179,18 @@ export function editorFields(
               },
             ],
           },
+          {
+            name: "menuOrder",
+            label: "Menu order",
+            type: "number",
+            min: 0,
+            admin: {
+              step: 1,
+              width: "50%",
+              description:
+                "Where this page sits among the pages under the same parent in a section menu. Lower numbers come first; pages without a number come last.",
+            },
+          },
           ui("forwardNote", EDITOR_COMPONENTS.forwardNote),
           {
             ...link({

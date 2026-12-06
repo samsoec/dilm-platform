@@ -62,6 +62,7 @@ type PageDefinition = {
   title: string;
   parent?: Ref;
   layout?: unknown[];
+  menuOrder?: number;
   publish?: boolean;
 };
 
@@ -221,6 +222,9 @@ async function createPage(
     title: definition.title,
     slug: definition.slug || undefined,
     parent: definition.parent,
+    ...(definition.menuOrder === undefined
+      ? {}
+      : { menuOrder: definition.menuOrder }),
     ...(tenant ? { tenant } : {}),
     ...(definition.layout ? { layout: definition.layout } : {}),
     ...(redirectTo
@@ -303,6 +307,92 @@ async function completeContainer(
         _status: "published",
       } as never,
     });
+  }
+}
+
+function hasForward(page: Doc): boolean {
+  const redirect = page.redirectTo as { reference?: unknown } | undefined;
+  return Boolean(redirect?.reference);
+}
+
+const INVESTOR_ROOT = "/investor-relations";
+
+const INVESTOR_FIRST_TAB = "/investor-relations/investor-information";
+
+function repoint(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(repoint);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [
+      key,
+      key === "internalPath" && entry === INVESTOR_ROOT
+        ? INVESTOR_FIRST_TAB
+        : repoint(entry),
+    ]),
+  );
+}
+
+async function convergeInvestorTabs(
+  payload: Payload,
+  tenant: Ref | undefined,
+  container: Doc,
+  tabDocs: Doc[],
+  tabs: [string, string, boolean][],
+): Promise<void> {
+  for (const locale of [EN, ID] as const) {
+    await payload.update({
+      collection: "pages",
+      id: container.id,
+      locale,
+      depth: 0,
+      draft: false,
+      data: { layout: [], _status: "published" } as never,
+    });
+  }
+  for (const [index, doc] of tabDocs.entries()) {
+    await payload.update({
+      collection: "pages",
+      id: doc.id,
+      depth: 0,
+      draft: false,
+      data: { menuOrder: index + 1, _status: "published" } as never,
+    });
+  }
+  const contact = tabDocs[tabs.length - 1];
+  for (const locale of [EN, ID] as const) {
+    await payload.update({
+      collection: "pages",
+      id: contact.id,
+      locale,
+      depth: 0,
+      draft: false,
+      data: { title: tabs[tabs.length - 1][1], _status: "published" } as never,
+    });
+  }
+  const { docs: headers } = await payload.find({
+    collection: "header",
+    where: { tenant: { equals: tenant } },
+    pagination: false,
+    depth: 0,
+  });
+  for (const header of headers) {
+    for (const locale of [EN, ID] as const) {
+      const current = await payload.findByID({
+        collection: "header",
+        id: header.id,
+        locale,
+        depth: 0,
+      });
+      const next = repoint(current.navItems);
+      if (JSON.stringify(next) === JSON.stringify(current.navItems)) continue;
+      await payload.update({
+        collection: "header",
+        id: header.id,
+        locale,
+        depth: 0,
+        data: { navItems: next } as never,
+      });
+    }
   }
 }
 
@@ -437,6 +527,17 @@ async function ensureTenantPages(
     title: "Sustainability",
     layout: sustainabilityLayout(ctx),
   });
+  const investorExisting = await findPage(
+    payload,
+    "pages",
+    "/investor-relations",
+    tenant,
+  );
+  const legacyInvestor = Boolean(
+    investorExisting &&
+    !hasForward(investorExisting) &&
+    ((investorExisting.layout as unknown[] | undefined)?.length ?? 0) > 0,
+  );
   const investor = await make("/investor-relations", {
     slug: "investor-relations",
     title: "Investor",
@@ -449,24 +550,32 @@ async function ensureTenantPages(
     ["stocks", "Stocks", false],
     ["shareholders", "Shareholders", false],
     ["reports", "Reports", false],
+    ["contact", "Investor Relations", false],
   ];
-  let firstTab: Doc | undefined;
-  for (const [slug, title, documents] of tabs) {
-    const tab = await make(`/investor-relations/${slug}`, {
-      slug,
-      title,
-      parent: investor.id,
-      layout: documents ? investorLayout(ctx) : investorTabLayout(ctx),
-    });
-    firstTab ??= tab;
+  const tabDocs: Doc[] = [];
+  for (const [index, [slug, title, documents]] of tabs.entries()) {
+    const last = slug === "contact";
+    tabDocs.push(
+      await make(`/investor-relations/${slug}`, {
+        slug,
+        title,
+        parent: investor.id,
+        menuOrder: index + 1,
+        layout: last
+          ? investorContactLayout(ctx)
+          : documents
+            ? investorLayout(ctx)
+            : investorTabLayout(ctx),
+      }),
+    );
   }
-  await make("/investor-relations/contact", {
-    slug: "contact",
-    title: "Investor Relations",
-    parent: investor.id,
-    layout: investorContactLayout(ctx),
-  });
-  if (firstTab) await completeContainer(payload, "pages", investor, firstTab);
+  if (legacyInvestor) {
+    await convergeInvestorTabs(payload, tenant, investor, tabDocs, tabs);
+  }
+  const settled =
+    (await findPage(payload, "pages", "/investor-relations", tenant)) ??
+    investor;
+  await completeContainer(payload, "pages", settled, tabDocs[0]);
   const career = await make("/career", {
     slug: "career",
     title: "Career",

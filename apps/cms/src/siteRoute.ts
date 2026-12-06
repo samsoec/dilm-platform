@@ -556,7 +556,7 @@ async function siblingMenu(
       ],
     },
     select: { title: true, path: true },
-    sort: "id",
+    sort: ["menuOrder", "id"],
     locale: scope.locale,
     fallbackLocale: "en",
     trash: false,

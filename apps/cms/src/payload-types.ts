@@ -401,6 +401,10 @@ export interface Page {
    */
   slug: string;
   forwards?: boolean | null;
+  /**
+   * Where this page sits among the pages under the same parent in a section menu. Lower numbers come first; pages without a number come last.
+   */
+  menuOrder?: number | null;
   redirectTo?: {
     type: 'reference' | 'internal' | 'external';
     newTab?: boolean | null;
@@ -721,6 +725,10 @@ export interface SharedPage {
    */
   slug?: string | null;
   forwards?: boolean | null;
+  /**
+   * Where this page sits among the pages under the same parent in a section menu. Lower numbers come first; pages without a number come last.
+   */
+  menuOrder?: number | null;
   redirectTo?: {
     type: 'reference' | 'internal' | 'external';
     newTab?: boolean | null;
@@ -6269,6 +6277,7 @@ export interface PagesSelect<T extends boolean = true> {
   parent?: T;
   slug?: T;
   forwards?: T;
+  menuOrder?: T;
   redirectTo?:
     | T
     | {
@@ -7919,6 +7928,7 @@ export interface SharedPagesSelect<T extends boolean = true> {
   parent?: T;
   slug?: T;
   forwards?: T;
+  menuOrder?: T;
   redirectTo?:
     | T
     | {
