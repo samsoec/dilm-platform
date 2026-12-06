@@ -20,6 +20,8 @@ import {
   investorLayout,
   investorContactLayout,
   investorTabLayout,
+  investorReportsLayout,
+  investorReportsBlock,
   jobTemplate,
   journeyLayout,
   legalLayout,
@@ -396,6 +398,34 @@ async function convergeInvestorTabs(
   }
 }
 
+async function addReportsGrid(payload: Payload, reports: Doc): Promise<void> {
+  for (const locale of [EN, ID] as const) {
+    const current = await payload.findByID({
+      collection: "pages",
+      id: reports.id,
+      locale,
+      depth: 0,
+      draft: true,
+      fallbackLocale: false,
+    });
+    if (current._status !== "published") continue;
+    const layout = (current.layout ?? []) as { blockType?: string }[];
+    const untouched = layout.every((block) => block.blockType === "pageHero");
+    if (!untouched || layout.length === 0) continue;
+    await payload.update({
+      collection: "pages",
+      id: reports.id,
+      locale,
+      depth: 0,
+      draft: false,
+      data: {
+        layout: [...layout, investorReportsBlock()],
+        _status: "published",
+      } as never,
+    });
+  }
+}
+
 async function ensureSharedPages(
   payload: Payload,
   ctx: SeedContext,
@@ -565,10 +595,16 @@ async function ensureTenantPages(
           ? investorContactLayout(ctx)
           : documents
             ? investorLayout(ctx)
-            : investorTabLayout(ctx),
+            : slug === "reports"
+              ? investorReportsLayout(ctx)
+              : investorTabLayout(ctx),
       }),
     );
   }
+  await addReportsGrid(
+    payload,
+    tabDocs[tabs.findIndex(([s]) => s === "reports")],
+  );
   if (legacyInvestor) {
     await convergeInvestorTabs(payload, tenant, investor, tabDocs, tabs);
   }

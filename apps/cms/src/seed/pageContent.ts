@@ -1,4 +1,5 @@
 import {
+  REPORT_DOCUMENT_TYPES,
   TENANT_NAMES,
   type ProvinceCode,
   type TenantSlug,
@@ -1336,9 +1337,29 @@ export function investorLayout(ctx: SeedContext): PageBlock[] {
         "Access our latest corporate disclosures and important information, presented transparently for shareholders and stakeholders.",
         "left",
       ),
+      layout: "list",
+      documentTypes: ["public-disclosure"],
       pageSize: DEFAULT_PAGE_SIZE,
     },
   ];
+}
+
+export function investorReportsBlock(): PageBlock {
+  return {
+    blockType: "irDocuments",
+    heading: head(
+      "Reports",
+      "Reports & Financial Information",
+      undefined,
+      "left",
+    ),
+    layout: "grid",
+    documentTypes: [...REPORT_DOCUMENT_TYPES],
+  };
+}
+
+export function investorReportsLayout(ctx: SeedContext): PageBlock[] {
+  return [investorHero(ctx), investorReportsBlock()];
 }
 
 export function investorContactLayout(ctx: SeedContext): PageBlock[] {

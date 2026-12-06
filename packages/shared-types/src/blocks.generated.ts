@@ -3008,8 +3008,9 @@ export interface IrDocumentsBlock {
     description?: string | null;
     align: "center" | "left" | "split";
   };
+  layout: "list" | "grid";
   /**
-   * Leave empty to show every type.
+   * Leave empty to show every type. In the grid layout the order chosen here sets the sub-tab order, and empty means every Reports type.
    */
   documentTypes?:
     | (
@@ -3022,9 +3023,9 @@ export interface IrDocumentsBlock {
       )[]
     | null;
   /**
-   * How many documents show per page.
+   * How many documents show per page. Leave empty for 5 in the list and 12 in the grid.
    */
-  pageSize: number;
+  pageSize?: number | null;
   id?: string | null;
   blockName?: string | null;
   blockType: "irDocuments";
