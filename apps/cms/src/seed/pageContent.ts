@@ -1326,6 +1326,32 @@ export function investorLayout(ctx: SeedContext): PageBlock[] {
   ];
 }
 
+export function investorContactLayout(ctx: SeedContext): PageBlock[] {
+  const tenant = ctx.tenant ?? "duniakimia";
+  const { address, phone } = CONTACTS[tenant];
+  return [
+    hero(
+      ctx,
+      "INVESTOR RELATIONS",
+      "Transparent Information. Informed Decisions",
+      "Access key financial information, shareholder updates, stock and bond information, corporate disclosures, and reports to stay informed about our performance and developments.",
+    ),
+    {
+      blockType: "irContact",
+      heading: head(
+        "INVESTOR RELATIONS",
+        "Connect With Our Investor Relations Team",
+        "For inquiries regarding our financial performance, shareholder information, reports, or other investor-related matters, please get in touch with our Investor Relations team.",
+        "left",
+      ),
+      company: legalName(tenant).replace(/^PT /, ""),
+      address,
+      phone,
+      email: "investor.relations@dilmgroup.com",
+    },
+  ];
+}
+
 export function careerLayout(ctx: SeedContext): PageBlock[] {
   return [
     hero(

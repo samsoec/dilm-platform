@@ -18,6 +18,7 @@ import {
   contactLayout,
   homeLayout,
   investorLayout,
+  investorContactLayout,
   jobTemplate,
   journeyLayout,
   legalLayout,
@@ -435,10 +436,16 @@ async function ensureTenantPages(
     title: "Sustainability",
     layout: sustainabilityLayout(ctx),
   });
-  await make("/investor-relations", {
+  const investor = await make("/investor-relations", {
     slug: "investor-relations",
     title: "Investor",
     layout: investorLayout(ctx),
+  });
+  await make("/investor-relations/contact", {
+    slug: "contact",
+    title: "Contact",
+    parent: investor.id,
+    layout: investorContactLayout(ctx),
   });
   const career = await make("/career", {
     slug: "career",

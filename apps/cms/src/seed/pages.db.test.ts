@@ -56,6 +56,7 @@ const TENANT_PAGES = [
   "/about-us/management-system",
   "/sustainability",
   "/investor-relations",
+  "/investor-relations/contact",
   "/career",
   "/contact-us",
   "/publication",

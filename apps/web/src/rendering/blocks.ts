@@ -56,6 +56,7 @@ export const blockComponents = {
   publicationHero: PublicationHeroSection,
   postListing: PostListingSection,
   dataTable: StubBlock,
+  irContact: StubBlock,
 } satisfies {
   [K in Block["blockType"]]: ComponentType<
     BlockProps<Extract<Block, { blockType: K }>>

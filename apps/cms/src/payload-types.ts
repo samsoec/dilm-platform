@@ -388,6 +388,7 @@ export interface Page {
         | PublicationHeroBlock
         | PostListingBlock
         | DataTableBlock
+        | IrContactBlock
       )[]
     | null;
   title: string;
@@ -707,6 +708,7 @@ export interface SharedPage {
         | PublicationHeroBlock
         | PostListingBlock
         | DataTableBlock
+        | IrContactBlock
       )[]
     | null;
   title: string;
@@ -4496,6 +4498,54 @@ export interface DataTableBlock {
   blockType: 'dataTable';
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IrContactBlock".
+ */
+export interface IrContactBlock {
+  heading: {
+    eyebrow?: string | null;
+    /**
+     * Plain or italic only, to emphasise a word. Pasted bold, links or lists are turned into plain text.
+     */
+    title?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    description?: string | null;
+    align: 'center' | 'left' | 'split';
+  };
+  /**
+   * Shown above the address.
+   */
+  company: string;
+  /**
+   * Use a new line wherever the address should break.
+   */
+  address: string;
+  /**
+   * Shown as written and linked to the dialler, for example "(+62) 711-311-772".
+   */
+  phone: string;
+  /**
+   * Shown as a mailto link.
+   */
+  email: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'irContact';
+}
+/**
  * UU PDP consent audit trail, written by the system. Holds no IP addresses.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5235,6 +5285,7 @@ export interface DetailTemplate {
         | PublicationHeroBlock
         | PostListingBlock
         | DataTableBlock
+        | IrContactBlock
       )[]
     | null;
   updatedBy?: (number | null) | User;
@@ -5293,6 +5344,7 @@ export interface SharedDetailTemplate {
         | PublicationHeroBlock
         | PostListingBlock
         | DataTableBlock
+        | IrContactBlock
       )[]
     | null;
   updatedBy?: (number | null) | User;
@@ -6261,6 +6313,7 @@ export interface PagesSelect<T extends boolean = true> {
         publicationHero?: T | PublicationHeroBlockSelect<T>;
         postListing?: T | PostListingBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
+        irContact?: T | IrContactBlockSelect<T>;
       };
   title?: T;
   parent?: T;
@@ -7861,6 +7914,26 @@ export interface DataTableBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IrContactBlock_select".
+ */
+export interface IrContactBlockSelect<T extends boolean = true> {
+  heading?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        align?: T;
+      };
+  company?: T;
+  address?: T;
+  phone?: T;
+  email?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shared-pages_select".
  */
 export interface SharedPagesSelect<T extends boolean = true> {
@@ -7905,6 +7978,7 @@ export interface SharedPagesSelect<T extends boolean = true> {
         publicationHero?: T | PublicationHeroBlockSelect<T>;
         postListing?: T | PostListingBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
+        irContact?: T | IrContactBlockSelect<T>;
       };
   title?: T;
   parent?: T;
@@ -8226,6 +8300,7 @@ export interface DetailTemplatesSelect<T extends boolean = true> {
         publicationHero?: T | PublicationHeroBlockSelect<T>;
         postListing?: T | PostListingBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
+        irContact?: T | IrContactBlockSelect<T>;
       };
   updatedBy?: T;
   updatedAt?: T;
@@ -8278,6 +8353,7 @@ export interface SharedDetailTemplatesSelect<T extends boolean = true> {
         publicationHero?: T | PublicationHeroBlockSelect<T>;
         postListing?: T | PostListingBlockSelect<T>;
         dataTable?: T | DataTableBlockSelect<T>;
+        irContact?: T | IrContactBlockSelect<T>;
       };
   updatedBy?: T;
   updatedAt?: T;
