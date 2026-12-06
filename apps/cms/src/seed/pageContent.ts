@@ -1305,14 +1305,29 @@ export function sustainabilityLayout(ctx: SeedContext): PageBlock[] {
   ];
 }
 
+const INVESTOR_HERO = {
+  eyebrow: "INVESTOR RELATIONS",
+  title: "Transparent Information. Informed Decisions",
+  description:
+    "Access key financial information, shareholder updates, stock and bond information, corporate disclosures, and reports to stay informed about our performance and developments.",
+};
+
+function investorHero(ctx: SeedContext): PageBlock {
+  return hero(
+    ctx,
+    INVESTOR_HERO.eyebrow,
+    INVESTOR_HERO.title,
+    INVESTOR_HERO.description,
+  );
+}
+
+export function investorTabLayout(ctx: SeedContext): PageBlock[] {
+  return [investorHero(ctx)];
+}
+
 export function investorLayout(ctx: SeedContext): PageBlock[] {
   return [
-    hero(
-      ctx,
-      "INVESTOR RELATIONS",
-      "Transparent Information. Informed Decisions",
-      "Access key financial information, shareholder updates, stock and bond information, corporate disclosures, and reports to stay informed about our performance and developments.",
-    ),
+    investorHero(ctx),
     {
       blockType: "irDocuments",
       heading: head(
@@ -1330,12 +1345,7 @@ export function investorContactLayout(ctx: SeedContext): PageBlock[] {
   const tenant = ctx.tenant ?? "duniakimia";
   const { address, phone } = CONTACTS[tenant];
   return [
-    hero(
-      ctx,
-      "INVESTOR RELATIONS",
-      "Transparent Information. Informed Decisions",
-      "Access key financial information, shareholder updates, stock and bond information, corporate disclosures, and reports to stay informed about our performance and developments.",
-    ),
+    investorHero(ctx),
     {
       blockType: "irContact",
       heading: head(

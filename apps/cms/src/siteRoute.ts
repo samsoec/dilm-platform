@@ -13,6 +13,7 @@ import {
   routeTag,
   siteLinkKey,
   type DetailRecordType,
+  type SiteMenuItem,
   type SiteRedirectLookup,
   type SiteRoute,
   type SiteRouteKind,
@@ -45,7 +46,7 @@ import {
   type NeighbourPost,
 } from "./templateRender";
 
-export const SITE_ROUTE_MAX_READS = 13;
+export const SITE_ROUTE_MAX_READS = 14;
 
 type Data = Record<string, unknown>;
 
@@ -536,6 +537,46 @@ function withoutCurrentPost(rows: unknown[], current: Ref): unknown[] {
   });
 }
 
+async function siblingMenu(
+  { payload, scope }: Reading,
+  collection: RoutableCollection,
+  doc: Data,
+  path: string,
+): Promise<SiteMenuItem[]> {
+  if (collection !== "pages" && collection !== "shared-pages") return [];
+  const parent = idOf(doc.parent as Ref);
+  if (!parent) return [];
+  const { docs } = await payload.find({
+    collection,
+    where: {
+      and: [
+        { parent: { equals: parent } },
+        { _status: { equals: "published" } },
+        ...(collection === "pages" ? [ownTenant(scope)] : []),
+      ],
+    },
+    select: { title: true, path: true },
+    sort: ["menuOrder", "id"],
+    locale: scope.locale,
+    fallbackLocale: "en",
+    trash: false,
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+  });
+  return (docs as unknown as Data[]).flatMap((page) =>
+    typeof page.path === "string" && page.path
+      ? [
+          {
+            title: String(page.title ?? ""),
+            path: page.path,
+            current: page.path === path,
+          },
+        ]
+      : [],
+  );
+}
+
 function showsAllTab(layout: unknown[]): boolean {
   return layout.some(
     (row) => isData(row) && row.blockType === "publicationHero",
@@ -663,11 +704,12 @@ export async function readSiteRoute(
     filled,
   );
   const isPost = collection === "posts";
-  const [publication, neighbours] = await Promise.all([
+  const [publication, neighbours, siblings] = await Promise.all([
     isPost || showsAllTab(shown)
       ? readSitePublicationPage(payload, scope)
       : null,
     isPost ? neighbourPosts(cards, doc as NeighbourPost) : null,
+    redirects ? [] : siblingMenu(reading, collection, doc, path),
   ]);
 
   const breadcrumbs =
@@ -704,6 +746,7 @@ export async function readSiteRoute(
         ? { label: publication.title, href: publication.paths[scope.locale] }
         : null,
       neighbours,
+      siblings,
       ...(alternates ? { alternates } : {}),
     },
     tags: [layoutTag(scope.tenant), routeTag(owner, scope.locale, path)],

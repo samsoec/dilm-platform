@@ -179,11 +179,30 @@ function world(over: Record<string, Doc[]> = {}) {
     ],
     ...over,
   };
-  const find = vi.fn(async (args: { collection: string; where: Doc }) => ({
-    docs: structuredClone(
-      (data[args.collection] ?? []).filter((doc) => matches(doc, args.where)),
-    ),
-  }));
+  const find = vi.fn(
+    async (args: {
+      collection: string;
+      where: Doc;
+      sort?: string | string[];
+    }) => {
+      const keys = [args.sort ?? []].flat();
+      const compare = (a: Doc, b: Doc) => {
+        for (const key of keys) {
+          const x = a[key] ?? Infinity;
+          const y = b[key] ?? Infinity;
+          if (x !== y) return (x as number) < (y as number) ? -1 : 1;
+        }
+        return 0;
+      };
+      return {
+        docs: structuredClone(
+          (data[args.collection] ?? [])
+            .filter((doc) => matches(doc, args.where))
+            .sort(compare),
+        ),
+      };
+    },
+  );
   const logger = { error: vi.fn(), warn: vi.fn() };
   const collections = new Proxy(
     {},
@@ -328,6 +347,63 @@ describe("readSiteRoute", () => {
     expect(
       await readSiteRoute(payload, scope, "/new", { draft: true }),
     ).toMatchObject({ kind: "page" });
+  });
+});
+
+describe("readSiteRoute sibling menu", () => {
+  const tab = (id: number, slug: string, over: Doc = {}) => ({
+    id,
+    title: `Tab ${id}`,
+    path: `/investor-relations/${slug}`,
+    parent: 90,
+    _status: "published",
+    tenant: liku,
+    layout: [],
+    ...over,
+  });
+  const tabs = [
+    tab(91, "one", { menuOrder: 1 }),
+    tab(92, "two", { _status: "draft", menuOrder: 2 }),
+    tab(93, "three", { menuOrder: 3 }),
+    tab(94, "other", { tenant: dku, menuOrder: 0 }),
+    tab(5, "contact", { menuOrder: 4 }),
+    tab(6, "unnumbered"),
+  ];
+  const setup = () =>
+    world({
+      routes: [
+        route("pages", tabs[2], "/investor-relations/three", liku),
+        route("pages", { id: 10, path: "/", tenant: liku }, "/", liku),
+      ],
+      pages: [
+        ...tabs,
+        { id: 10, path: "/", tenant: liku, _status: "published" },
+      ],
+    });
+
+  it("lists the published siblings of the company in page order", async () => {
+    const { payload } = setup();
+    const result = await readSiteRoute(
+      payload,
+      scope,
+      "/investor-relations/three",
+    );
+    expect(result?.context.siblings).toEqual([
+      { title: "Tab 91", path: "/investor-relations/one", current: false },
+      { title: "Tab 93", path: "/investor-relations/three", current: true },
+      { title: "Tab 5", path: "/investor-relations/contact", current: false },
+      {
+        title: "Tab 6",
+        path: "/investor-relations/unnumbered",
+        current: false,
+      },
+    ]);
+  });
+
+  it("is empty for a page without a parent", async () => {
+    const { payload } = setup();
+    const result = await readSiteRoute(payload, scope, "/");
+    expect(result?.context.siblings).toEqual([]);
   });
 });
 
@@ -496,7 +572,7 @@ describe("readSiteRoute company sections", () => {
       ],
     });
     await readSiteRoute(payload, scope, "/category/news/hello");
-    expect(find).toHaveBeenCalledTimes(SITE_ROUTE_MAX_READS);
+    expect(find).toHaveBeenCalledTimes(SITE_ROUTE_MAX_READS - 1);
   });
 });
 

@@ -21,6 +21,7 @@ import {
   homeLayout,
   investorLayout,
   investorContactLayout,
+  investorTabLayout,
   jobTemplate,
   journeyLayout,
   legalLayout,
@@ -122,6 +123,7 @@ describe("seeded layouts follow the Figma section order", () => {
       "mediaText",
     ]);
     expect(types(investorLayout(c))).toEqual(["pageHero", "irDocuments"]);
+    expect(types(investorTabLayout(c))).toEqual(["pageHero"]);
     expect(types(investorContactLayout(c))).toEqual(["pageHero", "irContact"]);
     expect(types(careerLayout(c))).toEqual([
       "pageHero",
@@ -177,6 +179,7 @@ describe("seeded layouts follow the Figma section order", () => {
       managementLayout(c),
       sustainabilityLayout(c),
       investorLayout(c),
+      investorTabLayout(c),
       investorContactLayout(c),
       careerLayout(c),
       contactLayout(c),

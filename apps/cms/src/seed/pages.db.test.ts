@@ -14,6 +14,7 @@ import { IMAGE_SLOTS, slotFilename, type ImageSlot } from "./figmaImages";
 import { placeholderFilename, seedPages, type SeedPagesResult } from "./pages";
 import { POSTS } from "./recordContent";
 import { SEEDED_JOB_COUNT } from "./records";
+import { seedLayout } from "./layout";
 import { seedTenants } from "./tenants";
 
 const database = process.env.SEED_TEST_DATABASE;
@@ -34,6 +35,7 @@ type Doc = {
   title: string;
   slug: string;
   path?: string;
+  menuOrder?: number | null;
   name?: string;
   filename?: string;
   parent?: number;
@@ -56,6 +58,13 @@ const TENANT_PAGES = [
   "/about-us/management-system",
   "/sustainability",
   "/investor-relations",
+  "/investor-relations/investor-information",
+  "/investor-relations/financial-highlights",
+  "/investor-relations/dividend",
+  "/investor-relations/bonds",
+  "/investor-relations/stocks",
+  "/investor-relations/shareholders",
+  "/investor-relations/reports",
   "/investor-relations/contact",
   "/career",
   "/contact-us",
@@ -305,6 +314,16 @@ describe.skipIf(!database)(
           value: (await page(slug, "/about-us/overview")).id,
         });
         expect((await page(slug, "/about-us/overview")).parent).toBe(about.id);
+
+        const investor = await page(slug, "/investor-relations");
+        expect(investor.redirectTo.reference).toEqual({
+          relationTo: "pages",
+          value: (await page(slug, "/investor-relations/investor-information"))
+            .id,
+        });
+        expect((await page(slug, "/investor-relations/contact")).parent).toBe(
+          investor.id,
+        );
 
         const templates = await find("detail-templates", own);
         expect(
@@ -577,6 +596,105 @@ describe.skipIf(!database)(
         (await page("indoacid", "/privacy-policy")).deletedAt,
       ).toBeTruthy();
       expect(await stamps()).toEqual(before);
+    });
+    it("seeds the Investor tabs with a menu order in Figma order", async () => {
+      const tabs = await find("pages", {
+        tenant: { equals: tenantId.indoacid },
+        path: { like: "/investor-relations/" },
+      });
+      const ordered = tabs
+        .sort((a, b) => Number(a.menuOrder) - Number(b.menuOrder))
+        .map(({ path }) => path!.replace("/investor-relations/", ""));
+      expect(ordered).toEqual([
+        "investor-information",
+        "financial-highlights",
+        "dividend",
+        "bonds",
+        "stocks",
+        "shareholders",
+        "reports",
+        "contact",
+      ]);
+    });
+
+    it("converges a database seeded with the old Investor page", async () => {
+      await seedLayout(payload);
+      const root = await page("duniakimia", "/investor-relations");
+      const contact = await page("duniakimia", "/investor-relations/contact");
+      const { docs: headers } = await payload.find({
+        collection: "header",
+        where: { tenant: { equals: tenantId.duniakimia } },
+        depth: 0,
+        limit: 1,
+      });
+      const header = headers[0]!;
+      const oldNav = JSON.parse(
+        JSON.stringify(header.navItems).replace(
+          "/investor-relations/investor-information",
+          "/investor-relations",
+        ),
+      );
+      await payload.update({
+        collection: "header",
+        id: header.id,
+        locale: "en",
+        depth: 0,
+        data: { navItems: oldNav },
+      });
+      const info = await page(
+        "duniakimia",
+        "/investor-relations/investor-information",
+      );
+      await payload.update({
+        collection: "pages",
+        id: root.id,
+        locale: "en",
+        depth: 0,
+        draft: false,
+        data: {
+          layout: JSON.parse(
+            JSON.stringify(info.layout, (key, value) =>
+              key === "id" ? undefined : value,
+            ),
+          ),
+          forwards: false,
+          redirectTo: { type: "reference", newTab: false, reference: null },
+          _status: "published",
+        } as never,
+      });
+      await payload.update({
+        collection: "pages",
+        id: contact.id,
+        locale: "en",
+        depth: 0,
+        draft: false,
+        data: { title: "Contact", menuOrder: null } as never,
+      });
+
+      await seedPages(payload);
+
+      const after = await page("duniakimia", "/investor-relations");
+      expect(after.layout).toEqual([]);
+      expect(after.redirectTo.reference).toEqual({
+        relationTo: "pages",
+        value: (
+          await page("duniakimia", "/investor-relations/investor-information")
+        ).id,
+      });
+      const fixed = await page("duniakimia", "/investor-relations/contact");
+      expect(fixed.title).toBe("Investor Relations");
+      expect(fixed.menuOrder).toBe(8);
+      const nav = (
+        await payload.findByID({
+          collection: "header",
+          id: header.id,
+          locale: "en",
+          depth: 0,
+        })
+      ).navItems;
+      expect(JSON.stringify(nav)).toContain(
+        "/investor-relations/investor-information",
+      );
     });
   },
 );

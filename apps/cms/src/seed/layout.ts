@@ -114,7 +114,9 @@ export function layoutSeed(tenant: TenantSlug): LayoutSeed {
           ),
           internal("Management System", "/about-us/management-system"),
         ]),
-        linkItem(internal("Investor", "/investor-relations")),
+        linkItem(
+          internal("Investor", "/investor-relations/investor-information"),
+        ),
         dropdown("Sustainability", [
           internal(
             "Environmental, Social, and Governance (ESG)",

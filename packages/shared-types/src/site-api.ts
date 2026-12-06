@@ -215,6 +215,8 @@ export type SitePostNeighbours = {
   next: SiteRouteDocs["post"] | null;
 };
 
+export type SiteMenuItem = { title: string; path: string; current: boolean };
+
 export type SiteRouteContext = {
   recordType: DetailRecordType | null;
   links: Record<string, string>;
@@ -224,6 +226,7 @@ export type SiteRouteContext = {
   currentCompanyId: number | null;
   publicationPage: Required<SiteCrumb> | null;
   neighbours: SitePostNeighbours | null;
+  siblings: SiteMenuItem[];
   alternates?: Partial<Record<SiteLocale, string>>;
 };
 

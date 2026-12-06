@@ -1,9 +1,6 @@
 import { IR_DOCUMENT_TYPE_OPTIONS } from "../irDocumentTypes";
-import { link } from "../fields/link";
-import { headingField, tableNamed } from "./factories";
+import { headingField } from "./factories";
 import { sectionBlock } from "./sectionBlock";
-
-export const MAX_IR_SIDE_NAV = 12;
 
 export const DEFAULT_IR_PAGE_SIZE = 5;
 
@@ -17,20 +14,11 @@ export const irDocuments = sectionBlock({
   catalog: {
     name: "Investor documents",
     purpose:
-      "A side menu and the company's published investor documents, newest first, a page at a time.",
+      "The company's published investor documents, newest first, a page at a time.",
     figma: ["section/investor-content"],
     summary: "The heading's title, with the document types shown",
   },
   fields: [
-    {
-      name: "sideNav",
-      type: "array",
-      dbName: tableNamed("nav"),
-      minRows: 0,
-      maxRows: MAX_IR_SIDE_NAV,
-      labels: { singular: "Menu link", plural: "Menu links" },
-      fields: [link({ name: "link", required: true })],
-    },
     headingField({ align: "left" }),
     {
       name: "documentTypes",
