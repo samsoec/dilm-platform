@@ -3260,56 +3260,6 @@ export interface JobShowcaseBlock {
  * via the `definition` "IrDocumentsBlock".
  */
 export interface IrDocumentsBlock {
-  sideNav?:
-    | {
-        link: {
-          type: 'reference' | 'internal' | 'external';
-          newTab?: boolean | null;
-          /**
-           * Start with /. The site adds the language. Typed paths don't follow renames. Pick the page instead if you can.
-           */
-          internalPath?: string | null;
-          /**
-           * A full address starting with https://
-           */
-          externalUrl?: string | null;
-          /**
-           * Follows the page or record if it is renamed or moved. Only published ones are offered.
-           */
-          reference?:
-            | ({
-                relationTo: 'pages';
-                value: number | Page;
-              } | null)
-            | ({
-                relationTo: 'shared-pages';
-                value: number | SharedPage;
-              } | null)
-            | ({
-                relationTo: 'products';
-                value: number | Product;
-              } | null)
-            | ({
-                relationTo: 'solutions';
-                value: number | Solution;
-              } | null)
-            | ({
-                relationTo: 'jobs';
-                value: number | Job;
-              } | null)
-            | ({
-                relationTo: 'posts';
-                value: number | Post;
-              } | null)
-            | ({
-                relationTo: 'categories';
-                value: number | Category;
-              } | null);
-          label?: string | null;
-        };
-        id?: string | null;
-      }[]
-    | null;
   heading: {
     eyebrow?: string | null;
     /**
@@ -7289,21 +7239,6 @@ export interface JobShowcaseBlockSelect<T extends boolean = true> {
  * via the `definition` "IrDocumentsBlock_select".
  */
 export interface IrDocumentsBlockSelect<T extends boolean = true> {
-  sideNav?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              internalPath?: T;
-              externalUrl?: T;
-              reference?: T;
-              label?: T;
-            };
-        id?: T;
-      };
   heading?:
     | T
     | {

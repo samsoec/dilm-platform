@@ -331,6 +331,55 @@ describe("readSiteRoute", () => {
   });
 });
 
+describe("readSiteRoute sibling menu", () => {
+  const tab = (id: number, slug: string, over: Doc = {}) => ({
+    id,
+    title: `Tab ${id}`,
+    path: `/investor-relations/${slug}`,
+    parent: 90,
+    _status: "published",
+    tenant: liku,
+    layout: [],
+    ...over,
+  });
+  const tabs = [
+    tab(91, "one"),
+    tab(92, "two", { _status: "draft" }),
+    tab(93, "three"),
+    tab(94, "other", { tenant: dku }),
+  ];
+  const setup = () =>
+    world({
+      routes: [
+        route("pages", tabs[2], "/investor-relations/three", liku),
+        route("pages", { id: 10, path: "/", tenant: liku }, "/", liku),
+      ],
+      pages: [
+        ...tabs,
+        { id: 10, path: "/", tenant: liku, _status: "published" },
+      ],
+    });
+
+  it("lists the published siblings of the company in page order", async () => {
+    const { payload } = setup();
+    const result = await readSiteRoute(
+      payload,
+      scope,
+      "/investor-relations/three",
+    );
+    expect(result?.context.siblings).toEqual([
+      { title: "Tab 91", path: "/investor-relations/one", current: false },
+      { title: "Tab 93", path: "/investor-relations/three", current: true },
+    ]);
+  });
+
+  it("is empty for a page without a parent", async () => {
+    const { payload } = setup();
+    const result = await readSiteRoute(payload, scope, "/");
+    expect(result?.context.siblings).toEqual([]);
+  });
+});
+
 describe("readSiteRoute company sections", () => {
   const indoacid = {
     id: 3,
@@ -496,7 +545,7 @@ describe("readSiteRoute company sections", () => {
       ],
     });
     await readSiteRoute(payload, scope, "/category/news/hello");
-    expect(find).toHaveBeenCalledTimes(SITE_ROUTE_MAX_READS);
+    expect(find).toHaveBeenCalledTimes(SITE_ROUTE_MAX_READS - 1);
   });
 });
 

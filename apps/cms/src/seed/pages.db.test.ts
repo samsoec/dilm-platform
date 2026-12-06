@@ -56,6 +56,13 @@ const TENANT_PAGES = [
   "/about-us/management-system",
   "/sustainability",
   "/investor-relations",
+  "/investor-relations/investor-information",
+  "/investor-relations/financial-highlights",
+  "/investor-relations/dividend",
+  "/investor-relations/bonds",
+  "/investor-relations/stocks",
+  "/investor-relations/shareholders",
+  "/investor-relations/reports",
   "/investor-relations/contact",
   "/career",
   "/contact-us",
@@ -305,6 +312,16 @@ describe.skipIf(!database)(
           value: (await page(slug, "/about-us/overview")).id,
         });
         expect((await page(slug, "/about-us/overview")).parent).toBe(about.id);
+
+        const investor = await page(slug, "/investor-relations");
+        expect(investor.redirectTo.reference).toEqual({
+          relationTo: "pages",
+          value: (await page(slug, "/investor-relations/investor-information"))
+            .id,
+        });
+        expect((await page(slug, "/investor-relations/contact")).parent).toBe(
+          investor.id,
+        );
 
         const templates = await find("detail-templates", own);
         expect(

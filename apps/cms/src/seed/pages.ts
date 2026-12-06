@@ -19,6 +19,7 @@ import {
   homeLayout,
   investorLayout,
   investorContactLayout,
+  investorTabLayout,
   jobTemplate,
   journeyLayout,
   legalLayout,
@@ -439,14 +440,33 @@ async function ensureTenantPages(
   const investor = await make("/investor-relations", {
     slug: "investor-relations",
     title: "Investor",
-    layout: investorLayout(ctx),
   });
+  const tabs: [string, string, boolean][] = [
+    ["investor-information", "Investor Information", true],
+    ["financial-highlights", "Financial Highlights", false],
+    ["dividend", "Dividend", false],
+    ["bonds", "Bonds", false],
+    ["stocks", "Stocks", false],
+    ["shareholders", "Shareholders", false],
+    ["reports", "Reports", false],
+  ];
+  let firstTab: Doc | undefined;
+  for (const [slug, title, documents] of tabs) {
+    const tab = await make(`/investor-relations/${slug}`, {
+      slug,
+      title,
+      parent: investor.id,
+      layout: documents ? investorLayout(ctx) : investorTabLayout(ctx),
+    });
+    firstTab ??= tab;
+  }
   await make("/investor-relations/contact", {
     slug: "contact",
-    title: "Contact",
+    title: "Investor Relations",
     parent: investor.id,
     layout: investorContactLayout(ctx),
   });
+  if (firstTab) await completeContainer(payload, "pages", investor, firstTab);
   const career = await make("/career", {
     slug: "career",
     title: "Career",

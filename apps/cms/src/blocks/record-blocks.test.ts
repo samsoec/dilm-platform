@@ -295,7 +295,6 @@ describe("row limits are enforced (FR-PM-34)", () => {
 
   const rows: [string, string[], number, number][] = [
     ["postShowcase", ["items"], 1, 12],
-    ["irDocuments", ["sideNav"], 0, 12],
   ];
 
   it.each(rows)(
@@ -607,17 +606,11 @@ describe("jobShowcase (§4.5.21)", () => {
 describe("irDocuments (§4.5.25)", () => {
   const fields = irDocuments.fields;
 
-  it("lists the side menu, the left heading, the document types and the page size", () => {
-    expect(names(fields)).toEqual([
-      "sideNav",
-      "heading",
-      "documentTypes",
-      "pageSize",
-    ]);
+  it("lists the left heading, the document types and the page size", () => {
+    expect(names(fields)).toEqual(["heading", "documentTypes", "pageSize"]);
     expect(
       (named(fields, "heading", "align") as SelectField).defaultValue,
     ).toBe("left");
-    expect(names(subfields(named(fields, "sideNav")))).toEqual(["link"]);
     expect((named(fields, "pageSize") as NumberField).defaultValue).toBe(5);
   });
 
