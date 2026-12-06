@@ -18,6 +18,7 @@ import type { SearchParams } from "../lists/statusQuery";
 import { PagesRetry } from "../pages/PagesRetry";
 import {
   AUTO_CLOSED_NOTE,
+  careerLimitWarning,
   CAREER_PROMPT,
   CAREER_PROMPT_ACTION,
   CAREER_PUBLISH_ACTION,
@@ -25,6 +26,7 @@ import {
   jobsHref,
   jobsText,
   NOT_LISTED,
+  overCareerLimit,
   parseJobsQuery,
   SEARCH_MAX_LENGTH,
   TAB_LABELS,
@@ -228,13 +230,8 @@ async function JobsBody(props: ListViewServerProps & { viewer: Viewer }) {
   }
   try {
     const query = parseJobsQuery(searchParams as SearchParams | undefined);
-    const data = await loadJobs(
-      payload,
-      user,
-      tenant,
-      query,
-      locale?.code === "id" ? "id" : "en",
-    );
+    const language = locale?.code === "id" ? "id" : "en";
+    const data = await loadJobs(payload, user, tenant, query, language);
     const careerPath =
       data.career.state === "live" ? data.career.path : undefined;
     const intro =
@@ -279,6 +276,11 @@ async function JobsBody(props: ListViewServerProps & { viewer: Viewer }) {
             tone="warning"
           >
             {data.career.message}
+          </Banner>
+        )}
+        {overCareerLimit(data.publishedCount) && (
+          <Banner className="dil-pages__banner" icon="warning" tone="warning">
+            {careerLimitWarning(data.publishedCount, language)}
           </Banner>
         )}
         <Toolbar data={data} pathname={pathname} query={query} />

@@ -1,5 +1,7 @@
 import type { Where } from "payload";
 
+import { MAX_RECORD_QUERY } from "@dilm/shared-types";
+
 import type { SearchParams } from "../lists/statusQuery";
 import {
   getJobListing,
@@ -190,4 +192,18 @@ export function jobsWhere(
     }
   }
   return { and: clauses };
+}
+
+export function overCareerLimit(publishedCount: number): boolean {
+  return publishedCount > MAX_RECORD_QUERY;
+}
+
+export function careerLimitWarning(
+  publishedCount: number,
+  locale: "en" | "id",
+): string {
+  const oldest = publishedCount - MAX_RECORD_QUERY;
+  return locale === "id"
+    ? `Perusahaan ini memiliki ${publishedCount} lowongan terbit. Halaman Karier hanya menampilkan ${MAX_RECORD_QUERY} lowongan, sehingga ${oldest} lowongan terlama tidak akan muncul di sana.`
+    : `This company has ${publishedCount} published jobs. The Career page shows at most ${MAX_RECORD_QUERY}, so the ${oldest} oldest won't appear there.`;
 }
