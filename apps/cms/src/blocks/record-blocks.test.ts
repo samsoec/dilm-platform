@@ -630,7 +630,7 @@ describe("irDocuments (§4.5.25)", () => {
           req: t,
         } as never,
       );
-    expect(await check(["annual-report", "prospectus"])).toBe(true);
+    expect(await check(["annual-report", "quarterly-report"])).toBe(true);
     expect(await check(["unknown"])).toBeTypeOf("string");
   });
 });

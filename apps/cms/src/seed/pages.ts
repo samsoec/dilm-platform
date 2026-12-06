@@ -38,6 +38,7 @@ import {
   type SeedContext,
 } from "./pageContent";
 import { ensureSlotImages } from "./figmaImages";
+import { ensureIrDocuments } from "./irDocuments";
 import { ensureJobs, ensurePosts } from "./records";
 
 export const placeholderFilename = (slug: TenantSlug) =>
@@ -849,6 +850,7 @@ export async function seedPages(payload: Payload): Promise<SeedPagesResult> {
       );
     }
     await ensureJobs(payload, slug, tenants[slug], outcomes);
+    await ensureIrDocuments(payload, slug, tenants[slug], outcomes);
   }
 
   return { outcomes, missingTenants: [] };

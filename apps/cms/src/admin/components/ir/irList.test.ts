@@ -15,8 +15,10 @@ describe("IR list filters", () => {
   });
 
   it("reads the filters back from the URL's where", () => {
-    expect(irFilters(irWhere({ type: "prospectus", locale: "en" }))).toEqual({
-      type: "prospectus",
+    expect(
+      irFilters(irWhere({ type: "quarterly-report", locale: "en" })),
+    ).toEqual({
+      type: "quarterly-report",
       locale: "en",
     });
     expect(
@@ -42,12 +44,12 @@ describe("IR list text", () => {
 
   it("labels every document type", () => {
     expect(IR_DOCUMENT_TYPES.map(irTypeLabel)).toEqual([
-      "Annual report",
-      "Financial statement",
-      "Sustainability report",
       "Public disclosure",
-      "Shareholder meeting",
-      "Prospectus",
+      "Annual report",
+      "Quarterly report",
+      "Audited financial",
+      "News",
+      "Sustainability report",
     ]);
     expect(irTypeLabel("public-expose")).toBe("Public expose");
   });

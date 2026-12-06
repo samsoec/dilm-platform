@@ -3334,12 +3334,12 @@ export interface IrDocumentsBlock {
    */
   documentTypes?:
     | (
-        | 'annual-report'
-        | 'financial-statement'
-        | 'sustainability-report'
         | 'public-disclosure'
-        | 'shareholder-meeting'
-        | 'prospectus'
+        | 'annual-report'
+        | 'quarterly-report'
+        | 'audited-financial'
+        | 'news'
+        | 'sustainability-report'
       )[]
     | null;
   /**
@@ -4443,12 +4443,7 @@ export interface IrDocument {
   tenant?: (number | null) | Tenant;
   title: string;
   documentType:
-    | 'annual-report'
-    | 'financial-statement'
-    | 'sustainability-report'
-    | 'public-disclosure'
-    | 'shareholder-meeting'
-    | 'prospectus';
+    'public-disclosure' | 'annual-report' | 'quarterly-report' | 'audited-financial' | 'news' | 'sustainability-report';
   firstPublishedAt?: string | null;
   lastPurgeStatus?: ('ok' | 'failed') | null;
   lastPurgeAt?: string | null;
