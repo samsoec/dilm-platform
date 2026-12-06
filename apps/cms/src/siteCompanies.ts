@@ -43,6 +43,7 @@ const SETTINGS_SELECT = {
   waLink: true,
   profile: {
     coverImage: true,
+    regions: true,
     mapLocation: true,
     googleMapsUrl: true,
     googleMapsEmbed: true,
@@ -101,6 +102,9 @@ function toCompany(
     },
     profile: {
       coverImage: media(profile?.coverImage),
+      regions: (profile?.regions ?? []).flatMap((region) =>
+        text(region.name) ? [region.name] : [],
+      ),
       mapLocation: {
         latitude: profile?.mapLocation?.latitude ?? null,
         longitude: profile?.mapLocation?.longitude ?? null,

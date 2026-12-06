@@ -395,6 +395,7 @@ describe("readSiteRoute company sections", () => {
       contact: { email: "hello2@example.test", phone: null, waLink: null },
       profile: {
         coverImage: null,
+        regions: [],
         mapLocation: { latitude: 2, longitude: 2 },
         googleMapsUrl: null,
         googleMapsEmbed: null,

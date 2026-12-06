@@ -194,13 +194,15 @@ async function publishDraft(
 
 function indonesianLayout(layout: unknown): unknown {
   if (!Array.isArray(layout)) return layout;
-  return (layout as { form?: object }[]).map((block) =>
-    block.form
-      ? {
-          ...block,
-          form: { ...block.form, messages: FORM_MESSAGE_DEFAULTS.id },
-        }
-      : block,
+  return (layout as { form?: object; blockType?: string }[]).map((block) =>
+    block.blockType === "entityContacts"
+      ? { ...block, visitLabel: "Kunjungi {company}" }
+      : block.form
+        ? {
+            ...block,
+            form: { ...block.form, messages: FORM_MESSAGE_DEFAULTS.id },
+          }
+        : block,
   );
 }
 
@@ -484,6 +486,12 @@ export const SEED_MAPS_EMBEDS: Record<TenantSlug, string> = {
     "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d3956!2d112.6561!3d-7.1539!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2z!5e0!3m2!1sen!2sid",
 };
 
+export const SEED_REGIONS: Record<TenantSlug, string[]> = {
+  indoacid: ["Banten", "DKI Jakarta", "West Java", "Middle Java"],
+  duniakimia: ["South Sumatra", "Lampung", "Jambi"],
+  likutelaga: ["East Java"],
+};
+
 type StoredContact = {
   contactEmail?: string | null;
   contactPhone?: string | null;
@@ -501,9 +509,18 @@ function missingContact(slug: TenantSlug, existing: object = {}) {
   return {
     ...(contactEmail ? {} : { contactEmail: CONTACTS[slug].email }),
     ...(contactPhone ? {} : { contactPhone: SEED_PHONES[slug] }),
-    ...(profile?.googleMapsEmbed
+    ...(profile?.googleMapsEmbed && (profile.regions as unknown[])?.length
       ? {}
-      : { profile: { googleMapsEmbed: SEED_MAPS_EMBEDS[slug] } }),
+      : {
+          profile: {
+            ...(profile?.googleMapsEmbed
+              ? {}
+              : { googleMapsEmbed: SEED_MAPS_EMBEDS[slug] }),
+            ...((profile?.regions as unknown[])?.length
+              ? {}
+              : { regions: SEED_REGIONS[slug].map((name) => ({ name })) }),
+          },
+        }),
     ...(Object.keys(blank).length > 0 ? { brand: { ...brand, ...blank } } : {}),
   };
 }

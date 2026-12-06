@@ -61,6 +61,17 @@ export const entityContacts = sectionBlock({
     headingField({ align: "center" }),
     source,
     {
+      name: "visitLabel",
+      label: "Visit button label",
+      type: "text",
+      localized: true,
+      admin: {
+        description:
+          "Use {company} for the company name. Leave blank to hide the button.",
+        placeholder: "Visit {company}",
+      },
+    },
+    {
       name: "entities",
       label: "Companies",
       type: "relationship",

@@ -84,7 +84,7 @@ describe("tenant-settings data shape (FR-UI-44)", () => {
       }[];
     };
     const byName = new Map(profile.fields.map((f) => [f.name, f.admin]));
-    for (const name of ["hubLabel", "shortDescription", "regions", "mapPin"]) {
+    for (const name of ["hubLabel", "shortDescription", "mapPin"]) {
       expect(byName.get(name)).toMatchObject({ hidden: true, readOnly: true });
     }
     expect(byName.has("mapPinPicker")).toBe(false);

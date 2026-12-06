@@ -11,15 +11,27 @@ export function EntityContactsSection({
   block,
   context,
 }: BlockProps<EntityContactsBlock>) {
+  const companies = otherCompanies(
+    block,
+    context.companies,
+    context.currentCompanyId,
+  );
+  const label = block.visitLabel?.trim() ?? "";
+  const extras = Object.fromEntries(
+    companies.map((company) => [
+      company.id,
+      {
+        areas: company.profile.regions,
+        visitLabel: label ? label.replaceAll("{company}", company.name) : "",
+      },
+    ]),
+  );
   return (
     <ContactEntities
       block={block}
-      companies={otherCompanies(
-        block,
-        context.companies,
-        context.currentCompanyId,
-      )}
+      companies={companies}
       locale={context.locale}
+      extras={extras}
     />
   );
 }

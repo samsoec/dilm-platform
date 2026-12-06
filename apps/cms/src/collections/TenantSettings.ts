@@ -367,7 +367,6 @@ export const TenantSettings = withTenantAccess(
                     type: "array",
                     maxRows: PROFILE_MAX_REGIONS,
                     labels: { singular: "Region", plural: "Regions" },
-                    admin: { hidden: true, readOnly: true },
                     fields: [
                       {
                         name: "name",

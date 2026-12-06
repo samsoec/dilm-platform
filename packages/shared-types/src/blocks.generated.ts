@@ -3374,6 +3374,10 @@ export interface EntityContactsBlock {
     align: "center" | "left" | "split";
   };
   source: "others" | "manual";
+  /**
+   * Use {company} for the company name. Leave blank to hide the button.
+   */
+  visitLabel?: string | null;
   entities?: (number | Tenant)[] | null;
   id?: string | null;
   blockName?: string | null;
