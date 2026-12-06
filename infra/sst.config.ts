@@ -764,6 +764,7 @@ export default $config({
         link: [
           databaseLinkable,
           cvPrivateBucketLinkable,
+          publicBucketLinkable,
           emailSenderLinkable,
           runtimeConfigParametersLinkable,
         ],
