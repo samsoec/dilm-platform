@@ -78,14 +78,19 @@ const shown = (field: Field, blockData: object) =>
 
 const NEAR_LIMIT_ALIASES = [
   "_detail_templates_v__blocks_certifications_items_certificateImages (66)",
+  "_detail_templates_v__blocks_dataTable_tables_footer_footerCells (63)",
   "_shared_detail_templates_v__blocks_certifications_items_certificateImages (73)",
+  "_shared_detail_templates_v__blocks_dataTable_tables_footer_footerCells (70)",
+  "_shared_detail_templates_v__blocks_dataTable_tables_rows_cells (62)",
   "_shared_detail_templates_v__blocks_featureGrid_footerButtons (60)",
   "_shared_detail_templates_v__blocks_featureGrid_headingButtons (61)",
   "_shared_detail_templates_v__blocks_heroCarousel_slides_buttons (62)",
   "_shared_detail_templates_v__blocks_visionMission_mission_items (62)",
   "_shared_pages_v__blocks_certifications_items_certificateImages (62)",
   "detail_templates__blocks_certifications_items_certificateImages (63)",
+  "detail_templates__blocks_dataTable_tables_footer_footerCells (60)",
   "shared_detail_templates__blocks_certifications_items_certificateImages (70)",
+  "shared_detail_templates__blocks_dataTable_tables_footer_footerCells (67)",
 ];
 
 const t = { t: (key: string) => key };

@@ -74,8 +74,8 @@ const t = (key: string) => key;
 
 describe("the publication blocks are registered (FR-PM-33)", () => {
   it("appends publicationHero and postListing after the template blocks", () => {
-    expect(pageBlocks.length).toBe(37);
-    expect(pageBlocks.slice(35).map(({ slug }) => slug)).toEqual([
+    expect(pageBlocks.length).toBe(38);
+    expect(pageBlocks.slice(35, 37).map(({ slug }) => slug)).toEqual([
       "publicationHero",
       "postListing",
     ]);
@@ -91,7 +91,7 @@ describe("the publication blocks are registered (FR-PM-33)", () => {
       return dbName({ tableName: "x" }).slice(2);
     });
     expect(new Set(suffixes).size).toBe(pageBlocks.length);
-    expect(suffixes.slice(35)).toEqual(["pubhero", "pl"]);
+    expect(suffixes.slice(35, 37)).toEqual(["pubhero", "pl"]);
   });
 
   it("groups them as Hero and Records, with catalog metadata and no record type", () => {
