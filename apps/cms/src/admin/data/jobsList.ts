@@ -47,6 +47,7 @@ export type JobsData = {
   settingsID: string | undefined;
   career: CareerState;
   total: number;
+  publishedCount: number;
 };
 
 const TYPE_LABELS = new Map(
@@ -222,5 +223,6 @@ export async function loadJobs(
     settingsID: careerInfo.settingsID,
     career: careerInfo.career,
     total: found.totalDocs,
+    publishedCount: published.length,
   };
 }
