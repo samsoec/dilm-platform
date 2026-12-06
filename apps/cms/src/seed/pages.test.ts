@@ -192,6 +192,19 @@ describe("seeded layouts follow the Figma section order", () => {
   });
 });
 
+describe("investor contact seed", () => {
+  it.each(["duniakimia", "indoacid", "likutelaga"] as const)(
+    "has a phone and a valid email for %s",
+    (tenant) => {
+      const block = investorContactLayout(ctx(tenant)).find(
+        ({ blockType }) => blockType === "irContact",
+      ) as { phone?: string; email?: string };
+      expect(block.phone?.length).toBeGreaterThan(0);
+      expect(block.email).toMatch(/^[^@\s]+@[^@\s]+$/);
+    },
+  );
+});
+
 describe("company facts stay with the company they describe", () => {
   const facts = [
     "1978",

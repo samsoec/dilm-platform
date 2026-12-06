@@ -1347,7 +1347,7 @@ export function investorContactLayout(ctx: SeedContext): PageBlock[] {
       company: legalName(tenant).replace(/^PT /, ""),
       address,
       phone,
-      email: "investor.relations.com",
+      email: "investor.relations@dilmgroup.com",
     },
   ];
 }
