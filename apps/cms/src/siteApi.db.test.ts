@@ -11,6 +11,7 @@ import { findPublished, readSiteJob, readSiteTenant } from "./siteApi";
 import { readSiteLayout } from "./siteLayout";
 import { SITE_ROUTE_MAX_READS, readSiteRoute } from "./siteRoute";
 import { readSiteSitemap } from "./siteSitemap";
+import { handleSiteIrDocuments } from "./siteIrDocuments";
 import { handleSitePosts } from "./sitePosts";
 import { seedTenants } from "./seed/tenants";
 
@@ -38,15 +39,17 @@ describe.skipIf(!database)(
       title: string,
       status: "draft" | "published",
       locale = "en",
+      documentType = "annual-report",
+      publishedDate = "2025-01-01T00:00:00.000Z",
     ) =>
       payload.create({
         collection: "ir-documents",
         data: {
           tenant: tenantId[tenant],
           title,
-          documentType: "annual-report",
+          documentType,
           locale,
-          publishedDate: "2025-01-01T00:00:00.000Z",
+          publishedDate,
           _status: status,
         } as never,
         file: {
@@ -977,6 +980,172 @@ describe.skipIf(!database)(
         locale: "en",
       });
       expect(docs.map((doc) => doc.title)).toEqual(["Live"]);
+    });
+
+    describe("the investor documents read", () => {
+      const read = async (query: string) => {
+        const response = await handleSiteIrDocuments(
+          new Request(`http://cms.invalid/api/site/ir-documents?${query}`),
+          async () => payload,
+        );
+        return { response, body: await response.json() };
+      };
+
+      it("returns published documents of the types, newest first", async () => {
+        await createIr(
+          "duniakimia",
+          "Old report",
+          "published",
+          "en",
+          "news",
+          "2020-01-01T00:00:00.000Z",
+        );
+        await createIr(
+          "duniakimia",
+          "New report",
+          "published",
+          "en",
+          "news",
+          "2024-06-01T00:00:00.000Z",
+        );
+        await createIr(
+          "duniakimia",
+          "Mid sustainability",
+          "published",
+          "en",
+          "sustainability-report",
+          "2022-01-01T00:00:00.000Z",
+        );
+        await createIr(
+          "duniakimia",
+          "Other type",
+          "published",
+          "en",
+          "public-disclosure",
+        );
+        await createIr("duniakimia", "Draft news", "draft", "en", "news");
+        const trashed = await createIr(
+          "duniakimia",
+          "Trashed news",
+          "published",
+          "en",
+          "news",
+        );
+        await payload.update({
+          collection: "ir-documents",
+          id: trashed.id,
+          data: { deletedAt: new Date().toISOString() },
+          trash: true,
+          overrideAccess: true,
+        });
+        await createIr(
+          "duniakimia",
+          "Indonesian news",
+          "published",
+          "id",
+          "news",
+        );
+        await createIr(
+          "likutelaga",
+          "Other tenant news",
+          "published",
+          "en",
+          "news",
+        );
+
+        const { response, body } = await read(
+          "tenant=duniakimia&locale=en&types=news,sustainability-report",
+        );
+        expect(response.status).toBe(200);
+        expect(
+          body.data.items.map((item: { title: string }) => item.title),
+        ).toEqual(["New report", "Mid sustainability", "Old report"]);
+        expect(body.data.items[0]).toMatchObject({
+          documentType: "news",
+          publishedDate: "2024-06-01T00:00:00.000Z",
+          summary: null,
+          coverImage: null,
+          filesize: PDF.length,
+        });
+        expect(body.data.items[0].url).toEqual(expect.stringContaining(".pdf"));
+        expect(body.data.items[0].filename).toEqual(
+          expect.stringContaining(".pdf"),
+        );
+      });
+
+      it.each([
+        ["an unknown tenant", "tenant=nobody&locale=en&types=news", /tenant/],
+        [
+          "an unknown language",
+          "tenant=duniakimia&locale=fr&types=news",
+          /locale/,
+        ],
+        [
+          "an unknown type",
+          "tenant=duniakimia&locale=en&types=news,prospectus",
+          /prospectus/,
+        ],
+        ["missing types", "tenant=duniakimia&locale=en", /types is required/],
+        [
+          "empty types",
+          "tenant=duniakimia&locale=en&types=",
+          /types is required/,
+        ],
+      ])("rejects %s with a clear error", async (_name, query, message) => {
+        const { response, body } = await read(query);
+        expect(response.status).toBe(400);
+        expect(body.error.code).toBe("bad-request");
+        expect(body.error.message).toMatch(message);
+      });
+
+      it("returns the cover image with its width ladder", async () => {
+        const cover = await payload.create({
+          collection: "media",
+          data: { tenant: tenantId.likutelaga, alt: "Cover alt" } as never,
+          file: {
+            data: PNG,
+            mimetype: "image/png",
+            name: "ir-cover.png",
+            size: PNG.length,
+          },
+          overrideAccess: true,
+        });
+        await payload.create({
+          collection: "ir-documents",
+          data: {
+            tenant: tenantId.likutelaga,
+            title: "With cover",
+            documentType: "sustainability-report",
+            locale: "en",
+            publishedDate: "2025-03-01T00:00:00.000Z",
+            summary: "A summary",
+            coverImage: cover.id,
+            _status: "published",
+          } as never,
+          file: {
+            data: PDF,
+            mimetype: "application/pdf",
+            name: "with-cover.pdf",
+            size: PDF.length,
+          },
+          overrideAccess: true,
+        });
+        const { body } = await read(
+          "tenant=likutelaga&locale=en&types=sustainability-report",
+        );
+        const [item] = body.data.items;
+        expect(item).toMatchObject({
+          title: "With cover",
+          summary: "A summary",
+          coverImage: {
+            id: cover.id,
+            alt: "Cover alt",
+            mimeType: "image/png",
+            sizes: expect.any(Object),
+          },
+        });
+        expect(item.coverImage.url).toEqual(expect.any(String));
+      });
     });
 
     it("lists each company's own and shared pages in its sitemap", async () => {
