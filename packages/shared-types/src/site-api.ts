@@ -113,8 +113,8 @@ export type SiteBrand = {
   legalName: string | null;
   tagline: string | null;
   address: string | null;
-  phone: string | null;
-  email: string | null;
+  phones: string[];
+  emails: string[];
   waLink: string | null;
   socialLinks: Pick<SocialRow, "platform" | "url">[];
 };
@@ -150,8 +150,8 @@ export function emptySiteLayout(): SiteLayoutContent {
       legalName: null,
       tagline: null,
       address: null,
-      phone: null,
-      email: null,
+      phones: [],
+      emails: [],
       waLink: null,
       socialLinks: [],
     },
@@ -197,8 +197,8 @@ export type SiteCompany = {
     "legalName" | "address" | "logoOnLight" | "logoOnDark"
   >;
   contact: {
-    email: string | null;
-    phone: string | null;
+    emails: string[];
+    phones: string[];
     waLink: string | null;
   };
   profile: {

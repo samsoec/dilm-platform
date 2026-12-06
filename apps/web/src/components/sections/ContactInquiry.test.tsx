@@ -70,18 +70,35 @@ describe("ContactInquiry", () => {
     ).toBeTruthy();
     expect(
       screen
-        .getByRole("link", { name: company.contact.phone! })
+        .getByRole("link", { name: company.contact.phones[0]! })
         .getAttribute("href"),
     ).toBe("tel:+62711311772");
     expect(
       screen
-        .getByRole("link", { name: company.contact.email! })
+        .getByRole("link", { name: company.contact.emails[0]! })
         .getAttribute("href"),
-    ).toBe(`mailto:${company.contact.email}`);
+    ).toBe(`mailto:${company.contact.emails[0]}`);
+  });
+
+  it("shows several phones and emails as separate links joined by slashes", () => {
+    view({
+      phones: ["021-111", "021-222"],
+      emails: ["a@x.example", "b@x.example"],
+    });
+    const hrefs = (prefix: string) =>
+      [...document.querySelectorAll(`[href^='${prefix}']`)].map((link) =>
+        link.getAttribute("href"),
+      );
+    expect(hrefs("tel:")).toEqual(["tel:021111", "tel:021222"]);
+    expect(hrefs("mailto:")).toEqual([
+      "mailto:a@x.example",
+      "mailto:b@x.example",
+    ]);
+    expect(document.body.textContent).toContain("021-111/021-222");
   });
 
   it("renders nothing for empty details", () => {
-    view({ phone: null, email: null }, { address: null });
+    view({ phones: [], emails: [] }, { address: null });
     expect(screen.queryByRole("link", { name: /@/ })).toBeNull();
     expect(document.querySelector("[href^='tel:']")).toBeNull();
     expect(

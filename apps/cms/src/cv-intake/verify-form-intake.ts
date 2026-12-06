@@ -243,7 +243,7 @@ const settings = existingSettings
   ? await payload.update({
       collection: "tenant-settings",
       id: existingSettings.id,
-      data: { recruiterEmail: RECRUITER, contactEmail: TEAM },
+      data: { recruiterEmail: RECRUITER, contactEmails: [{ value: TEAM }] },
     })
   : await payload.create({
       collection: "tenant-settings",
@@ -252,7 +252,7 @@ const settings = existingSettings
         siteName: "Intake check",
         privacyPolicyVersion: "2026-11",
         recruiterEmail: RECRUITER,
-        contactEmail: TEAM,
+        contactEmails: [{ value: TEAM }],
       },
     });
 
@@ -413,7 +413,7 @@ try {
         id: settings.id,
         data: {
           recruiterEmail: existingSettings.recruiterEmail ?? null,
-          contactEmail: existingSettings.contactEmail ?? null,
+          contactEmails: existingSettings.contactEmails ?? [],
         },
       });
     } else {

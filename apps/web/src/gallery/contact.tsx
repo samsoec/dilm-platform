@@ -65,7 +65,7 @@ function Section({
       company={{
         ...company,
         brand: { ...company.brand, address: FIGMA_ADDRESS },
-        contact: { ...company.contact, phone: FIGMA_PHONE },
+        contact: { ...company.contact, phones: [FIGMA_PHONE] },
       }}
       locale="en"
       formOverride={{ initial }}
@@ -180,8 +180,8 @@ export const contactEntitiesEntries: GalleryEntry[] = [
             },
             contact: {
               ...base.contact,
-              phone: figma.phone,
-              email: figma.email,
+              phones: [figma.phone],
+              emails: [figma.email],
             },
           };
         })}

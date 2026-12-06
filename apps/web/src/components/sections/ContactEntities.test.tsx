@@ -17,7 +17,11 @@ const company = (id: number, name: string) =>
     name,
     domain: `c${id}.example`,
     brand: { address: "Jl. Raya", logoOnLight: null, logoOnDark: null },
-    contact: { phone: "021-123", email: `c${id}@example.com`, waLink: null },
+    contact: {
+      phones: ["021-123"],
+      emails: [`c${id}@example.com`],
+      waLink: null,
+    },
   }) as SiteCompany;
 
 const companies = { "1": company(1, "Alpha"), "2": company(2, "Beta") };

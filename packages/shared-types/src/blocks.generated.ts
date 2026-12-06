@@ -84,6 +84,18 @@ export interface TenantSetting {
   };
   contactEmail?: string | null;
   contactPhone?: string | null;
+  contactEmails?:
+    | {
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  contactPhones?:
+    | {
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
   waLink?: string | null;
   /**
    * Changes apply to applications received after you save.

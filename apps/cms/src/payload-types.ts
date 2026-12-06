@@ -271,6 +271,18 @@ export interface TenantSetting {
   };
   contactEmail?: string | null;
   contactPhone?: string | null;
+  contactEmails?:
+    | {
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  contactPhones?:
+    | {
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
   waLink?: string | null;
   /**
    * Changes apply to applications received after you save.
@@ -5637,6 +5649,18 @@ export interface TenantSettingsSelect<T extends boolean = true> {
       };
   contactEmail?: T;
   contactPhone?: T;
+  contactEmails?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
+  contactPhones?:
+    | T
+    | {
+        value?: T;
+        id?: T;
+      };
   waLink?: T;
   recruiterEmail?: T;
   profile?:

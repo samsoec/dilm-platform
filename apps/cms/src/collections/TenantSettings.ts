@@ -38,6 +38,7 @@ import {
 export { SOCIAL_PLATFORMS };
 
 export const PROFILE_MAX_REGIONS = 10;
+export const MAX_CONTACT_ROWS = 3;
 
 type SocialLinkRow = { platform?: string | null };
 
@@ -285,12 +286,47 @@ export const TenantSettings = withTenantAccess(
                 type: "email",
                 validate: isValidEmail,
                 hooks: { beforeValidate: [trimEmail] },
+                admin: { hidden: true },
               },
               {
                 name: "contactPhone",
                 label: "Contact phone",
                 type: "text",
                 validate: isPhoneNumber,
+                admin: { hidden: true },
+              },
+              {
+                name: "contactEmails",
+                label: "Contact emails",
+                type: "array",
+                maxRows: MAX_CONTACT_ROWS,
+                labels: { singular: "Email", plural: "Emails" },
+                fields: [
+                  {
+                    name: "value",
+                    label: "Email",
+                    type: "email",
+                    required: true,
+                    validate: isValidEmail,
+                    hooks: { beforeValidate: [trimEmail] },
+                  },
+                ],
+              },
+              {
+                name: "contactPhones",
+                label: "Contact phones",
+                type: "array",
+                maxRows: MAX_CONTACT_ROWS,
+                labels: { singular: "Phone", plural: "Phones" },
+                fields: [
+                  {
+                    name: "value",
+                    label: "Phone",
+                    type: "text",
+                    required: true,
+                    validate: isPhoneNumber,
+                  },
+                ],
               },
               {
                 name: "waLink",

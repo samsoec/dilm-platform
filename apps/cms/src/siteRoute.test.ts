@@ -352,7 +352,7 @@ describe("readSiteRoute company sections", () => {
       logoOnLight: logo,
       logoOnDark: { ...logo, deletedAt: "2026-01-01" },
     },
-    contactEmail: `hello${id}@example.test`,
+    contactEmails: [{ value: `hello${id}@example.test` }],
     recruiterEmail: "recruiter@example.test",
     updatedBy: { email: "editor@example.test" },
     profile: { mapLocation: { latitude: id, longitude: id } },
@@ -392,7 +392,11 @@ describe("readSiteRoute company sections", () => {
         logoOnLight: expect.objectContaining({ id: 90, url: "/logo.png" }),
         logoOnDark: null,
       },
-      contact: { email: "hello2@example.test", phone: null, waLink: null },
+      contact: {
+        emails: ["hello2@example.test"],
+        phones: [],
+        waLink: null,
+      },
       profile: {
         coverImage: null,
         regions: [],

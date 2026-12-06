@@ -16,6 +16,7 @@ import {
 import { SITE_READ_CONTEXT } from "./access";
 import { idOf, type LinkData, type Ref } from "./fields/link";
 import { resolveLink } from "./fields/linkResolve";
+import { contactValues } from "./contactLists";
 import type { Footer, Header, Media, TenantSetting } from "./payload-types";
 import { tenantIdOf } from "./siteApi";
 import { readSitePublicationPage } from "./sitePublication";
@@ -232,8 +233,8 @@ function toBrand(
     legalName: text(brand?.legalName),
     tagline: text(brand?.tagline),
     address: text(brand?.address),
-    phone: text(settings.contactPhone),
-    email: text(settings.contactEmail),
+    phones: contactValues(settings.contactPhones),
+    emails: contactValues(settings.contactEmails),
     waLink: text(settings.waLink),
     socialLinks: (settings.socialLinks ?? []).map(({ platform, url }) => ({
       platform,
@@ -266,6 +267,8 @@ async function readDocuments(
         brand: true,
         contactEmail: true,
         contactPhone: true,
+        contactEmails: true,
+        contactPhones: true,
         waLink: true,
         socialLinks: true,
       },

@@ -4,20 +4,18 @@ import type {
   SiteLocale,
 } from "@dilm/shared-types";
 
-import { Button } from "@/components/Button";
 import { MailIcon, PhoneIcon } from "@/components/icons";
 
 import { WHOLE_PIXEL_HEIGHT } from "../classes";
 import { RichHeading } from "../shell/RichHeading";
+import { ContactLinks, mailHref, telHref } from "./ContactLinks";
 import type { ConsentRoot } from "./ConsentText";
 import {
   ContactInquiryForm,
   type ContactInquiryFormProps,
 } from "./ContactInquiryForm";
 
-export function telHref(phone: string): string {
-  return `tel:${phone.replace(/[^\d+]/g, "")}`;
-}
+export { telHref };
 
 function Details({
   company,
@@ -27,7 +25,7 @@ function Details({
   locale: SiteLocale;
 }) {
   const { address } = company.brand;
-  const { phone, email } = company.contact;
+  const { phones, emails } = company.contact;
   return (
     <div className="flex flex-col gap-4xlarge">
       <div className="flex flex-col gap-xlarge">
@@ -44,32 +42,20 @@ function Details({
           </p>
         ) : null}
       </div>
-      {phone || email ? (
+      {phones.length > 0 || emails.length > 0 ? (
         <div className="flex flex-col items-start gap-xxxlarge">
-          {phone ? (
-            <Button
-              kind="link"
-              variant="invert"
-              href={telHref(phone)}
-              locale={locale}
-              iconStart={PhoneIcon}
-              className={`max-w-full ${WHOLE_PIXEL_HEIGHT}`}
-            >
-              {phone}
-            </Button>
-          ) : null}
-          {email ? (
-            <Button
-              kind="link"
-              variant="invert"
-              href={`mailto:${email}`}
-              locale={locale}
-              iconStart={MailIcon}
-              className={`max-w-full ${WHOLE_PIXEL_HEIGHT}`}
-            >
-              {email}
-            </Button>
-          ) : null}
+          <ContactLinks
+            values={phones}
+            href={telHref}
+            icon={PhoneIcon}
+            locale={locale}
+          />
+          <ContactLinks
+            values={emails}
+            href={mailHref}
+            icon={MailIcon}
+            locale={locale}
+          />
         </div>
       ) : null}
     </div>

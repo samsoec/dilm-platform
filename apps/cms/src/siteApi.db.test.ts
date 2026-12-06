@@ -555,7 +555,7 @@ describe.skipIf(!database)(
         });
       await save({
         brand: { legalName: "PT Dunia", address: "Main street" },
-        contactEmail: "hello@example.test",
+        contactEmails: [{ value: "hello@example.test" }],
         recruiterEmail: "recruiter@example.test",
         profile: {
           coverImage: cover.id,
@@ -605,7 +605,7 @@ describe.skipIf(!database)(
       ).toMatchObject({
         slug: "duniakimia",
         brand: { legalName: "PT Dunia", address: "Jalan utama" },
-        contact: { email: "hello@example.test" },
+        contact: { emails: ["hello@example.test"], phones: [] },
         profile: {
           coverImage: { alt: "Cover" },
           mapLocation: { latitude: -7.2, longitude: 112.7 },

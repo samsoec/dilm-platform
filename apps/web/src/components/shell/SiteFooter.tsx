@@ -4,7 +4,7 @@ import type {
   SiteLink,
   TenantSlug,
 } from "@dilm/shared-types";
-import type { ComponentType } from "react";
+import { Fragment, type ComponentType, type ReactNode } from "react";
 
 import { getDictionary } from "@/i18n";
 import { siteHref } from "@/rendering/hrefs";
@@ -12,6 +12,7 @@ import type { Locale } from "@/tenant/locales";
 
 import { LogoText } from "../brand/Logo";
 import { MembershipImage } from "../brand/MembershipImage";
+import { mailHref, telHref } from "../sections/ContactLinks";
 import { AseanAustraliaMap } from "../map/AseanAustraliaMap";
 import { Button, CMS_BUTTON_APPEARANCE } from "../Button";
 import {
@@ -101,6 +102,23 @@ function LinkGroup({
   );
 }
 
+function ValueLinks({
+  values,
+  href,
+}: {
+  values: readonly string[];
+  href: (value: string) => string;
+}) {
+  return values.map((value, index) => (
+    <Fragment key={value}>
+      {index > 0 ? " / " : null}
+      <a href={href(value)} className="hover:underline">
+        {value}
+      </a>
+    </Fragment>
+  ));
+}
+
 function ContactRow({
   icon: RowIcon,
   label,
@@ -108,7 +126,7 @@ function ContactRow({
 }: {
   icon: ComponentType<IconProps>;
   label: string;
-  children: string;
+  children: ReactNode;
 }) {
   return (
     <div className="flex gap-xxxlarge">
@@ -196,7 +214,10 @@ export function SiteFooter({
     (footer.ctaBand.heading !== null || footer.ctaBand.buttons.length > 0);
   const copyright = copyrightText(footer.copyright, brand.legalName);
   const showContact =
-    footer.contact.show && Boolean(brand.phone || brand.email || brand.address);
+    footer.contact.show &&
+    Boolean(
+      brand.phones.length > 0 || brand.emails.length > 0 || brand.address,
+    );
   const socials = brand.socialLinks.filter(
     (social) => social.url && SOCIAL_ICONS[social.platform ?? ""],
   );
@@ -252,20 +273,20 @@ export function SiteFooter({
                     {dictionary.footer.contactLocation}
                   </h2>
                   <div className="flex flex-col gap-xxxlarge">
-                    {brand.phone ? (
+                    {brand.phones.length > 0 ? (
                       <ContactRow
                         icon={PhoneIcon}
                         label={dictionary.footer.phone}
                       >
-                        {brand.phone}
+                        <ValueLinks values={brand.phones} href={telHref} />
                       </ContactRow>
                     ) : null}
-                    {brand.email ? (
+                    {brand.emails.length > 0 ? (
                       <ContactRow
                         icon={MailIcon}
                         label={dictionary.footer.email}
                       >
-                        {brand.email}
+                        <ValueLinks values={brand.emails} href={mailHref} />
                       </ContactRow>
                     ) : null}
                     {brand.address ? (
