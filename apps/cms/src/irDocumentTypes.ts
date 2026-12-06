@@ -1,10 +1,10 @@
 export const IR_DOCUMENT_TYPE_OPTIONS = [
-  { value: "annual-report", label: "Annual report" },
-  { value: "financial-statement", label: "Financial statement" },
-  { value: "sustainability-report", label: "Sustainability report" },
   { value: "public-disclosure", label: "Public disclosure" },
-  { value: "shareholder-meeting", label: "Shareholder meeting" },
-  { value: "prospectus", label: "Prospectus" },
+  { value: "annual-report", label: "Annual report" },
+  { value: "quarterly-report", label: "Quarterly report" },
+  { value: "audited-financial", label: "Audited financial" },
+  { value: "news", label: "News" },
+  { value: "sustainability-report", label: "Sustainability report" },
 ] as const;
 
 export type IrDocumentType = (typeof IR_DOCUMENT_TYPE_OPTIONS)[number]["value"];
