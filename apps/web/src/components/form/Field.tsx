@@ -68,13 +68,13 @@ function boxClasses(disabled: boolean, invalid: boolean) {
   const border = invalid
     ? "inset-ring-border-error"
     : "inset-ring-border-default";
-  return `bg-surface-default ${border} focus-within:inset-ring-border-action`;
+  return `bg-surface-default motion-safe:transition-interactive ${border} focus-within:inset-ring-border-action`;
 }
 
 function labelClasses(disabled: boolean, invalid: boolean) {
   if (disabled) return "text-text-default opacity-30";
   const color = invalid ? "text-text-error" : "text-text-subtle";
-  return `${color} group-focus-within/field:text-text-action`;
+  return `${color} motion-safe:transition-interactive group-focus-within/field:text-text-action`;
 }
 
 export function FieldBox({
