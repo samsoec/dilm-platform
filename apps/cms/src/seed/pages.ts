@@ -531,6 +531,39 @@ function missingContact(slug: TenantSlug, existing: object = {}) {
   };
 }
 
+async function regionsId(
+  payload: Payload,
+  id: Ref,
+  slug: TenantSlug,
+): Promise<{ id?: string; name: string }[]> {
+  const doc = (await payload.findByID({
+    collection: "tenant-settings",
+    id,
+    locale: EN,
+    depth: 0,
+  })) as unknown as { profile?: { regions?: { id?: string }[] | null } | null };
+  return (doc.profile?.regions ?? []).map((row, index) => ({
+    id: row.id,
+    name: SEED_REGIONS_ID[slug][index] ?? SEED_REGIONS[slug][index],
+  }));
+}
+
+async function seedRegionsId(
+  payload: Payload,
+  id: Ref,
+  slug: TenantSlug,
+): Promise<void> {
+  const regions = await regionsId(payload, id, slug);
+  if (regions.length === 0) return;
+  await payload.update({
+    collection: "tenant-settings",
+    id,
+    locale: ID,
+    depth: 0,
+    data: { profile: { regions } } as never,
+  });
+}
+
 async function ensureTenantSettings(
   payload: Payload,
   slug: TenantSlug,
@@ -564,6 +597,7 @@ async function ensureTenantSettings(
         privacyPolicyVersion: PRIVACY_POLICY_VERSION_START,
       } as never,
     });
+    const regions = await regionsId(payload, created.id, slug);
     await payload.update({
       collection: "tenant-settings",
       id: created.id,
@@ -572,9 +606,7 @@ async function ensureTenantSettings(
       data: {
         siteName: created.siteName,
         brand: { address: CONTACTS[slug].address },
-        profile: {
-          regions: SEED_REGIONS_ID[slug].map((name) => ({ name })),
-        },
+        ...(regions.length > 0 ? { profile: { regions } } : {}),
       } as never,
     });
     outcomes[label] = "created";
@@ -612,6 +644,9 @@ async function ensureTenantSettings(
         : {}),
     } as never,
   });
+  if ((contact.profile as { regions?: unknown } | undefined)?.regions) {
+    await seedRegionsId(payload, existing.id, slug);
+  }
   outcomes[label] = "created";
 }
 

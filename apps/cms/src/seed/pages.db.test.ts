@@ -368,6 +368,35 @@ describe.skipIf(!database)(
       }
     });
 
+    it("seeds the regions served in both languages", async () => {
+      const expected = {
+        indoacid: [
+          ["Banten", "DKI Jakarta", "West Java", "Middle Java"],
+          ["Banten", "DKI Jakarta", "Jawa Barat", "Jawa Tengah"],
+        ],
+        duniakimia: [
+          ["South Sumatra", "Lampung", "Jambi"],
+          ["Sumatera Selatan", "Lampung", "Jambi"],
+        ],
+        likutelaga: [["East Java"], ["Jawa Timur"]],
+      } as const;
+      for (const slug of TENANT_SLUGS) {
+        for (const [index, locale] of ["en", "id"].entries()) {
+          const [settings] = await find(
+            "tenant-settings",
+            { tenant: { equals: tenantId[slug] } },
+            locale,
+          );
+          const names = (
+            settings as unknown as {
+              profile: { regions: { name: string }[] };
+            }
+          ).profile.regions.map((row) => row.name);
+          expect(names).toEqual(expected[slug][index]);
+        }
+      }
+    });
+
     const forms = async (locale: string) => [
       (await page("duniakimia", "/contact-us", locale)).layout.find(
         (block: { blockType: string }) => block.blockType === "contactInquiry",
