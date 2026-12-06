@@ -19,12 +19,12 @@ const entries = catalogEntries(pageBlocks as unknown as ClientBlockLike[]);
 
 describe("section catalog", () => {
   it("counts groups from the real block registry", () => {
-    expect(entries).toHaveLength(37);
+    expect(entries).toHaveLength(38);
     expect(
       Object.fromEntries(groupCounts(entries).map((g) => [g.group, g.count])),
     ).toEqual({
       Hero: 3,
-      Content: 13,
+      Content: 14,
       Records: 8,
       "Company sections": 3,
       "Current company": 2,

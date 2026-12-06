@@ -57,6 +57,7 @@ import * as migration_20261204_033149_publication_no_posts_state from './2026120
 import * as migration_20261206_080153_contact_card_visit_label from './20261206_080153_contact_card_visit_label';
 import * as migration_20261206_100218_contact_lists from './20261206_100218_contact_lists';
 import * as migration_20261206_121217_ir_document_types from './20261206_121217_ir_document_types';
+import * as migration_20261206_125521_data_table_block from './20261206_125521_data_table_block';
 
 export const migrations = [
   {
@@ -352,6 +353,11 @@ export const migrations = [
   {
     up: migration_20261206_121217_ir_document_types.up,
     down: migration_20261206_121217_ir_document_types.down,
-    name: '20261206_121217_ir_document_types'
+    name: '20261206_121217_ir_document_types',
+  },
+  {
+    up: migration_20261206_125521_data_table_block.up,
+    down: migration_20261206_125521_data_table_block.down,
+    name: '20261206_125521_data_table_block'
   },
 ];

@@ -197,6 +197,7 @@ export interface Page {
         | PostArticleBlock
         | PublicationHeroBlock
         | PostListingBlock
+        | DataTableBlock
       )[]
     | null;
   title: string;
@@ -506,6 +507,7 @@ export interface SharedPage {
         | PostArticleBlock
         | PublicationHeroBlock
         | PostListingBlock
+        | DataTableBlock
       )[]
     | null;
   title: string;
@@ -4087,6 +4089,80 @@ export interface PostListingBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: "postListing";
+}
+
+export interface DataTableBlock {
+  heading: {
+    eyebrow?: string | null;
+    /**
+     * Plain or italic only, to emphasise a word. Pasted bold, links or lists are turned into plain text.
+     */
+    title?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ("ltr" | "rtl") | null;
+        format: "left" | "start" | "center" | "right" | "end" | "justify" | "";
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    description?: string | null;
+    align: "center" | "left" | "split";
+  };
+  tables: {
+    title?: string | null;
+    /**
+     * The first column is the row label; the others hold the figures.
+     */
+    columns: {
+      header: string;
+      id?: string | null;
+    }[];
+    rows: {
+      label: string;
+      /**
+       * One cell per column after the row label, in the same order as the column headers.
+       */
+      cells?:
+        | {
+            /**
+             * Plain text, shared by every language: "IDR 1,240", "7.1%", "—". Use a line break for a two-line value.
+             */
+            value: string;
+            id?: string | null;
+          }[]
+        | null;
+      id?: string | null;
+    }[];
+    /**
+     * Optional, for example "Total".
+     */
+    footer?: {
+      label?: string | null;
+      /**
+       * One cell per column after the row label, in the same order as the column headers.
+       */
+      footerCells?:
+        | {
+            /**
+             * Plain text, shared by every language: "IDR 1,240", "7.1%", "—". Use a line break for a two-line value.
+             */
+            value: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: "dataTable";
 }
 
 export interface Header {
