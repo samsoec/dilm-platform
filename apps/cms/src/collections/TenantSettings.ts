@@ -286,6 +286,7 @@ export const TenantSettings = withTenantAccess(
                 type: "email",
                 validate: isValidEmail,
                 hooks: { beforeValidate: [trimEmail] },
+                admin: { hidden: true },
               },
               {
                 name: "contactPhone",

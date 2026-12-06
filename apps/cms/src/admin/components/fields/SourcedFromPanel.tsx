@@ -50,14 +50,12 @@ function footerSources(sources: LayoutSources | undefined): Source[] {
     {
       label: "Phone",
       tab: "contact",
-      ok:
-        contactValues(sources?.contactPhones, sources?.contactPhone).length > 0,
+      ok: contactValues(sources?.contactPhones).length > 0,
     },
     {
       label: "Email",
       tab: "contact",
-      ok:
-        contactValues(sources?.contactEmails, sources?.contactEmail).length > 0,
+      ok: contactValues(sources?.contactEmails).length > 0,
     },
     { label: "Address", tab: "brand", ok: filled(brand?.address) },
     {

@@ -233,8 +233,8 @@ function toBrand(
     legalName: text(brand?.legalName),
     tagline: text(brand?.tagline),
     address: text(brand?.address),
-    phones: contactValues(settings.contactPhones, settings.contactPhone),
-    emails: contactValues(settings.contactEmails, settings.contactEmail),
+    phones: contactValues(settings.contactPhones),
+    emails: contactValues(settings.contactEmails),
     waLink: text(settings.waLink),
     socialLinks: (settings.socialLinks ?? []).map(({ platform, url }) => ({
       platform,

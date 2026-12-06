@@ -99,8 +99,8 @@ function toCompany(
       logoOnDark: media(brand?.logoOnDark),
     },
     contact: {
-      emails: contactValues(settings?.contactEmails, settings?.contactEmail),
-      phones: contactValues(settings?.contactPhones, settings?.contactPhone),
+      emails: contactValues(settings?.contactEmails),
+      phones: contactValues(settings?.contactPhones),
       waLink: text(settings?.waLink),
     },
     profile: {

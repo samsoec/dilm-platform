@@ -77,14 +77,8 @@ export async function FooterSourceCard({
   }
 
   const rows: [string, string | null | undefined][] = [
-    [
-      "Phone",
-      contactValues(sources?.contactPhones, sources?.contactPhone).join(" / "),
-    ],
-    [
-      "Email",
-      contactValues(sources?.contactEmails, sources?.contactEmail).join(" / "),
-    ],
+    ["Phone", contactValues(sources?.contactPhones).join(" / ")],
+    ["Email", contactValues(sources?.contactEmails).join(" / ")],
     ["Address", sources?.brand?.address],
   ];
   return (

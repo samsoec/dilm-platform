@@ -50,11 +50,10 @@ async function contactEmail(payload: Payload, tenant: Tenant) {
     limit: 1,
     depth: 0,
   });
-  const recipient =
-    contactValues(settings?.contactEmails)[0] ?? settings?.contactEmail;
+  const recipient = contactValues(settings?.contactEmails)[0];
   if (!recipient) {
     throw new Error(
-      `Tenant "${tenant.slug}" has no contactEmail in tenant-settings`,
+      `Tenant "${tenant.slug}" has no contactEmails in tenant-settings`,
     );
   }
   return recipient;

@@ -352,7 +352,7 @@ describe("readSiteRoute company sections", () => {
       logoOnLight: logo,
       logoOnDark: { ...logo, deletedAt: "2026-01-01" },
     },
-    contactEmail: `hello${id}@example.test`,
+    contactEmails: [{ value: `hello${id}@example.test` }],
     recruiterEmail: "recruiter@example.test",
     updatedBy: { email: "editor@example.test" },
     profile: { mapLocation: { latitude: id, longitude: id } },

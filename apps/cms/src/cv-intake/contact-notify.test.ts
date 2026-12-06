@@ -11,7 +11,18 @@ type Where = Record<string, { equals: unknown }>;
 function fakePayload(contactEmail: string | null = "team@dunia.example") {
   const tables: Record<string, Doc[]> = {
     tenants: [{ id: 1, slug: "duniakimia", defaultLocale: "id" }],
-    "tenant-settings": contactEmail ? [{ id: 2, tenant: 1, contactEmail }] : [],
+    "tenant-settings": contactEmail
+      ? [
+          {
+            id: 2,
+            tenant: 1,
+            contactEmails: [
+              { value: contactEmail },
+              { value: "second@dunia.example" },
+            ],
+          },
+        ]
+      : [],
     "contact-submissions": [],
     "consent-logs": [],
   };
@@ -161,16 +172,34 @@ describe("contact notification emails", () => {
     });
   });
 
-  it("fails the team step clearly without a contactEmail, keeping the records", async () => {
+  it("fails the team step clearly without a listed contact email, keeping the records", async () => {
     payload = fakePayload(null);
 
     const error = await run().catch((e: unknown) => e);
 
     expect((error as AggregateError).errors[0]).toEqual(
-      new Error('Tenant "duniakimia" has no contactEmail in tenant-settings'),
+      new Error('Tenant "duniakimia" has no contactEmails in tenant-settings'),
     );
     expect(payload.tables["contact-submissions"]).toHaveLength(1);
     expect(payload.tables["consent-logs"]).toHaveLength(1);
     expect(payload.sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not use the old single contactEmail once the list is empty", async () => {
+    payload = fakePayload(null);
+    payload.tables["tenant-settings"] = [
+      {
+        id: 2,
+        tenant: 1,
+        contactEmail: "old@dunia.example",
+        contactEmails: [],
+      },
+    ];
+
+    const error = await run().catch((e: unknown) => e);
+
+    expect((error as AggregateError).errors[0]).toEqual(
+      new Error('Tenant "duniakimia" has no contactEmails in tenant-settings'),
+    );
   });
 });
