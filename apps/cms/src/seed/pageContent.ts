@@ -1422,7 +1422,10 @@ export function investorContactLayout(ctx: SeedContext): PageBlock[] {
         "left",
       ),
       company: legalName(tenant).replace(/^PT /, ""),
-      address,
+      address:
+        tenant === "duniakimia"
+          ? address.replace(/(Semambu,|Ilir,|30862,) /g, "$1\n")
+          : address,
       phone,
       email: "investor.relations@dilmgroup.com",
     },

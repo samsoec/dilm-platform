@@ -27,7 +27,8 @@ export const irContact = sectionBlock({
       type: "textarea",
       required: true,
       admin: {
-        description: "Use a new line wherever the address should break.",
+        description:
+          "Use a new line wherever the address should break. Line breaks apply on desktop only; on mobile the address flows as one paragraph.",
       },
     },
     {

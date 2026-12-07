@@ -4163,7 +4163,7 @@ export interface IrContactBlock {
    */
   company: string;
   /**
-   * Use a new line wherever the address should break.
+   * Use a new line wherever the address should break. Line breaks apply on desktop only; on mobile the address flows as one paragraph.
    */
   address: string;
   /**

@@ -7981,7 +7981,7 @@ export const routes = [
         id: "000000000000000000000004",
         company: "Dunia Kimia Utama",
         address:
-          "JL. Raya Palembang-Indralaya KM 24, Desa Pulau Semambu, Kecamatan Indralaya Utara, Kabupaten Ogan Ilir, Provinsi Sumatera Selatan, 30862, Indonesia",
+          "JL. Raya Palembang-Indralaya KM 24, Desa Pulau Semambu,\nKecamatan Indralaya Utara, Kabupaten Ogan Ilir,\nProvinsi Sumatera Selatan, 30862,\nIndonesia",
         phone: "(+62) 711-311-772",
         email: "investor.relations@dilmgroup.com",
         blockName: null,

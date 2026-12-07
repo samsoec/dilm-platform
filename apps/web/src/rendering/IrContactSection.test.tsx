@@ -40,7 +40,10 @@ describe("investor relations contact", () => {
     expect(screen.getByRole("heading", { level: 3 }).textContent).toBe(
       block.company,
     );
-    expect(screen.getByText(block.address)).toBeTruthy();
+    expect(block.address.split("\n")).toHaveLength(4);
+    expect(
+      screen.getByText(block.address, { normalizer: (text) => text }),
+    ).toBeTruthy();
     expect(hrefs()).toEqual([
       "tel:+62711311772",
       "mailto:investor.relations@dilmgroup.com",
