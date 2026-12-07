@@ -9,6 +9,7 @@ import {
   SITE_LOCALES,
   SITE_POSTS_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
+  irBlockTypes,
   irDocumentsParams,
   postListingParams,
   siteEndpointPath,
@@ -134,15 +135,13 @@ async function documentAnswers(scope: SiteScope, routes: SiteRoute[]) {
     .flatMap((route) => route.layout)
     .filter((block) => block.blockType === "irDocuments") as IrDocumentsBlock[];
   const requests = new Set(
-    blocks
-      .filter((block) => block.layout === "list")
-      .map((block) =>
-        siteEndpointPath(
-          SITE_IR_DOCUMENTS_ENDPOINT,
-          scope,
-          irDocumentsParams(block.documentTypes),
-        ),
+    blocks.map((block) =>
+      siteEndpointPath(
+        SITE_IR_DOCUMENTS_ENDPOINT,
+        scope,
+        irDocumentsParams(irBlockTypes(block.layout, block.documentTypes)),
       ),
+    ),
   );
   const documents: { request: string; answer: unknown }[] = [];
   for (const request of requests) {

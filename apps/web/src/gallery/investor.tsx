@@ -1,15 +1,24 @@
-import type {
-  IrContactBlock,
-  IrDocumentsBlock,
-  SiteRoute,
+import {
+  REPORT_DOCUMENT_TYPES,
+  type IrContactBlock,
+  type IrDocumentsBlock,
+  type SiteRoute,
 } from "@dilm/shared-types";
 
 import { IrContact } from "@/components/sections/IrContact";
+import { IrDocumentGrid } from "@/components/sections/IrDocumentGrid";
 import { IrDocumentList } from "@/components/sections/IrDocumentList";
+import { JobListingHeading } from "@/components/sections/JobListingHeading";
 import { TabbedFrame } from "@/components/TabbedFrame";
 import { routes } from "@/content/fixtures/duniakimia.en";
+import { getDictionary } from "@/i18n";
 
-import { PUBLICATION_PHOTO_FILES } from "./cardImages";
+import {
+  CERTIFICATE_LAYOUTS,
+  PUBLICATION_PHOTO_FILES,
+  reportCoverFile,
+  type CertificateLayout,
+} from "./cardImages";
 import type { GalleryEntry } from "./registry";
 
 const route = routes.find(
@@ -111,6 +120,36 @@ if (!contactRoute?.context.siblings || !contact) {
 }
 const contactTabs = contactRoute.context.siblings;
 
+const reports = routes.find(
+  (candidate) => candidate.path === "/investor-relations/reports",
+) as unknown as SiteRoute | undefined;
+const grid = reports?.layout.find(
+  (candidate) => candidate.blockType === "irDocuments",
+) as IrDocumentsBlock | undefined;
+if (!reports?.context.siblings || !grid) {
+  throw new Error("no irDocuments on the Reports fixture");
+}
+
+function reportTabs(layout: CertificateLayout) {
+  return REPORT_DOCUMENT_TYPES.map((type) => ({
+    id: type,
+    label: getDictionary("en").documents.tabs[type],
+    cards: Array.from({ length: 120 }, (_, index) => ({
+      href: `/ir-documents/${type}-${index + 1}.pdf`,
+      photo: {
+        id: index + 1,
+        mimeType: "image/png",
+        alt: "",
+        filename: reportCoverFile(layout, index % 5),
+        url: null,
+        width: 265,
+        height: 353,
+      },
+      title: `Annual Report ${index + 1}`,
+    })),
+  }));
+}
+
 export const investorEntries: GalleryEntry[] = [
   {
     id: "investor/investor-information/investor-content",
@@ -130,6 +169,34 @@ export const investorEntries: GalleryEntry[] = [
           />
         </TabbedFrame>
       </div>
+    ),
+  },
+  {
+    id: "investor/reports/investor-content",
+    frame: "full",
+    render: () => (
+      <TabbedFrame
+        locale="en"
+        label={reports.context.tabs?.label}
+        items={reports.context.siblings!}
+      >
+        {CERTIFICATE_LAYOUTS.map((layout) => (
+          <div
+            key={layout}
+            className={
+              layout === "desktop" ? "max-layout:hidden" : "layout:hidden"
+            }
+          >
+            <IrDocumentGrid
+              locale="en"
+              path="/investor-relations/reports"
+              heading={<JobListingHeading heading={grid.heading} fullWidth />}
+              tabs={reportTabs(layout)}
+              pageSize={12}
+            />
+          </div>
+        ))}
+      </TabbedFrame>
     ),
   },
   {

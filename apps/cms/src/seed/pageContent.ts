@@ -1396,7 +1396,7 @@ export function investorReportsBlock(): PageBlock {
     heading: head(
       "Reports",
       "Reports & Financial Information",
-      undefined,
+      "Access our latest reports, financial statements, sustainability disclosures, and corporate updates.",
       "left",
     ),
     layout: "grid",

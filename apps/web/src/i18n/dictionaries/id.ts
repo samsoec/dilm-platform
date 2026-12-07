@@ -58,6 +58,16 @@ export const id = {
     },
   },
   documents: {
+    typeTabsLabel: "Jenis laporan",
+    download: "Unduh Laporan",
+    tabs: {
+      "public-disclosure": "Investor",
+      "annual-report": "Laporan Tahunan",
+      "quarterly-report": "Laporan Triwulanan",
+      "audited-financial": "Keuangan Diaudit",
+      news: "Berita",
+      "sustainability-report": "Laporan Keberlanjutan",
+    },
     types: {
       "public-disclosure": "Investor",
       "annual-report": "Laporan tahunan",

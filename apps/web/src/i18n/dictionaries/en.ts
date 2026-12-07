@@ -56,6 +56,16 @@ export const en = {
     },
   },
   documents: {
+    typeTabsLabel: "Report type",
+    download: "Download Report",
+    tabs: {
+      "public-disclosure": "Investor",
+      "annual-report": "Annual Reports",
+      "quarterly-report": "Quarterly Reports",
+      "audited-financial": "Audited Financial",
+      news: "News",
+      "sustainability-report": "Sustainability Reports",
+    },
     types: {
       "public-disclosure": "Investor",
       "annual-report": "Annual report",

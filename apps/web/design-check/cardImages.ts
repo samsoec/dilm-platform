@@ -17,6 +17,7 @@ import {
   POST_BODY_PHOTO_REGIONS,
   PUBLICATION_PHOTO_FILES,
   certificateFile,
+  reportCoverRegions,
 } from "../src/gallery/cardImages";
 
 const LOGO_SOURCE = "brand/logo-dunia-kimia-light-surface.png";
@@ -124,5 +125,24 @@ export function writePostBodyImages(
   const baseline = readFileSync(file);
   for (const [name, area] of Object.entries(POST_BODY_PHOTO_REGIONS)) {
     writeFileSync(path.join(outDir, name), cropPixels(baseline, area));
+  }
+}
+
+export function writeReportCoverImages(
+  baselinesDir: string,
+  outDir: string,
+): void {
+  mkdirSync(outDir, { recursive: true });
+  for (const layout of CERTIFICATE_LAYOUTS) {
+    const width = layout === "desktop" ? 1920 : 390;
+    const file = path.join(
+      baselinesDir,
+      `reports--investor-content@${width}.png`,
+    );
+    if (!existsSync(file)) continue;
+    const baseline = readFileSync(file);
+    for (const [name, area] of Object.entries(reportCoverRegions(layout))) {
+      writeFileSync(path.join(outDir, name), cropPixels(baseline, area));
+    }
   }
 }
