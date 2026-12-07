@@ -57,9 +57,13 @@ export function ArticleCard({
   description,
   date,
   lifted,
+  file,
+  borderless = false,
   href,
   locale,
 }: LinkProps & {
+  file?: boolean;
+  borderless?: boolean;
   layout: "horizontal" | "vertical";
   photo: SiteMedia | null;
   category: string;
@@ -74,7 +78,8 @@ export function ArticleCard({
       href={href}
       locale={locale}
       lifted={lifted}
-      className={`overflow-hidden bg-surface-default ${BORDERED} ${
+      file={file}
+      className={`overflow-hidden bg-surface-default ${borderless ? "" : BORDERED} ${
         horizontal ? "layout:flex layout:min-h-[14.3125rem]" : ""
       }`}
     >

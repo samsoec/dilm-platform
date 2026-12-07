@@ -173,7 +173,7 @@ builds, tests and the design check always see the same content. Rebuild it after
 a seed or contract change with `scripts/export-site-fixtures.sh` and commit the
 result. It holds the layout and the Publication, publication post, Career, job,
 Contact Us, Terms, Investor, Management System and Our Journey pages for every
-company and language.
+company and language, and the investor documents their list blocks ask for.
 
 The same run copies the images into `public/media` (gitignored), which only
 fixture mode serves. They are the Figma exports when

@@ -23,6 +23,7 @@ import { managementSystemEntries } from "./managementSystem";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
 import { notFoundEntries } from "./notFound";
+import { investorEntries } from "./investor";
 import { jobDetailEntries } from "./jobDetail";
 import { postDetailEntries } from "./postDetail";
 import { popupEntries } from "./popups";
@@ -61,4 +62,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...featureGridEntries,
   ...managementSystemEntries,
   ...jobShowcaseEntries,
+  ...investorEntries,
 ];

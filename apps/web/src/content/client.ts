@@ -2,6 +2,7 @@ import "server-only";
 
 import { signPreviewToken } from "@dilm/runtime-config/preview";
 import {
+  SITE_IR_DOCUMENTS_ENDPOINT,
   SITE_LAYOUT_ENDPOINT,
   SITE_MESSAGES_ENDPOINT,
   SITE_POSTS_ENDPOINT,
@@ -9,6 +10,7 @@ import {
   SITE_REDIRECT_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
   SITE_SITEMAP_ENDPOINT,
+  irDocumentsParams,
   layoutTag,
   listTag,
   parentSitePath,
@@ -18,7 +20,9 @@ import {
   sitePreviewSubject,
   siteTag,
   sitemapTag,
+  type IrDocumentType,
   type SiteEnvelope,
+  type SiteIrDocuments,
   type SiteLayout,
   type SiteLayoutContent,
   type PostListingParamsInput,
@@ -259,6 +263,23 @@ export function getPostListing(
         listTag(tenant, "categories"),
       ],
     },
+  );
+}
+
+export function getIrDocuments(
+  {
+    tenant,
+    locale,
+    types,
+  }: SiteScope & { types?: readonly IrDocumentType[] | null },
+  options?: ReadOptions,
+): Promise<SiteIrDocuments> {
+  const params = irDocumentsParams(types);
+  return readSite<SiteIrDocuments>(
+    SITE_IR_DOCUMENTS_ENDPOINT,
+    { tenant, locale },
+    options,
+    { params, key: [`types=${params.types}`] },
   );
 }
 

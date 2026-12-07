@@ -5,6 +5,7 @@ import { FeatureGridSection } from "./FeatureGridSection";
 import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
 import { ArticleHeaderSection } from "./ArticleHeaderSection";
+import { IrDocumentsSection } from "./IrDocumentsSection";
 import { JobDetailSection } from "./JobDetailSection";
 import { JobListingSection } from "./JobListingSection";
 import { JobShowcaseSection } from "./JobShowcaseSection";
@@ -40,7 +41,7 @@ export const blockComponents = {
   postShowcase: StubBlock,
   jobListing: JobListingSection,
   jobShowcase: JobShowcaseSection,
-  irDocuments: StubBlock,
+  irDocuments: IrDocumentsSection,
   entityMap: StubBlock,
   groupShowcase: StubBlock,
   entityContacts: EntityContactsSection,

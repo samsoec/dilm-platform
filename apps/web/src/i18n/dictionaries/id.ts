@@ -57,6 +57,16 @@ export const id = {
       internship: "Magang",
     },
   },
+  documents: {
+    types: {
+      "public-disclosure": "Investor",
+      "annual-report": "Laporan tahunan",
+      "quarterly-report": "Laporan triwulanan",
+      "audited-financial": "Keuangan diaudit",
+      news: "Berita",
+      "sustainability-report": "Laporan keberlanjutan",
+    },
+  },
   errors: {
     genericTitle: "Terjadi kesalahan",
     retry: "Coba lagi",
