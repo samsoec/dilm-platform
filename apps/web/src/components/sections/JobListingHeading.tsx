@@ -6,12 +6,15 @@ import { RichHeading } from "../shell/RichHeading";
 export function JobListingHeading({
   heading,
   balanced = false,
+  fullWidth = false,
 }: {
   heading: JobListingBlock["heading"];
   balanced?: boolean;
+  fullWidth?: boolean;
 }) {
   if (!heading.eyebrow && !heading.title && !heading.description) return null;
   const centered = heading.align === "center";
+  const measure = fullWidth ? "" : "max-w-[51.25rem]";
   return (
     <div
       className={`flex flex-col gap-4xlarge layout:gap-[1.5rem] ${centered ? "items-center text-center" : "max-layout:text-center"}`}
@@ -32,7 +35,7 @@ export function JobListingHeading({
       </div>
       {heading.description ? (
         <p
-          className={`text-body-2 text-text-subtle ${balanced ? "layout:text-balance" : "max-w-[51.25rem]"} ${WHOLE_PIXEL_HEIGHT}`}
+          className={`text-body-2 text-text-subtle ${balanced ? "layout:text-balance" : measure} ${WHOLE_PIXEL_HEIGHT}`}
         >
           {heading.description}
         </p>
