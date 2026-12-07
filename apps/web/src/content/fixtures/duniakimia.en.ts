@@ -3929,6 +3929,298 @@ export const routes = [
   {
     tenant: "duniakimia",
     locale: "en",
+    path: "/about-us/our-journey",
+    kind: "page",
+    doc: {
+      id: 24,
+      tenant: {
+        id: 2,
+        name: "Dunia Kimia Utama",
+        slug: "duniakimia",
+        domain: "duniakimiautama.com",
+      },
+      title: "Our Journey",
+      parent: null,
+      slug: "our-journey",
+      menuOrder: null,
+      redirectTo: {
+        type: "internal",
+        newTab: false,
+        internalPath: null,
+        externalUrl: null,
+      },
+      meta: { title: null, description: null, image: null },
+      breadcrumbs: [
+        {
+          doc: 22,
+          url: null,
+          label: "About Us",
+          id: "000000000000000000000001",
+        },
+        {
+          doc: 24,
+          url: null,
+          label: "Our Journey",
+          id: "000000000000000000000002",
+        },
+      ],
+      path: "/about-us/our-journey",
+      slugFallback: false,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      deletedAt: null,
+      _status: "published",
+      forwards: false,
+    },
+    layout: [
+      {
+        id: "000000000000000000000003",
+        backgroundImage: {
+          id: 2,
+          alt: "Placeholder image, replace before launch",
+          deletedAt: null,
+          url: "/api/media/file/seed-placeholder-duniakimia.png",
+          filename: "seed-placeholder-duniakimia.png",
+          mimeType: "image/png",
+          width: 1600,
+          height: 900,
+          sizes: {
+            thumbnail: {
+              url: "/api/media/file/seed-placeholder-duniakimia-400x300.png",
+              width: 400,
+              height: 300,
+              mimeType: "image/png",
+              filesize: null,
+              filename: "seed-placeholder-duniakimia-400x300.png",
+            },
+            card: {
+              url: "/api/media/file/seed-placeholder-duniakimia-768x432.png",
+              width: 768,
+              height: 432,
+              mimeType: "image/png",
+              filesize: null,
+              filename: "seed-placeholder-duniakimia-768x432.png",
+            },
+            "social-share": {
+              url: "/api/media/file/seed-placeholder-duniakimia-1200x630.png",
+              width: 1200,
+              height: 630,
+              mimeType: "image/png",
+              filesize: null,
+              filename: "seed-placeholder-duniakimia-1200x630.png",
+            },
+            w640: {
+              url: "/api/media/file/seed-placeholder-duniakimia-640x360.webp",
+              width: 640,
+              height: 360,
+              mimeType: "image/webp",
+              filesize: null,
+              filename: "seed-placeholder-duniakimia-640x360.webp",
+            },
+            w960: {
+              url: "/api/media/file/seed-placeholder-duniakimia-960x540.webp",
+              width: 960,
+              height: 540,
+              mimeType: "image/webp",
+              filesize: null,
+              filename: "seed-placeholder-duniakimia-960x540.webp",
+            },
+            w1280: {
+              url: "/api/media/file/seed-placeholder-duniakimia-1280x720.webp",
+              width: 1280,
+              height: 720,
+              mimeType: "image/webp",
+              filesize: null,
+              filename: "seed-placeholder-duniakimia-1280x720.webp",
+            },
+            w1920: {
+              url: null,
+              width: null,
+              height: null,
+              mimeType: null,
+              filesize: null,
+              filename: null,
+            },
+            w2560: {
+              url: null,
+              width: null,
+              height: null,
+              mimeType: null,
+              filesize: null,
+              filename: null,
+            },
+          },
+        },
+        blockName: null,
+        blockType: "pageHero",
+        heading: {
+          eyebrow: "Our Journey",
+          title: {
+            root: {
+              type: "root",
+              format: "",
+              indent: 0,
+              version: 1,
+              children: [
+                {
+                  type: "paragraph",
+                  format: "",
+                  indent: 0,
+                  version: 1,
+                  children: [
+                    {
+                      mode: "normal",
+                      text: "Growing With Every ",
+                      type: "text",
+                      style: "",
+                      detail: 0,
+                      format: 0,
+                      version: 1,
+                    },
+                    {
+                      mode: "normal",
+                      text: "Milestone",
+                      type: "text",
+                      style: "",
+                      detail: 0,
+                      format: 2,
+                      version: 1,
+                    },
+                  ],
+                  direction: "ltr",
+                  textStyle: "",
+                  textFormat: 0,
+                },
+              ],
+              direction: "ltr",
+            },
+          },
+          description:
+            "From where we started to where we are today, our journey is shaped by the people, partnerships, and milestones that continue to move us forward.",
+          align: "center",
+        },
+      },
+      {
+        id: "000000000000000000000004",
+        variant: "detailed",
+        blockName: null,
+        entries: [
+          {
+            id: "000000000000000000000005",
+            year: "2025",
+            events: [
+              {
+                id: "000000000000000000000006",
+                dateLabel: "30 june 2025",
+                description:
+                  "Change of major shareholder : PT Freeport Indonesia 66.02% and Mitsubishi Materials Corporation 33.98%",
+              },
+              {
+                id: "000000000000000000000007",
+                dateLabel: "30 june 2025",
+                description:
+                  "Continued to develop our capabilities while strengthening relationships across the industries and markets we serve.",
+              },
+            ],
+            title: "Strengthening Our Foundation for the Future",
+            description:
+              "Focused on building a stronger foundation for sustainable growth while responding to changing customer and industry needs.",
+          },
+          {
+            id: "000000000000000000000008",
+            year: "2024",
+            events: [
+              {
+                id: "000000000000000000000009",
+                dateLabel: "30 june 2024",
+                description:
+                  "Continued to develop our capabilities while strengthening relationships across the industries and markets we serve.",
+              },
+              {
+                id: "000000000000000000000010",
+                dateLabel: "30 june 2024",
+                description:
+                  "Change of major shareholder : PT Freeport Indonesia 66.02% and Mitsubishi Materials Corporation 33.98%",
+              },
+            ],
+            title: "Expanding Capabilities and Market Reach",
+            description:
+              "Continued to develop our capabilities while strengthening relationships across the industries and markets we serve.",
+          },
+          {
+            id: "000000000000000000000011",
+            year: "2023",
+            events: [
+              {
+                id: "000000000000000000000012",
+                dateLabel: "30 june 2023",
+                description:
+                  "Change of major shareholder : PT Freeport Indonesia 66.02% and Mitsubishi Materials Corporation 33.98%",
+              },
+              {
+                id: "000000000000000000000013",
+                dateLabel: "30 june 2023",
+                description:
+                  "Continued to develop our capabilities while strengthening relationships across the industries and markets we serve.",
+              },
+              {
+                id: "000000000000000000000014",
+                dateLabel: "30 june 2023",
+                description:
+                  "Change of major shareholder : PT Freeport Indonesia 66.02% and Mitsubishi Materials Corporation 33.98%",
+              },
+            ],
+            title: "Building Stronger Partnerships",
+            description:
+              "Focused on deepening customer relationships and creating greater value through reliable products, services, and industry support.",
+          },
+        ],
+        buttons: [],
+        blockType: "timeline",
+        heading: {
+          eyebrow: null,
+          title: null,
+          description: null,
+          align: "center",
+        },
+        banner: {
+          eyebrow: "WHAT'S NEXT",
+          title: "Building the Next Chapter",
+          description:
+            "Building on decades of experience, we continue to strengthen our capabilities, expand our reach, and create greater value for our customers and the industries we serve.",
+          periodLabel: "2026 - Beyond",
+        },
+      },
+    ],
+    context: {
+      recordType: null,
+      links: {},
+      breadcrumbs: [],
+      redirectTo: null,
+      companies: {},
+      currentCompanyId: null,
+      publicationPage: null,
+      neighbours: null,
+      siblings: [
+        { title: "Overview", path: "/about-us/overview", current: false },
+        { title: "Our Journey", path: "/about-us/our-journey", current: true },
+        {
+          title: "Awards & Certifications",
+          path: "/about-us/awards-and-certifications",
+          current: false,
+        },
+        {
+          title: "Management System",
+          path: "/about-us/management-system",
+          current: false,
+        },
+      ],
+    },
+    tags: ["layout:duniakimia", "route:duniakimia:en:/about-us/our-journey"],
+  },
+  {
+    tenant: "duniakimia",
+    locale: "en",
     path: "/category/company-news/driving-industrial-progress-through-continuous-improvement-story",
     kind: "post",
     doc: {

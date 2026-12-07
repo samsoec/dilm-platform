@@ -27,7 +27,6 @@ import { jobDetailEntries } from "./jobDetail";
 import { postDetailEntries } from "./postDetail";
 import { popupEntries } from "./popups";
 import { shellEntries } from "./shell";
-import { timelineEntries } from "./timeline";
 
 export type GalleryEntry = {
   id: string;
@@ -62,5 +61,4 @@ export const galleryEntries: GalleryEntry[] = [
   ...featureGridEntries,
   ...managementSystemEntries,
   ...jobShowcaseEntries,
-  ...timelineEntries,
 ];

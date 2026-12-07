@@ -281,6 +281,23 @@ for (const tenant of TENANTS) {
     expectNoSeriousAxe(results);
   });
 
+  for (const locale of LOCALES) {
+    test(`${tenant.slug} ${locale} our journey has one main heading and no serious axe violations`, async ({
+      page,
+    }) => {
+      const response = await page.goto(
+        `${origin(tenant.slug)}/${locale}/about-us/our-journey`,
+      );
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("main h1")).toHaveCount(1);
+      await expect(page.locator('main [data-block="timeline"]')).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .exclude("[data-shell-overlay]")
+        .analyze();
+      expectNoSeriousAxe(results);
+    });
+  }
+
   test(`${tenant.slug} serves its own robots.txt that blocks non-production`, async ({
     request,
   }) => {

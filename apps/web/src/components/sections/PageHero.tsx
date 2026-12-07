@@ -31,6 +31,7 @@ export function PageHero({
   return (
     <section
       data-block="pageHero"
+      data-section="hero"
       className={`relative isolate bg-surface-invert px-4xlarge ${loose ? "pb-7xlarge" : "pb-6xlarge"} pt-11xlarge text-text-invert layout:h-[27.25rem] layout:px-none layout:pb-none layout:pt-[11.25rem]`}
     >
       {media !== null && src !== null ? (

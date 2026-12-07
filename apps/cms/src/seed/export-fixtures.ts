@@ -46,6 +46,7 @@ const PAGE_PATHS = [
   "/investor-relations/shareholders",
   "/investor-relations/reports",
   "/investor-relations/contact",
+  "/about-us/our-journey",
 ];
 
 const LISTING_STATES = [{}, { page: 2 }, { q: "DILM" }, { q: "zzz" }];
