@@ -51,6 +51,15 @@ export function mediaSrc(media: MediaDoc): string | null {
   return `/${MEDIA_PREFIX}?${params.toString()}`;
 }
 
+export const DOCUMENT_PREFIX = "ir-documents";
+
+export function documentHref(
+  filename: string,
+  base: string = mediaBaseUrl(),
+): string {
+  return `${base}/${DOCUMENT_PREFIX}/${encodeURIComponent(filename)}`;
+}
+
 export function mediaLoader(
   { src, width }: { src: string; width: number; quality?: number },
   base: string = mediaBaseUrl(),

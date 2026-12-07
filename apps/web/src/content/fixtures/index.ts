@@ -3,6 +3,7 @@ import {
   SITE_MESSAGES_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
   siteEndpointPath,
+  type SiteIrDocuments,
   type SiteLayout,
   type SiteMessages,
   type SitePostListing,
@@ -20,6 +21,7 @@ export type SavedSite = {
   layout: SiteLayout;
   routes: SiteRoute[];
   listings: { request: string; answer: SitePostListing }[];
+  documents: { request: string; answer: SiteIrDocuments }[];
   messages: SiteMessages;
 };
 
@@ -34,17 +36,22 @@ export const savedSites = [
 
 export function savedFixtures(): [string, unknown][] {
   return savedSites.flatMap(
-    ({ layout, routes, listings, messages }): [string, unknown][] => [
+    ({
+      layout,
+      routes,
+      listings,
+      documents,
+      messages,
+    }): [string, unknown][] => [
       [siteEndpointPath(SITE_MESSAGES_ENDPOINT, messages), messages],
       [siteEndpointPath(SITE_LAYOUT_ENDPOINT, layout), layout],
       ...routes.map((route): [string, unknown] => [
         siteEndpointPath(SITE_ROUTE_ENDPOINT, route, { path: route.path }),
         route,
       ]),
-      ...listings.map(({ request, answer }): [string, unknown] => [
-        request,
-        answer,
-      ]),
+      ...[...listings, ...documents].map(
+        ({ request, answer }): [string, unknown] => [request, answer],
+      ),
     ],
   );
 }

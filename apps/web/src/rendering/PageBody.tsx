@@ -1,6 +1,6 @@
 import type { SiteMenuItem, SiteRouteContext } from "@dilm/shared-types";
 
-import { SectionMenu } from "@/components/SectionMenu";
+import { TabbedFrame } from "@/components/TabbedFrame";
 
 import { BlockList } from "./BlockList";
 import { isHeroBlock } from "./headerVariant";
@@ -28,26 +28,9 @@ export function PageBody({
           <BlockList layout={layout.slice(0, heroes)} context={context} />
         </div>
       ) : null}
-      <div
-        data-section="investor-content"
-        className="bg-surface-subtle px-4xlarge py-7xlarge layout:pt-none layout:pb-10xlarge"
-      >
-        <div className="mx-auto flex max-w-[75rem] flex-col gap-6xlarge layout:flex-row layout:items-start layout:gap-10xlarge">
-          <div
-            data-reveal
-            className="min-w-none layout:w-[17.8125rem] layout:pt-11xlarge"
-          >
-            <SectionMenu
-              locale={context.locale}
-              label={tabs.label}
-              items={siblings}
-            />
-          </div>
-          <div className="min-w-none layout:flex-1 layout:pt-11xlarge">
-            <BlockList layout={layout.slice(heroes)} context={context} />
-          </div>
-        </div>
-      </div>
+      <TabbedFrame locale={context.locale} label={tabs.label} items={siblings}>
+        <BlockList layout={layout.slice(heroes)} context={context} />
+      </TabbedFrame>
     </>
   );
 }

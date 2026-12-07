@@ -26,3 +26,10 @@ export const IR_DOCUMENT_TYPES = [
 ] as const;
 
 export type IrDocumentType = (typeof IR_DOCUMENT_TYPES)[number];
+
+export function irDocumentsParams(
+  chosen: readonly IrDocumentType[] | null | undefined,
+): { types: string } {
+  const types = chosen?.length ? chosen : IR_DOCUMENT_TYPES;
+  return { types: [...types].sort().join(",") };
+}

@@ -14,18 +14,22 @@ export function CardLink({
   href,
   locale,
   lifted = false,
+  file = false,
   className,
   children,
 }: {
   href: string;
   locale: Locale;
   lifted?: boolean;
+  file?: boolean;
   className: string;
   children: ReactNode;
 }) {
   return (
     <a
-      href={siteHref(locale, href)}
+      href={file ? href : siteHref(locale, href)}
+      target={file ? "_blank" : undefined}
+      rel={file ? "noopener" : undefined}
       data-lifted={lifted ? "" : undefined}
       className={`group relative block w-full rounded-xxxlarge ${FOCUS_RING} ${className}`}
     >
