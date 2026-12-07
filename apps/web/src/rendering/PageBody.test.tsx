@@ -8,14 +8,16 @@ import type { RenderContext } from "./types";
 
 const [english] = savedSites;
 
-function renderRoute(path: string) {
-  const route = english!.routes.find((candidate) => candidate.path === path)!;
+function savedRoute(path: string) {
+  return english!.routes.find((candidate) => candidate.path === path)!;
+}
+
+function renderRoute(route: ReturnType<typeof savedRoute>) {
   const context = {
     tenant: route.tenant,
     locale: route.locale,
     path: route.path,
     kind: route.kind,
-    breadcrumbs: route.context.breadcrumbs,
     draft: false,
   } as unknown as RenderContext;
   return render(
@@ -23,6 +25,7 @@ function renderRoute(path: string) {
       layout={route.layout.filter((block) => block.blockType === "pageHero")}
       context={context}
       siblings={route.context.siblings}
+      tabs={route.context.tabs}
     />,
   );
 }
@@ -31,7 +34,8 @@ describe("PageBody", () => {
   afterEach(cleanup);
 
   it("lists the Investor tabs in CMS order and marks the current one", () => {
-    renderRoute("/investor-relations/dividend");
+    renderRoute(savedRoute("/investor-relations/dividend"));
+    expect(screen.getByRole("navigation", { name: "Investor" })).toBeTruthy();
     const links = within(screen.getByRole("navigation")).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual([
       "Investor Information",
@@ -54,8 +58,32 @@ describe("PageBody", () => {
     );
   });
 
-  it("shows no tab menu outside the Investor section", () => {
-    renderRoute("/career");
+  it("keeps the menu when the section has a translated address", () => {
+    const route = savedRoute("/investor-relations/dividend");
+    const translated = (path: string) =>
+      path.replace("/investor-relations/", "/hubungan-investor/");
+    renderRoute({
+      ...route,
+      path: translated(route.path),
+      context: {
+        ...route.context,
+        siblings: route.context.siblings.map((item) => ({
+          ...item,
+          path: translated(item.path),
+        })),
+      },
+    });
+    expect(
+      within(screen.getByRole("navigation"))
+        .getByRole("link", { name: "Dividend" })
+        .getAttribute("href"),
+    ).toBe("/en/hubungan-investor/dividend");
+  });
+
+  it("shows no tab menu when the parent does not ask for tabs", () => {
+    const route = savedRoute("/investor-relations/dividend");
+    expect(route.context.siblings.length).toBeGreaterThan(1);
+    renderRoute({ ...route, context: { ...route.context, tabs: null } });
     expect(screen.queryByRole("navigation")).toBeNull();
   });
 });

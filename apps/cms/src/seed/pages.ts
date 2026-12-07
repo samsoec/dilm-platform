@@ -312,6 +312,17 @@ async function completeContainer(
   }
 }
 
+async function showChildTabs(payload: Payload, container: Doc): Promise<void> {
+  if (container.childTabs !== undefined && container.childTabs !== null) return;
+  await payload.update({
+    collection: "pages",
+    id: container.id,
+    depth: 0,
+    draft: false,
+    data: { childTabs: true, _status: "published" } as never,
+  });
+}
+
 function hasForward(page: Doc): boolean {
   const redirect = page.redirectTo as { reference?: unknown } | undefined;
   return Boolean(redirect?.reference);
@@ -612,6 +623,7 @@ async function ensureTenantPages(
     (await findPage(payload, "pages", "/investor-relations", tenant)) ??
     investor;
   await completeContainer(payload, "pages", settled, tabDocs[0]);
+  await showChildTabs(payload, settled);
   const career = await make("/career", {
     slug: "career",
     title: "Career",

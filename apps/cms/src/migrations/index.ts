@@ -62,6 +62,7 @@ import * as migration_20261206_132528_investor_contact_block from './20261206_13
 import * as migration_20261206_140617_ir_tabs_as_pages from './20261206_140617_ir_tabs_as_pages';
 import * as migration_20261206_143014_investor_menu_order from './20261206_143014_investor_menu_order';
 import * as migration_20261206_153602_ir_documents_layout from './20261206_153602_ir_documents_layout';
+import * as migration_20261207_163357_ir_child_tabs from './20261207_163357_ir_child_tabs';
 
 export const migrations = [
   {
@@ -382,6 +383,11 @@ export const migrations = [
   {
     up: migration_20261206_153602_ir_documents_layout.up,
     down: migration_20261206_153602_ir_documents_layout.down,
-    name: '20261206_153602_ir_documents_layout'
+    name: '20261206_153602_ir_documents_layout',
+  },
+  {
+    up: migration_20261207_163357_ir_child_tabs.up,
+    down: migration_20261207_163357_ir_child_tabs.down,
+    name: '20261207_163357_ir_child_tabs'
   },
 ];

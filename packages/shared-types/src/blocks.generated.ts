@@ -215,6 +215,10 @@ export interface Page {
    * Where this page sits among the pages under the same parent in a section menu. Lower numbers come first; pages without a number come last.
    */
   menuOrder?: number | null;
+  /**
+   * Every page under this one shows a tab menu of those pages, in menu order.
+   */
+  childTabs?: boolean | null;
   redirectTo?: {
     type: "reference" | "internal" | "external";
     newTab?: boolean | null;
@@ -530,6 +534,10 @@ export interface SharedPage {
    * Where this page sits among the pages under the same parent in a section menu. Lower numbers come first; pages without a number come last.
    */
   menuOrder?: number | null;
+  /**
+   * Every page under this one shows a tab menu of those pages, in menu order.
+   */
+  childTabs?: boolean | null;
   redirectTo?: {
     type: "reference" | "internal" | "external";
     newTab?: boolean | null;

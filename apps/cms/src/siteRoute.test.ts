@@ -400,6 +400,30 @@ describe("readSiteRoute sibling menu", () => {
     ]);
   });
 
+  it("names the tab menu after a parent that shows child tabs", async () => {
+    const parent = {
+      id: 90,
+      title: "Hubungan Investor",
+      childTabs: true,
+      tenant: liku,
+      _status: "published",
+    };
+    const read = async (childTabs: boolean) => {
+      const { payload } = world({
+        routes: [route("pages", tabs[2], "/hubungan-investor/three", liku)],
+        pages: [...tabs, { ...parent, childTabs }],
+      });
+      const result = await readSiteRoute(
+        payload,
+        scope,
+        "/hubungan-investor/three",
+      );
+      return result?.context.tabs;
+    };
+    expect(await read(true)).toEqual({ label: "Hubungan Investor" });
+    expect(await read(false)).toBeNull();
+  });
+
   it("is empty for a page without a parent", async () => {
     const { payload } = setup();
     const result = await readSiteRoute(payload, scope, "/");

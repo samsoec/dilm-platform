@@ -1,4 +1,4 @@
-import type { SiteMenuItem } from "@dilm/shared-types";
+import type { SiteMenuItem, SiteRouteContext } from "@dilm/shared-types";
 
 import { SectionMenu } from "@/components/SectionMenu";
 
@@ -6,18 +6,18 @@ import { BlockList } from "./BlockList";
 import { isHeroBlock } from "./headerVariant";
 import type { Block, RenderContext } from "./types";
 
-const TABBED_SECTION = "/investor-relations/";
-
 export function PageBody({
   layout,
   context,
   siblings = [],
+  tabs,
 }: {
   layout: Block[];
   context: RenderContext;
   siblings?: SiteMenuItem[];
+  tabs?: SiteRouteContext["tabs"];
 }) {
-  if (!context.path.startsWith(TABBED_SECTION) || siblings.length === 0) {
+  if (!tabs || siblings.length === 0) {
     return <BlockList layout={layout} context={context} />;
   }
   const heroes = layout[0] && isHeroBlock(layout[0]) ? 1 : 0;
@@ -39,7 +39,7 @@ export function PageBody({
           >
             <SectionMenu
               locale={context.locale}
-              label={context.breadcrumbs.at(-2)?.label}
+              label={tabs.label}
               items={siblings}
             />
           </div>

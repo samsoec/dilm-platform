@@ -4688,6 +4688,7 @@ export const routes = [
       parent: null,
       slug: "investor-relations",
       menuOrder: null,
+      childTabs: true,
       redirectTo: {
         type: "reference",
         newTab: false,
@@ -4738,6 +4739,7 @@ export const routes = [
       publicationPage: null,
       neighbours: null,
       siblings: [],
+      tabs: null,
     },
     tags: ["layout:duniakimia", "route:duniakimia:en:/investor-relations"],
   },
@@ -4758,6 +4760,7 @@ export const routes = [
       parent: null,
       slug: "investor-information",
       menuOrder: 1,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -4995,6 +4998,7 @@ export const routes = [
           current: false,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",
@@ -5018,6 +5022,7 @@ export const routes = [
       parent: null,
       slug: "financial-highlights",
       menuOrder: 2,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -5210,6 +5215,7 @@ export const routes = [
           current: false,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",
@@ -5233,6 +5239,7 @@ export const routes = [
       parent: null,
       slug: "dividend",
       menuOrder: 3,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -5425,6 +5432,7 @@ export const routes = [
           current: false,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",
@@ -5448,6 +5456,7 @@ export const routes = [
       parent: null,
       slug: "bonds",
       menuOrder: 4,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -5635,6 +5644,7 @@ export const routes = [
           current: false,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",
@@ -5658,6 +5668,7 @@ export const routes = [
       parent: null,
       slug: "stocks",
       menuOrder: 5,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -5845,6 +5856,7 @@ export const routes = [
           current: false,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",
@@ -5868,6 +5880,7 @@ export const routes = [
       parent: null,
       slug: "shareholders",
       menuOrder: 6,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -6060,6 +6073,7 @@ export const routes = [
           current: false,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",
@@ -6083,6 +6097,7 @@ export const routes = [
       parent: null,
       slug: "reports",
       menuOrder: 7,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -6325,6 +6340,7 @@ export const routes = [
           current: false,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",
@@ -6348,6 +6364,7 @@ export const routes = [
       parent: null,
       slug: "contact",
       menuOrder: 8,
+      childTabs: null,
       redirectTo: {
         type: "internal",
         newTab: false,
@@ -6587,6 +6604,7 @@ export const routes = [
           current: true,
         },
       ],
+      tabs: { label: "Investor" },
     },
     tags: [
       "layout:duniakimia",

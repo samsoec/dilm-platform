@@ -577,6 +577,38 @@ async function siblingMenu(
   );
 }
 
+async function sectionTabs(
+  { payload, scope }: Reading,
+  collection: RoutableCollection,
+  doc: Data,
+): Promise<SiteRouteContext["tabs"]> {
+  if (collection !== "pages" && collection !== "shared-pages") return null;
+  const parent = idOf(doc.parent as Ref);
+  if (!parent) return null;
+  const {
+    docs: [found],
+  } = await payload.find({
+    collection,
+    where: {
+      and: [
+        { id: { equals: parent } },
+        { _status: { equals: "published" } },
+        ...(collection === "pages" ? [ownTenant(scope)] : []),
+      ],
+    },
+    select: { title: true, childTabs: true },
+    locale: scope.locale,
+    fallbackLocale: "en",
+    trash: false,
+    depth: 0,
+    limit: 1,
+    pagination: false,
+    overrideAccess: true,
+  });
+  const section = found as unknown as Data | undefined;
+  return section?.childTabs ? { label: String(section.title ?? "") } : null;
+}
+
 function showsAllTab(layout: unknown[]): boolean {
   return layout.some(
     (row) => isData(row) && row.blockType === "publicationHero",
@@ -704,12 +736,13 @@ export async function readSiteRoute(
     filled,
   );
   const isPost = collection === "posts";
-  const [publication, neighbours, siblings] = await Promise.all([
+  const [publication, neighbours, siblings, tabs] = await Promise.all([
     isPost || showsAllTab(shown)
       ? readSitePublicationPage(payload, scope)
       : null,
     isPost ? neighbourPosts(cards, doc as NeighbourPost) : null,
     redirects ? [] : siblingMenu(reading, collection, doc, path),
+    redirects ? null : sectionTabs(reading, collection, doc),
   ]);
 
   const breadcrumbs =
@@ -747,6 +780,7 @@ export async function readSiteRoute(
         : null,
       neighbours,
       siblings,
+      tabs,
       ...(alternates ? { alternates } : {}),
     },
     tags: [layoutTag(scope.tenant), routeTag(owner, scope.locale, path)],

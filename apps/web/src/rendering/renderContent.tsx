@@ -71,6 +71,7 @@ export async function renderContent(
       <PageBody
         layout={layout}
         siblings={context.siblings}
+        tabs={context.tabs}
         context={{
           tenant,
           locale,
