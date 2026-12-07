@@ -849,12 +849,23 @@ const MILESTONE_B =
 export function journeyLayout(ctx: SeedContext): PageBlock[] {
   const dku = ctx.tenant === "duniakimia";
   return [
-    hero(
-      ctx,
-      "Our Journey",
-      "Growing With Every Milestone",
-      "From where we started to where we are today, our journey is shaped by the people, partnerships, and milestones that continue to move us forward.",
-    ),
+    {
+      blockType: "pageHero",
+      backgroundImage: ctx.image,
+      heading: {
+        ...head(
+          "Our Journey",
+          undefined,
+          "From where we started to where we are today, our journey is shaped by the people, partnerships, and milestones that continue to move us forward.",
+        ),
+        title: lexical([
+          paragraph([
+            text("Growing With Every "),
+            { ...text("Milestone"), format: 2 },
+          ]),
+        ]),
+      },
+    },
     {
       blockType: "timeline",
       variant: "detailed",

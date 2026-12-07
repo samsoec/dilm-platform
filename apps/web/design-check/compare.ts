@@ -322,7 +322,7 @@ function propertyFindings(
   return findings;
 }
 
-function expectedOpacity(rows: View["rows"], index: number): number {
+export function expectedOpacity(rows: View["rows"], index: number): number {
   const row = rows[index]!;
   return rows.slice(0, index).reduce((product, parent) => {
     const wraps =
