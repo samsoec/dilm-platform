@@ -145,6 +145,7 @@ export function Timeline({ block }: { block: TimelineBlock }) {
   return (
     <section
       data-block="timeline"
+      data-section="our-journey-timeline"
       className="bg-surface-page px-4xlarge py-7xlarge layout:px-none layout:py-10xlarge"
     >
       <div className="mx-auto max-w-[75rem]">
