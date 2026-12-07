@@ -8,7 +8,12 @@ import { galleryPages } from "../src/gallery/pages";
 import { UI_GALLERY_PATH } from "../src/gallery/enabled";
 
 import { layoutProblems, snapshot } from "./browser";
-import { compareView, shadowVariable, tokenVariable } from "./compare";
+import {
+  compareView,
+  expectedOpacity,
+  shadowVariable,
+  tokenVariable,
+} from "./compare";
 import {
   baselineRegion,
   crop,
@@ -211,8 +216,8 @@ export async function pixelCheck(
     0,
     0,
   );
-  const masks = view.rows.flatMap((row): Box[] =>
-    row.type === "T" && row.box
+  const masks = view.rows.flatMap((row, index): Box[] =>
+    row.type === "T" && row.box && expectedOpacity(view.rows, index) > 0
       ? [
           [
             row.box[0] + region.margin,

@@ -114,6 +114,22 @@ describe("compareView", () => {
     ).toEqual(['radius 0 C "root"', 'text 2 T "label"']);
   });
 
+  it("does not look for a layer that is invisible in Figma", () => {
+    const hidden: View = {
+      ...view,
+      rows: view.rows.map((row) =>
+        row.name === "wrap" ? { ...row, opacity: 0 } : row,
+      ),
+    };
+    const checks = compareView("t", hidden, [root], spec, resolved);
+    expect(checks.filter((check) => check.status === "fail")).toEqual([]);
+    expect(
+      checks
+        .filter((check) => check.status === "not-checkable")
+        .map((check) => check.row),
+    ).toEqual(['1 F "wrap"', '2 T "label"']);
+  });
+
   it("names tokens as theme variables", () => {
     expect(tokenVariable("border/action|1")).toBe("--color-border-action");
   });

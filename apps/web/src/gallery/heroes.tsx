@@ -30,6 +30,46 @@ function heroOf(
   };
 }
 
+const journeyHero: PageHeroBlock = {
+  blockType: "pageHero",
+  backgroundImage: {
+    alt: "",
+    filename: HERO_IMAGE_FILES["our-journey"],
+    width: 1920,
+    height: 438,
+  } as unknown as PageHeroBlock["backgroundImage"],
+  heading: {
+    eyebrow: "Our Journey",
+    title: {
+      root: {
+        type: "root",
+        format: "",
+        indent: 0,
+        version: 1,
+        direction: "ltr",
+        children: [
+          {
+            type: "paragraph",
+            version: 1,
+            children: [
+              {
+                type: "text",
+                version: 1,
+                format: 0,
+                text: "Growing With Every ",
+              },
+              { type: "text", version: 1, format: 2, text: "Milestone" },
+            ],
+          },
+        ],
+      },
+    },
+    description:
+      "From where we started to where we are today, our journey is shaped by the people, partnerships, and milestones that continue to move us forward.",
+    align: "center",
+  },
+};
+
 function WithHeader({
   block,
   loose = false,
@@ -111,6 +151,11 @@ export const heroEntries: GalleryEntry[] = [
     render: () => (
       <WithHeader block={heroOf("/career", HERO_IMAGE_FILES.career)} />
     ),
+  },
+  {
+    id: "about-us-journey/journey/hero",
+    frame: "full",
+    render: () => <WithHeader loose block={journeyHero} />,
   },
   {
     id: "publication/list/hero",

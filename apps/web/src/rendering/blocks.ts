@@ -15,6 +15,7 @@ import { PublicationHeroSection } from "./PublicationHeroSection";
 import { RecordHeroSection } from "./RecordHeroSection";
 import { RichTextSection } from "./RichTextSection";
 import { StubBlock } from "./StubBlock";
+import { TimelineSection } from "./TimelineSection";
 import type { Block, BlockProps } from "./types";
 
 export const blockComponents = {
@@ -23,7 +24,7 @@ export const blockComponents = {
   mediaText: StubBlock,
   featureGrid: FeatureGridSection,
   visionMission: StubBlock,
-  timeline: StubBlock,
+  timeline: TimelineSection,
   certifications: StubBlock,
   certificateGallery: StubBlock,
   awards: StubBlock,

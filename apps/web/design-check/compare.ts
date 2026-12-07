@@ -322,7 +322,7 @@ function propertyFindings(
   return findings;
 }
 
-function expectedOpacity(rows: View["rows"], index: number): number {
+export function expectedOpacity(rows: View["rows"], index: number): number {
   const row = rows[index]!;
   return rows.slice(0, index).reduce((product, parent) => {
     const wraps =
@@ -371,6 +371,17 @@ export function compareView(
       return;
     }
     const placed = row as Row;
+    const opacity = expectedOpacity(view.rows, index);
+    if (opacity === 0) {
+      checks.push({
+        ...base,
+        row: name,
+        check: "box",
+        status: "not-checkable",
+        note: "the layer is invisible in Figma",
+      });
+      return;
+    }
     const named = elements.filter((element) => element.figma === row.name);
     const pool = named.length > 0 ? named : elements;
     let candidates = pool.filter((element) =>
@@ -384,7 +395,6 @@ export function compareView(
       unmatched.push(index);
       return;
     }
-    const opacity = expectedOpacity(view.rows, index);
     const ranked = candidates
       .map((element) => {
         const findings = propertyFindings(

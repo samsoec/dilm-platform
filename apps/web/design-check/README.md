@@ -69,6 +69,10 @@ Text and controls that reach past an ancestor with `overflow: hidden` or `clip`
 are reported as overflow. Content inside an `auto` or `scroll` container is not,
 nor is content a 1 px visually hidden or collapsed box holds back.
 
+A row with opacity 0, and every row inside it, is not looked for: Figma keeps
+such layers to hold space and they paint nothing. They are reported as not
+checkable.
+
 A layout-only row (no paint, radius or effect) needs no element of its own when
 the rows inside it add up to its box. Strokes may be a border, an outline, an
 inset ring or an SVG stroke. A capture with see-through corners is laid over the
