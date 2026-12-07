@@ -55,6 +55,16 @@ export const en = {
       internship: "Internship",
     },
   },
+  documents: {
+    types: {
+      "public-disclosure": "Investor",
+      "annual-report": "Annual report",
+      "quarterly-report": "Quarterly report",
+      "audited-financial": "Audited financial",
+      news: "News",
+      "sustainability-report": "Sustainability report",
+    },
+  },
   errors: {
     genericTitle: "Something went wrong",
     retry: "Try again",

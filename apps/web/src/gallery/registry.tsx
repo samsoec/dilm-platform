@@ -22,6 +22,7 @@ import { listingEntries } from "./listing";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
 import { notFoundEntries } from "./notFound";
+import { investorEntries } from "./investor";
 import { jobDetailEntries } from "./jobDetail";
 import { postDetailEntries } from "./postDetail";
 import { popupEntries } from "./popups";
@@ -59,4 +60,5 @@ export const galleryEntries: GalleryEntry[] = [
   ...jobDetailEntries,
   ...featureGridEntries,
   ...jobShowcaseEntries,
+  ...investorEntries,
 ];

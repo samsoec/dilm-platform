@@ -5,12 +5,15 @@ import { fileURLToPath } from "node:url";
 import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getRuntimeConfig } from "@dilm/runtime-config";
 import {
+  SITE_IR_DOCUMENTS_ENDPOINT,
   SITE_LOCALES,
   SITE_POSTS_ENDPOINT,
   SITE_ROUTE_ENDPOINT,
+  irDocumentsParams,
   postListingParams,
   siteEndpointPath,
   TENANT_SLUGS,
+  type IrDocumentsBlock,
   type PostListingBlock,
   type SiteRoute,
   type SiteScope,
@@ -21,6 +24,7 @@ import config from "../payload.config";
 import { siteOk } from "../siteApi";
 import { readSiteLayout } from "../siteLayout";
 import { readSiteMessages } from "../siteNotFound";
+import { handleSiteIrDocuments } from "../siteIrDocuments";
 import { handleSitePosts } from "../sitePosts";
 import { handleSiteRoute } from "../siteRouteRequest";
 import { PUBLIC_BUCKET_PREFIXES, publicBucketStorage } from "../storage";
@@ -125,12 +129,39 @@ async function listingAnswers(scope: SiteScope, routes: SiteRoute[]) {
   return listings;
 }
 
+async function documentAnswers(scope: SiteScope, routes: SiteRoute[]) {
+  const blocks = routes
+    .flatMap((route) => route.layout)
+    .filter((block) => block.blockType === "irDocuments") as IrDocumentsBlock[];
+  const requests = new Set(
+    blocks
+      .filter((block) => block.layout === "list")
+      .map((block) =>
+        siteEndpointPath(
+          SITE_IR_DOCUMENTS_ENDPOINT,
+          scope,
+          irDocumentsParams(block.documentTypes),
+        ),
+      ),
+  );
+  const documents: { request: string; answer: unknown }[] = [];
+  for (const request of requests) {
+    const response = await handleSiteIrDocuments(
+      new Request(new URL(request, "http://cms.invalid")),
+      async () => payload,
+    );
+    documents.push({ request, answer: await answer(response, request) });
+  }
+  return documents;
+}
+
 const exported = new Map<
   string,
   {
     layout: unknown;
     routes: unknown[];
     listings: unknown[];
+    documents: unknown[];
     messages: unknown;
   }
 >();
@@ -162,6 +193,9 @@ for (const tenant of TENANT_SLUGS) {
       layout: normaliseFixture(layout),
       routes: routes.map((route) => normaliseFixture(route)),
       listings: listings.map((listing) => normaliseFixture(listing)),
+      documents: (await documentAnswers(scope, routes as SiteRoute[])).map(
+        (entry) => normaliseFixture(entry),
+      ),
       messages: normaliseFixture(
         await answer(
           siteOk(await readSiteMessages(payload, scope)),
@@ -180,6 +214,7 @@ for (const [name, fixtures] of exported) {
       fixtures.layout,
       fixtures.routes,
       fixtures.listings,
+      fixtures.documents,
       fixtures.messages,
     ),
   );
