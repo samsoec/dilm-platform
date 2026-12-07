@@ -858,28 +858,24 @@ export function journeyLayout(ctx: SeedContext): PageBlock[] {
     {
       blockType: "timeline",
       variant: "detailed",
-      heading: head(
-        "WHAT'S NEXT",
-        "Building the Next Chapter",
-        "Building on decades of experience, we continue to strengthen our capabilities, expand our reach, and create greater value for our customers and the industries we serve.",
-      ),
+      banner: {
+        eyebrow: "WHAT'S NEXT",
+        title: "Building the Next Chapter",
+        description:
+          "Building on decades of experience, we continue to strengthen our capabilities, expand our reach, and create greater value for our customers and the industries we serve.",
+        periodLabel: dku ? "2026 - Beyond" : undefined,
+      },
       entries: !dku
         ? neutralEntries(TENANT_NAMES[ctx.tenant!])
         : [
             {
-              year: "2026 - Beyond",
+              year: "2025",
+              title: "Strengthening Our Foundation for the Future",
+              description:
+                "Focused on building a stronger foundation for sustainable growth while responding to changing customer and industry needs.",
               events: [
                 { dateLabel: "30 june 2025", description: MILESTONE_A },
                 { dateLabel: "30 june 2025", description: MILESTONE_B },
-              ],
-            },
-            {
-              year: "2025",
-              title: "Expanding Capabilities and Market Reach",
-              description: MILESTONE_B,
-              events: [
-                { dateLabel: "30 june 2025", description: MILESTONE_A },
-                { dateLabel: "30 june 2024", description: MILESTONE_B },
               ],
             },
             {
@@ -887,8 +883,8 @@ export function journeyLayout(ctx: SeedContext): PageBlock[] {
               title: "Expanding Capabilities and Market Reach",
               description: MILESTONE_B,
               events: [
-                { dateLabel: "30 june 2023", description: MILESTONE_A },
-                { dateLabel: "30 june 2023", description: MILESTONE_B },
+                { dateLabel: "30 june 2024", description: MILESTONE_B },
+                { dateLabel: "30 june 2024", description: MILESTONE_A },
               ],
             },
             {
@@ -896,6 +892,11 @@ export function journeyLayout(ctx: SeedContext): PageBlock[] {
               title: "Building Stronger Partnerships",
               description:
                 "Focused on deepening customer relationships and creating greater value through reliable products, services, and industry support.",
+              events: [
+                { dateLabel: "30 june 2023", description: MILESTONE_A },
+                { dateLabel: "30 june 2023", description: MILESTONE_B },
+                { dateLabel: "30 june 2023", description: MILESTONE_A },
+              ],
             },
           ],
     },
