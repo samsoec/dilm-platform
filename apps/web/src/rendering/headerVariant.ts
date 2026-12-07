@@ -8,11 +8,15 @@ const HERO_BLOCKS: readonly string[] = [
   "heroCarousel",
 ];
 
+export function isHeroBlock(block: { blockType: string }): boolean {
+  return HERO_BLOCKS.includes(block.blockType);
+}
+
 export function headerVariantFor(layout: readonly Block[]): HeaderVariant {
   const first = layout[0] as
     { blockType: string; appearance?: { background?: string } } | undefined;
   if (!first) return "white";
-  if (HERO_BLOCKS.includes(first.blockType)) return "transparent";
+  if (isHeroBlock(first)) return "transparent";
   const background = first.appearance?.background;
   return background === "dark" || background === "image"
     ? "transparent"

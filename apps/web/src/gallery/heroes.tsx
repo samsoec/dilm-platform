@@ -158,6 +158,18 @@ export const heroEntries: GalleryEntry[] = [
     render: () => <WithHeader loose block={journeyHero} />,
   },
   {
+    id: "investor/investor-information/hero",
+    frame: "full",
+    render: () => (
+      <WithHeader
+        block={heroOf(
+          "/investor-relations/investor-information",
+          HERO_IMAGE_FILES.investor,
+        )}
+      />
+    ),
+  },
+  {
     id: "publication/list/hero",
     frame: "full",
     render: () => <PublicationWithHeader />,

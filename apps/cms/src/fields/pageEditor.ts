@@ -191,6 +191,15 @@ export function editorFields(
                 "Where this page sits among the pages under the same parent in a section menu. Lower numbers come first; pages without a number come last.",
             },
           },
+          {
+            name: "childTabs",
+            label: "Show child pages as tabs",
+            type: "checkbox",
+            admin: {
+              description:
+                "Every page under this one shows a tab menu of those pages, in menu order.",
+            },
+          },
           ui("forwardNote", EDITOR_COMPONENTS.forwardNote),
           {
             ...link({

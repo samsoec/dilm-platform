@@ -228,6 +228,7 @@ export type SiteRouteContext = {
   publicationPage: Required<SiteCrumb> | null;
   neighbours: SitePostNeighbours | null;
   siblings: SiteMenuItem[];
+  tabs: { label: string } | null;
   alternates?: Partial<Record<SiteLocale, string>>;
 };
 

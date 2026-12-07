@@ -36,6 +36,7 @@ type Doc = {
   slug: string;
   path?: string;
   menuOrder?: number | null;
+  childTabs?: boolean | null;
   name?: string;
   filename?: string;
   parent?: number;
@@ -602,6 +603,9 @@ describe.skipIf(!database)(
         tenant: { equals: tenantId.indoacid },
         path: { like: "/investor-relations/" },
       });
+      expect((await page("indoacid", "/investor-relations")).childTabs).toBe(
+        true,
+      );
       const ordered = tabs
         .sort((a, b) => Number(a.menuOrder) - Number(b.menuOrder))
         .map(({ path }) => path!.replace("/investor-relations/", ""));
@@ -657,6 +661,7 @@ describe.skipIf(!database)(
               key === "id" ? undefined : value,
             ),
           ),
+          childTabs: null,
           forwards: false,
           redirectTo: { type: "reference", newTab: false, reference: null },
           _status: "published",
@@ -675,6 +680,7 @@ describe.skipIf(!database)(
 
       const after = await page("duniakimia", "/investor-relations");
       expect(after.layout).toEqual([]);
+      expect(after.childTabs).toBe(true);
       expect(after.redirectTo.reference).toEqual({
         relationTo: "pages",
         value: (
