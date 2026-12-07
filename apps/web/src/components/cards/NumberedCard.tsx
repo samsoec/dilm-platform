@@ -26,7 +26,7 @@ export function NumberedCard({
     <CardSurface tone={tone}>
       {number === undefined ? null : (
         <span
-          className={`text-heading-3 text-text-disabled ${WHOLE_PIXEL_WIDTH} ${WHOLE_PIXEL_HEIGHT}`}
+          className={`text-heading-3 text-text-subtle ${WHOLE_PIXEL_WIDTH} ${WHOLE_PIXEL_HEIGHT}`}
         >
           {String(number).padStart(2, "0")}
         </span>

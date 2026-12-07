@@ -12,7 +12,6 @@ import {
   LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
   MANAGEMENT_SYSTEM_ICONS,
-  MANAGEMENT_SYSTEM_PHOTO_FILES,
   OTHER_CONTACT_LOGO_FILES,
   OTHER_OPPORTUNITIES_PHOTO_FILE,
   POST_BODY_PHOTO_REGIONS,
@@ -65,9 +64,6 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
     OTHER_OPPORTUNITIES_PHOTO_FILE,
     (file) => file,
   );
-  for (const file of Object.values(MANAGEMENT_SYSTEM_PHOTO_FILES)) {
-    write(`images/${file}`, file, (buffer) => buffer);
-  }
   for (const icon of MANAGEMENT_SYSTEM_ICONS) {
     write(`icons/${icon}.svg`, `seed-duniakimia-icon-${icon}.svg`, (file) =>
       Buffer.from(

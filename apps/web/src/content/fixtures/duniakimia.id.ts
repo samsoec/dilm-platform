@@ -2289,7 +2289,7 @@ export const routes = [
         appearance: {
           background: "muted",
           backgroundImage: null,
-          anchorId: null,
+          anchorId: "management-system-approach",
         },
       },
       {
@@ -2529,7 +2529,7 @@ export const routes = [
         appearance: {
           background: "default",
           backgroundImage: null,
-          anchorId: null,
+          anchorId: "management-system-commitment",
         },
       },
       {
@@ -2631,7 +2631,7 @@ export const routes = [
         appearance: {
           background: "default",
           backgroundImage: null,
-          anchorId: null,
+          anchorId: "management-system-principles",
         },
       },
       {
@@ -2861,7 +2861,7 @@ export const routes = [
               },
             },
           },
-          anchorId: null,
+          anchorId: "management-system-continuous-improvement",
         },
       },
     ],

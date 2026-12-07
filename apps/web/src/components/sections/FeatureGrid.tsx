@@ -185,6 +185,10 @@ function Cards({ block, tone }: { block: FeatureGridBlock; tone: CardTone }) {
   return (
     <div
       data-reveal
+      role="group"
+      aria-label={block.heading.eyebrow || undefined}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
       className="-mr-4xlarge overflow-x-auto overscroll-x-contain [scrollbar-width:none] layout:mr-none layout:overflow-visible [&::-webkit-scrollbar]:hidden"
     >
       <ul
@@ -325,8 +329,8 @@ export function FeatureGrid({
   const surface = onImage
     ? "relative isolate overflow-hidden bg-deep-blue-500"
     : background === "muted"
-      ? "bg-surface-subtle"
-      : "bg-surface-page";
+      ? "relative bg-surface-subtle"
+      : "relative bg-surface-page";
   const gap =
     layout === "letters"
       ? "gap-7xlarge"
@@ -337,6 +341,7 @@ export function FeatureGrid({
     <section
       id={anchorId || undefined}
       data-block="featureGrid"
+      data-section={anchorId || undefined}
       className={`px-4xlarge ${layout === "list" ? "py-6xlarge" : "py-7xlarge"} layout:px-none layout:py-10xlarge ${surface}`}
     >
       {backdrop && backdropSrc ? (

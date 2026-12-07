@@ -298,6 +298,29 @@ for (const tenant of TENANTS) {
     });
   }
 
+  for (const locale of LOCALES) {
+    for (const width of [390, 1512]) {
+      test(`${tenant.slug} ${locale} management system at ${width} has one main heading and no serious axe violations`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const response = await page.goto(
+          `${origin(tenant.slug)}/${locale}/about-us/management-system`,
+        );
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("main h1")).toHaveCount(1);
+        await expect(
+          page.locator('main [data-block="featureGrid"]'),
+        ).toHaveCount(4);
+        const results = await new AxeBuilder({ page })
+          .exclude("[data-shell-overlay]")
+          .analyze();
+        expectNoSeriousAxe(results);
+      });
+    }
+  }
+
   test(`${tenant.slug} serves its own robots.txt that blocks non-production`, async ({
     request,
   }) => {

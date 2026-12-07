@@ -11,4 +11,8 @@ export const galleryPages: Record<string, GalleryPage> = {
     tenant: "duniakimia",
     path: "/en/about-us/our-journey",
   },
+  "about-us-management/management": {
+    tenant: "duniakimia",
+    path: "/en/about-us/management-system",
+  },
 };
