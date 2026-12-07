@@ -78,6 +78,16 @@ export function IrDocumentGrid({
       : 1;
   const typeParam = (id: string) => (id === tabs[0]?.id ? "" : id);
 
+  useEffect(() => {
+    const row = top.current?.querySelector('[role="tablist"]');
+    const tab = row?.querySelector('[aria-selected="true"]');
+    if (!row || !tab) return;
+    const outer = row.getBoundingClientRect();
+    const inner = tab.getBoundingClientRect();
+    if (inner.left >= outer.left && inner.right <= outer.right) return;
+    row.scrollLeft += inner.left - outer.left - (outer.width - inner.width) / 2;
+  }, [active?.id]);
+
   function show(type: string, next: number) {
     window.history.replaceState(
       null,

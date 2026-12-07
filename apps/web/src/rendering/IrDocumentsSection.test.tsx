@@ -158,6 +158,41 @@ describe("investor documents grid", () => {
     expect(getIrDocuments).toHaveBeenCalledTimes(1);
   });
 
+  const overlay = (card: HTMLElement) =>
+    card.querySelector("h3")!.parentElement!.parentElement!;
+
+  it("keeps the title of a card without a cover visible", async () => {
+    const saved = await getIrDocuments(
+      { tenant: "duniakimia", locale: "en", types: grid.documentTypes },
+      { transport: fixtureTransport(defaultFixtures()) },
+    );
+    const [first, second] = saved.items.filter(
+      (item) => item.documentType === "annual-report",
+    );
+    vi.mocked(getIrDocuments).mockResolvedValueOnce({
+      ...saved,
+      items: [
+        { ...first!, coverImage: null },
+        {
+          ...second!,
+          coverImage: {
+            id: 1,
+            mimeType: "image/png",
+            alt: "",
+            filename: "cover.png",
+            url: null,
+            width: 265,
+            height: 353,
+          },
+        },
+      ],
+    });
+    await showGrid();
+    const [coverless, covered] = cards();
+    expect(overlay(coverless!).className).not.toContain("opacity-0");
+    expect(overlay(covered!).className).toContain("opacity-0");
+  });
+
   it("shows no cards for a type without documents", async () => {
     vi.mocked(getIrDocuments).mockResolvedValueOnce({
       tenant: "duniakimia",

@@ -1,5 +1,6 @@
 import type { SiteMedia } from "@dilm/shared-types";
 
+import { mediaSrc } from "@/images/mediaImage";
 import type { Locale } from "@/tenant/locales";
 
 import { WHOLE_PIXEL_HEIGHT } from "../classes";
@@ -62,6 +63,7 @@ export function ReportDownloadCard({
   locale: Locale;
 }) {
   const Heading = `h${headingLevel}` as const;
+  const coverless = compact && (photo === null || mediaSrc(photo) === null);
   return (
     <CardLink
       href={href}
@@ -80,7 +82,7 @@ export function ReportDownloadCard({
         }
       />
       <div
-        className={`absolute inset-[0] flex items-center bg-linear-to-t from-overlay-default to-transparent text-text-invert opacity-0 lift:opacity-100 ${compact ? "px-xlarge layout:px-4xlarge" : "px-5xlarge"}`}
+        className={`absolute inset-[0] flex items-center bg-linear-to-t from-overlay-default to-transparent text-text-invert ${coverless ? "" : "opacity-0 lift:opacity-100"} ${compact ? "px-xlarge layout:px-4xlarge" : "px-5xlarge"}`}
       >
         <div
           className={`flex w-full flex-col ${compact ? "gap-xxxlarge" : "gap-5xlarge"}`}
