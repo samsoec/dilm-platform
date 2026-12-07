@@ -33,6 +33,7 @@ export const IMAGE_SLOTS = {
     height: 665,
     alt: "Open positions background",
   },
+  "hero-investor": { width: 1920, height: 438, alt: "Investor banner" },
   "hero-contact": { width: 1920, height: 438, alt: "Contact us banner" },
   "publication-featured": {
     width: 760,

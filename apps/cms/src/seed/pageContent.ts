@@ -1331,6 +1331,7 @@ function investorHero(ctx: SeedContext): PageBlock {
     INVESTOR_HERO.eyebrow,
     INVESTOR_HERO.title,
     INVESTOR_HERO.description,
+    slot(ctx, "hero-investor"),
   );
 }
 

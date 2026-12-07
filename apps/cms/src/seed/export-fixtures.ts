@@ -36,6 +36,15 @@ const PAGE_PATHS = [
   "/career",
   "/contact-us",
   "/terms-and-conditions",
+  "/investor-relations",
+  "/investor-relations/investor-information",
+  "/investor-relations/financial-highlights",
+  "/investor-relations/dividend",
+  "/investor-relations/bonds",
+  "/investor-relations/stocks",
+  "/investor-relations/shareholders",
+  "/investor-relations/reports",
+  "/investor-relations/contact",
 ];
 
 const LISTING_STATES = [{}, { page: 2 }, { q: "DILM" }, { q: "zzz" }];

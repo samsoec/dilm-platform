@@ -11,8 +11,8 @@ import { readSeoDefaults } from "@/seo/defaults";
 import { buildMetadata } from "@/seo/metadata";
 import { isLocale } from "@/tenant/locales";
 
-import { BlockList } from "./BlockList";
 import { headerVariantFor, needsNavbarSpacer } from "./headerVariant";
+import { PageBody } from "./PageBody";
 import { readShell } from "./readShell";
 import { resolveContent } from "./resolve";
 import type { QueryState } from "./types";
@@ -68,8 +68,9 @@ export async function renderContent(
       headerVariant={headerVariantFor(layout)}
       navbarSpacer={needsNavbarSpacer(layout)}
     >
-      <BlockList
+      <PageBody
         layout={layout}
+        siblings={context.siblings}
         context={{
           tenant,
           locale,
