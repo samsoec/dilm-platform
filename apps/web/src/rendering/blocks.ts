@@ -5,6 +5,7 @@ import { FeatureGridSection } from "./FeatureGridSection";
 import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
 import { ArticleHeaderSection } from "./ArticleHeaderSection";
+import { IrContactSection } from "./IrContactSection";
 import { IrDocumentsSection } from "./IrDocumentsSection";
 import { JobDetailSection } from "./JobDetailSection";
 import { JobListingSection } from "./JobListingSection";
@@ -58,7 +59,7 @@ export const blockComponents = {
   publicationHero: PublicationHeroSection,
   postListing: PostListingSection,
   dataTable: StubBlock,
-  irContact: StubBlock,
+  irContact: IrContactSection,
 } satisfies {
   [K in Block["blockType"]]: ComponentType<
     BlockProps<Extract<Block, { blockType: K }>>

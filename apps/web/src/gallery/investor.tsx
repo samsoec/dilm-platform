@@ -1,5 +1,10 @@
-import type { IrDocumentsBlock, SiteRoute } from "@dilm/shared-types";
+import type {
+  IrContactBlock,
+  IrDocumentsBlock,
+  SiteRoute,
+} from "@dilm/shared-types";
 
+import { IrContact } from "@/components/sections/IrContact";
 import { IrDocumentList } from "@/components/sections/IrDocumentList";
 import { TabbedFrame } from "@/components/TabbedFrame";
 import { routes } from "@/content/fixtures/duniakimia.en";
@@ -95,6 +100,22 @@ const items = CARDS.map(([title, description, date], index) => {
   };
 });
 
+const contactRoute = routes.find(
+  (candidate) => candidate.path === "/investor-relations/contact",
+) as unknown as SiteRoute | undefined;
+const contact = contactRoute?.layout.find(
+  (candidate) => candidate.blockType === "irContact",
+) as IrContactBlock | undefined;
+if (!contactRoute?.context.siblings || !contact) {
+  throw new Error("no irContact on the Investor Relations fixture");
+}
+const contactTabs = contactRoute.context.siblings;
+
+const designAddress = contact.address.replace(
+  /(Semambu,|Ilir,|30862,) /g,
+  "$1\n",
+);
+
 export const investorEntries: GalleryEntry[] = [
   {
     id: "investor/investor-information/investor-content",
@@ -114,6 +135,19 @@ export const investorEntries: GalleryEntry[] = [
           />
         </TabbedFrame>
       </div>
+    ),
+  },
+  {
+    id: "investor/investor-relations/investor-content",
+    frame: "full",
+    render: () => (
+      <TabbedFrame
+        locale="en"
+        label={contactRoute.context.tabs?.label}
+        items={contactTabs}
+      >
+        <IrContact locale="en" block={{ ...contact, address: designAddress }} />
+      </TabbedFrame>
     ),
   },
 ];
