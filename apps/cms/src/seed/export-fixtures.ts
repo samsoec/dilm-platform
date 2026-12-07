@@ -35,6 +35,7 @@ const PAGE_PATHS = [
   "/publication",
   "/career",
   "/contact-us",
+  "/about-us/management-system",
   "/terms-and-conditions",
   "/investor-relations",
   "/investor-relations/investor-information",

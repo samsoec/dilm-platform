@@ -1,39 +1,39 @@
 import { WHOLE_PIXEL_HEIGHT, WHOLE_PIXEL_WIDTH } from "../classes";
 
-import { CardSurface, CardText, type CardHeadingLevel } from "./CardSurface";
+import {
+  CardSurface,
+  CardText,
+  type CardHeadingLevel,
+  type CardTone,
+} from "./CardSurface";
 
 export function NumberedCard({
   number,
   overline,
   title,
   headingLevel,
+  tone,
   children,
 }: {
-  number: number;
+  number?: number;
   overline?: string;
   title: string;
   headingLevel?: CardHeadingLevel;
-  children: string;
+  tone?: CardTone;
+  children?: string | null;
 }) {
   return (
-    <CardSurface>
-      <span
-        className={`text-heading-3 text-text-disabled ${WHOLE_PIXEL_WIDTH}`}
-      >
-        {String(number).padStart(2, "0")}
-      </span>
-      <div className="flex w-full flex-col gap-xxxlarge">
-        {overline ? (
-          <p
-            className={`text-caption-1 uppercase text-text-brand ${WHOLE_PIXEL_HEIGHT}`}
-          >
-            {overline}
-          </p>
-        ) : null}
-        <CardText title={title} headingLevel={headingLevel}>
-          {children}
-        </CardText>
-      </div>
+    <CardSurface tone={tone}>
+      {number === undefined ? null : (
+        <span
+          className={`text-heading-3 text-text-disabled ${WHOLE_PIXEL_WIDTH} ${WHOLE_PIXEL_HEIGHT}`}
+        >
+          {String(number).padStart(2, "0")}
+        </span>
+      )}
+      <CardText overline={overline} title={title} headingLevel={headingLevel}>
+        {children}
+      </CardText>
     </CardSurface>
   );
 }

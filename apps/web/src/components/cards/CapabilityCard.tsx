@@ -1,26 +1,35 @@
-import type { ComponentType } from "react";
+import type { ReactNode } from "react";
 
-import type { IconProps } from "../icons";
-
-import { CardSurface, CardText, type CardHeadingLevel } from "./CardSurface";
+import {
+  CardSurface,
+  CardText,
+  type CardHeadingLevel,
+  type CardTone,
+} from "./CardSurface";
 
 export function CapabilityCard({
-  icon: CardIcon,
+  icon,
+  overline,
   title,
   headingLevel,
+  tone,
   children,
 }: {
-  icon: ComponentType<IconProps>;
+  icon?: ReactNode;
+  overline?: string;
   title: string;
   headingLevel?: CardHeadingLevel;
-  children: string;
+  tone?: CardTone;
+  children?: string | null;
 }) {
   return (
-    <CardSurface>
-      <div className="flex size-[3.5rem] items-center justify-center rounded-xxxlarge bg-surface-brand-subtle text-text-brand">
-        <CardIcon size={32} />
-      </div>
-      <CardText title={title} headingLevel={headingLevel}>
+    <CardSurface tone={tone}>
+      {icon ? (
+        <div className="flex size-[3.5rem] items-center justify-center rounded-xxxlarge bg-surface-brand-subtle text-text-brand">
+          {icon}
+        </div>
+      ) : null}
+      <CardText overline={overline} title={title} headingLevel={headingLevel}>
         {children}
       </CardText>
     </CardSurface>

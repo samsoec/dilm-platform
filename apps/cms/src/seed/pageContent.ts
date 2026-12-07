@@ -124,6 +124,16 @@ export function plain(value: string): Lexical {
   return lexical([paragraph([text(value)])]);
 }
 
+function emphasised(before: string, word: string, after = ""): Lexical {
+  return lexical([
+    paragraph(
+      [text(before), { ...text(word), format: 2 }, text(after)].filter(
+        (node) => node.text !== "",
+      ),
+    ),
+  ]);
+}
+
 export function paragraphs(values: string[]): Lexical {
   return lexical(values.map((value) => paragraph([text(value)])));
 }
@@ -1105,12 +1115,15 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
     ),
     {
       blockType: "featureGrid",
-      heading: head(
-        "OUR APPROACH",
-        "A System Designed to Create Consistency",
-        "Our management system provides a structured approach to how we operate, make decisions, manage risks, and deliver value. It connects our business principles with the processes and practices that guide our people every day.",
-        "split",
-      ),
+      heading: {
+        ...head(
+          "OUR APPROACH",
+          undefined,
+          "Our management system provides a structured approach to how we operate, make decisions, manage risks, and deliver value. It connects our business principles with the processes and practices that guide our people every day.",
+          "split",
+        ),
+        title: emphasised("A System Designed to Create ", "Consistency"),
+      },
       items: [
         [
           "Clear Direction",
@@ -1132,7 +1145,7 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
       markerStyle: "icon",
       cardStyle: "card",
       columns: "4",
-      appearance: PLAIN,
+      appearance: MUTED,
     },
     {
       blockType: "featureGrid",
@@ -1140,6 +1153,7 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
         "OUR COMMITMENT",
         "Committed to Quality, Safety, and Responsible Operations",
         "Our Quality, Occupational Health & Safety, and Environmental Policy provides the foundation for how we operate responsibly. It reflects our commitment to delivering reliable products, protecting our people and environment, complying with applicable requirements, and continuously improving our performance.",
+        "split",
       ),
       topImage: ctx.image,
       items: numbered(COMMITMENTS),
@@ -1150,11 +1164,14 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
     },
     {
       blockType: "featureGrid",
-      heading: head(
-        "Our Principles",
-        "Our Principles in Practice",
-        "P-U-R-E represents the principles that guide how we work, make decisions, and build relationships. From operational execution to customer partnerships, these principles help us maintain a consistent standard across our business.",
-      ),
+      heading: {
+        ...head(
+          "Our Principles",
+          undefined,
+          "P-U-R-E represents the principles that guide how we work, make decisions, and build relationships. From operational execution to customer partnerships, these principles help us maintain a consistent standard across our business.",
+        ),
+        title: emphasised("", "Our Principles", " in Practice"),
+      },
       items: PRINCIPLES.map(([marker, title]) => ({
         marker,
         title,
@@ -1168,11 +1185,14 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
     },
     {
       blockType: "featureGrid",
-      heading: head(
-        "CONTINUOUS IMPROVEMENT",
-        "Always Improving How We Work",
-        "We believe operational excellence is not a destination. Through regular evaluation, collaboration, and continuous improvement, we look for better ways to enhance quality, efficiency, safety, and customer value.",
-      ),
+      heading: {
+        ...head(
+          "CONTINUOUS IMPROVEMENT",
+          undefined,
+          "We believe operational excellence is not a destination. Through regular evaluation, collaboration, and continuous improvement, we look for better ways to enhance quality, efficiency, safety, and customer value.",
+        ),
+        title: emphasised("Always ", "Improving", " How We Work"),
+      },
       items: numbered([
         [
           "Identify",
@@ -1194,11 +1214,11 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
         "A strong management system is more than a set of policies. It is how we turn our principles into consistent actions, reliable performance, and lasting value for our customers, people, and communities.",
       ),
       footerButtons: [
-        button("Explore Our Sustainability", "/sustainability"),
+        button("Explore Our Sustainability", "/sustainability", "light"),
         button(
           "View Our Certifications",
           "/about-us/awards-and-certifications",
-          "light",
+          "text",
         ),
       ],
       appearance: onImage(ctx.image),

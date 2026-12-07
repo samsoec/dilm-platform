@@ -172,7 +172,8 @@ Fixture mode answers from `src/content/fixtures`, saved from a seeded CMS, so
 builds, tests and the design check always see the same content. Rebuild it after
 a seed or contract change with `scripts/export-site-fixtures.sh` and commit the
 result. It holds the layout and the Publication, publication post, Career, job,
-Contact Us, Terms and Investor pages for every company and language.
+Contact Us, Terms, Investor and Management System pages for every company and
+language.
 
 The same run copies the images into `public/media` (gitignored), which only
 fixture mode serves. They are the Figma exports when

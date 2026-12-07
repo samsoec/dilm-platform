@@ -9,7 +9,13 @@ vi.mock("next/cache", () => ({
   unstable_cache: (read: () => unknown) => read,
 }));
 
-const PAGES = ["publication", "career", "contact-us", "terms-and-conditions"];
+const PAGES = [
+  "publication",
+  "career",
+  "contact-us",
+  "terms-and-conditions",
+  "about-us/management-system",
+];
 
 const mediaFiles = (value: unknown): string[] =>
   JSON.stringify(value).match(/seed-[a-z]+-[a-z0-9-]+\.jpg/g) ?? [];

@@ -4,4 +4,5 @@ export const HERO_IMAGE_FILES = {
   career: "hero-career.jpg",
   "our-journey": "hero-our-journey.jpg",
   investor: "hero-investor.jpg",
+  management: "hero-management.jpg",
 } as const;

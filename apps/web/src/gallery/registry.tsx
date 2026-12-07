@@ -19,6 +19,7 @@ import { heroEntries } from "./heroes";
 import { iconEntries } from "./icons";
 import { jobListingEntries } from "./jobListing";
 import { listingEntries } from "./listing";
+import { managementSystemEntries } from "./managementSystem";
 import { mapEntries } from "./maps";
 import { navigationEntries } from "./navigation";
 import { notFoundEntries } from "./notFound";
@@ -59,6 +60,7 @@ export const galleryEntries: GalleryEntry[] = [
   ...postDetailEntries,
   ...jobDetailEntries,
   ...featureGridEntries,
+  ...managementSystemEntries,
   ...jobShowcaseEntries,
   ...timelineEntries,
 ];
