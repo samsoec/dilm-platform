@@ -27,6 +27,14 @@ export const IR_DOCUMENT_TYPES = [
 
 export type IrDocumentType = (typeof IR_DOCUMENT_TYPES)[number];
 
+export function irBlockTypes(
+  layout: IrDocumentsLayout | null | undefined,
+  chosen: readonly IrDocumentType[] | null | undefined,
+): readonly IrDocumentType[] {
+  if (chosen?.length) return chosen;
+  return layout === "grid" ? REPORT_DOCUMENT_TYPES : IR_DOCUMENT_TYPES;
+}
+
 export function irDocumentsParams(
   chosen: readonly IrDocumentType[] | null | undefined,
 ): { types: string } {

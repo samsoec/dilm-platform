@@ -166,6 +166,10 @@ gallery, `design:check` writes them from `<packs>/assets`
 `next dev` they appear after one `design:check` run. Without a source file the
 image is missing and its pixel check fails.
 
+The report covers of the Investor Reports grid have no exported source, so
+`design:check` crops them from that pack's own 1920 and 390 baselines. Its pixel
+check therefore does not judge the artwork inside the covers.
+
 ## Saved page content
 
 Fixture mode answers from `src/content/fixtures`, saved from a seeded CMS, so
@@ -173,7 +177,7 @@ builds, tests and the design check always see the same content. Rebuild it after
 a seed or contract change with `scripts/export-site-fixtures.sh` and commit the
 result. It holds the layout and the Publication, publication post, Career, job,
 Contact Us, Terms, Investor, Management System and Our Journey pages for every
-company and language, and the investor documents their list blocks ask for.
+company and language, and the investor documents their blocks ask for.
 
 The same run copies the images into `public/media` (gitignored), which only
 fixture mode serves. They are the Figma exports when

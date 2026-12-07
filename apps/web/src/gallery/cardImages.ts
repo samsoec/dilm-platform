@@ -67,3 +67,29 @@ export const POST_BODY_PHOTO_REGIONS: Record<string, Area> = {
   "post-body-2.png": { x: 360, y: 2079, width: 760, height: 507 },
   "post-body-3.png": { x: 360, y: 2941, width: 760, height: 507 },
 };
+
+const REPORT_COVER_GRIDS = {
+  desktop: { x: 725, y: 402, width: 265, height: 353, stepX: 285, columns: 3 },
+  mobile: { x: 20, y: 401, width: 165, height: 220, stepX: 185, columns: 2 },
+};
+
+export function reportCoverFile(layout: string, index: number): string {
+  return `report-cover-${layout}-${index + 1}.png`;
+}
+
+export function reportCoverRegions(
+  layout: CertificateLayout,
+): Record<string, Area> {
+  const { x, y, width, height, stepX, columns } = REPORT_COVER_GRIDS[layout];
+  return Object.fromEntries(
+    Array.from({ length: 5 }, (_, index) => [
+      reportCoverFile(layout, index),
+      {
+        x: x + (index % columns) * stepX,
+        y: y + Math.floor(index / columns) * (height + 20),
+        width,
+        height,
+      },
+    ]),
+  );
+}

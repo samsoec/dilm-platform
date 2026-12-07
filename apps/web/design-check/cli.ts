@@ -14,6 +14,7 @@ import {
   writeCardImages,
   writeCertificateImages,
   writePostBodyImages,
+  writeReportCoverImages,
 } from "./cardImages";
 import { buildReport, failureLine, resultLine } from "./report";
 import { checkTarget } from "./runner";
@@ -162,6 +163,10 @@ export async function main(
     );
     writePostBodyImages(
       path.join(packsDir, "publication/baselines"),
+      path.join(appDir, "public/media"),
+    );
+    writeReportCoverImages(
+      path.join(packsDir, "investor/baselines"),
       path.join(appDir, "public/media"),
     );
     if (!args.includes("--no-build")) build();

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import type { IrDocumentsBlock, SiteRoute } from "@dilm/shared-types";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getIrDocuments } from "@/content/client";
 import { savedSites } from "@/content/fixtures";
@@ -102,5 +102,106 @@ describe("investor documents list", () => {
       { transport },
     ).catch(() => null);
     expect(asked[0]).toContain("types=news%2Cpublic-disclosure");
+  });
+});
+
+describe("investor documents grid", () => {
+  const REPORTS = "/investor-relations/reports";
+  const grid = savedSites[0]!.routes
+    .find((candidate) => candidate.path === REPORTS)!
+    .layout.find(
+      (candidate) => candidate.blockType === "irDocuments",
+    ) as IrDocumentsBlock;
+
+  const showGrid = (over: Partial<IrDocumentsBlock> = {}) =>
+    show(undefined, { ...grid, ...over });
+
+  const titles = () => cards().map((card) => card.querySelector("h3")!);
+
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn();
+    window.history.replaceState(null, "", `/en${REPORTS}`);
+    vi.mocked(getIrDocuments).mockClear();
+  });
+
+  it("shows the sub-tabs in the block's order with the first one open", async () => {
+    await showGrid({ documentTypes: [...grid.documentTypes!].reverse() });
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      "Sustainability Reports",
+      "News",
+      "Audited Financial",
+      "Quarterly Reports",
+      "Annual Reports",
+    ]);
+    expect(tabs[0]!.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("switches type and page without reading again", async () => {
+    await showGrid({ pageSize: 4 });
+    expect(screen.getAllByRole("tab")).toHaveLength(5);
+    expect(cards()).toHaveLength(4);
+    expect(titles()[0]!.textContent).toContain("Annual report 1");
+    expect(cards()[0]!.getAttribute("href")).toMatch(
+      /^\/ir-documents\/annual-report-en-1\.pdf$/,
+    );
+    expect(cards()[0]!.getAttribute("target")).toBe("_blank");
+
+    fireEvent.click(screen.getAllByRole("link", { name: "2" })[0]!);
+    expect(cards()).toHaveLength(2);
+    expect(window.location.search).toBe("?page=2");
+
+    fireEvent.click(screen.getByRole("tab", { name: "News" }));
+    expect(window.location.search).toBe("?type=news");
+    expect(cards()).toHaveLength(4);
+    expect(titles()[0]!.textContent).toContain("News 1");
+    expect(getIrDocuments).toHaveBeenCalledTimes(1);
+  });
+
+  const overlay = (card: HTMLElement) =>
+    card.querySelector("h3")!.parentElement!.parentElement!;
+
+  it("keeps the title of a card without a cover visible", async () => {
+    const saved = await getIrDocuments(
+      { tenant: "duniakimia", locale: "en", types: grid.documentTypes },
+      { transport: fixtureTransport(defaultFixtures()) },
+    );
+    const [first, second] = saved.items.filter(
+      (item) => item.documentType === "annual-report",
+    );
+    vi.mocked(getIrDocuments).mockResolvedValueOnce({
+      ...saved,
+      items: [
+        { ...first!, coverImage: null },
+        {
+          ...second!,
+          coverImage: {
+            id: 1,
+            mimeType: "image/png",
+            alt: "",
+            filename: "cover.png",
+            url: null,
+            width: 265,
+            height: 353,
+          },
+        },
+      ],
+    });
+    await showGrid();
+    const [coverless, covered] = cards();
+    expect(overlay(coverless!).className).not.toContain("opacity-0");
+    expect(overlay(covered!).className).toContain("opacity-0");
+  });
+
+  it("shows no cards for a type without documents", async () => {
+    vi.mocked(getIrDocuments).mockResolvedValueOnce({
+      tenant: "duniakimia",
+      locale: "en",
+      types: ["news"],
+      items: [],
+    });
+    await showGrid();
+    expect(screen.getAllByRole("tab")).toHaveLength(5);
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 });
