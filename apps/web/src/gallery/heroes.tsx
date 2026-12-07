@@ -170,6 +170,19 @@ export const heroEntries: GalleryEntry[] = [
     ),
   },
   {
+    id: "about-us-management/management/hero",
+    frame: "full",
+    render: () => (
+      <WithHeader
+        loose
+        block={heroOf(
+          "/about-us/management-system",
+          HERO_IMAGE_FILES.management,
+        )}
+      />
+    ),
+  },
+  {
     id: "publication/list/hero",
     frame: "full",
     render: () => <PublicationWithHeader />,

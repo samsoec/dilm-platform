@@ -58,4 +58,54 @@ describe("FeatureGrid", () => {
     expect(img?.className).toContain("aspect-square!");
     expect(img?.className).toContain("layout:aspect-[5/2]!");
   });
+
+  it("keeps cards on a light section tinted and drops empty parts", () => {
+    const { container } = render(
+      <FeatureGrid
+        block={block({
+          cardStyle: "card",
+          markerStyle: "icon",
+          items: [{ title: "Only a title" }],
+          quote: { root: { children: [{ children: [] }] } } as never,
+        })}
+      />,
+    );
+    const card = container.querySelector("li > div");
+    expect(card?.className).toContain("bg-surface-subtle");
+    expect(card?.children).toHaveLength(1);
+    expect(container.querySelector("li p")).toBeNull();
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector("blockquote")).toBeNull();
+    expect(container.querySelector(".border-t")).toBeNull();
+  });
+
+  it("shows the letter, quote and buttons over a background image", () => {
+    const { container } = render(
+      <FeatureGrid
+        actions={[
+          <a key="a" href="/x">
+            Go
+          </a>,
+        ]}
+        block={block({
+          markerStyle: "letter",
+          quote: {
+            root: { children: [{ children: [{ text: "Say" }] }] },
+          } as never,
+          appearance: {
+            background: "image",
+            backgroundImage: {
+              id: 1,
+              alt: "Plant",
+              filename: "p.jpg",
+            } as never,
+          },
+        })}
+      />,
+    );
+    expect(screen.getByText("X")).toBeTruthy();
+    expect(screen.getByRole("img").getAttribute("alt")).toBe("Plant");
+    expect(container.querySelector("blockquote")?.textContent).toBe("Say");
+    expect(screen.getByRole("link").textContent).toBe("Go");
+  });
 });

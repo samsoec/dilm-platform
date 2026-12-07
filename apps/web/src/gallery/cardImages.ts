@@ -7,6 +7,18 @@ export const OTHER_CONTACT_LOGO_FILES = {
 
 export const LIFE_AT_PHOTO_FILE = "life-at.jpg";
 
+export const MANAGEMENT_SYSTEM_PHOTO_FILES = {
+  commitment: "management-commitment.jpg",
+  improvement: "management-improvement.jpg",
+} as const;
+
+export const MANAGEMENT_SYSTEM_ICONS = [
+  "thumbs-up",
+  "factory",
+  "helmet",
+  "speed",
+] as const;
+
 export const OTHER_OPPORTUNITIES_PHOTO_FILE = "other-opportunities.jpg";
 
 export const LOCATION_MAP_FILE = "contact-location.png";

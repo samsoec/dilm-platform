@@ -16,6 +16,7 @@ import { POSTS } from "./recordContent";
 import { SEEDED_JOB_COUNT } from "./records";
 import { seedLayout } from "./layout";
 import { seedTenants } from "./tenants";
+import { SEED_ICONS, iconFilename } from "./seedIcons";
 
 const database = process.env.SEED_TEST_DATABASE;
 
@@ -522,6 +523,7 @@ describe.skipIf(!database)(
           ...(Object.keys(IMAGE_SLOTS) as ImageSlot[]).map((slot) =>
             slotFilename(tenant, slot),
           ),
+          ...SEED_ICONS.map((icon) => iconFilename(tenant, icon)),
         ]).sort(),
       );
       const heroes = (await page("duniakimia", "/career")).layout[0];

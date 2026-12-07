@@ -11,6 +11,8 @@ import {
   LIFE_AT_PHOTO_FILE,
   LOCATION_MAP_FILE,
   MANAGEMENT_PHOTO_FILE,
+  MANAGEMENT_SYSTEM_ICONS,
+  MANAGEMENT_SYSTEM_PHOTO_FILES,
   OTHER_CONTACT_LOGO_FILES,
   OTHER_OPPORTUNITIES_PHOTO_FILE,
   POST_BODY_PHOTO_REGIONS,
@@ -21,6 +23,7 @@ import {
 const LOGO_SOURCE = "brand/logo-dunia-kimia-light-surface.png";
 const LOGO_CROP = { x: 0.0749, y: 0, width: 0.8467, height: 0.7212 };
 const PHOTO_SOURCE = "images/management-profile.jpg";
+const ICON_PAINT = "#292c7b";
 
 export function cropFraction(png: Buffer, area: typeof LOGO_CROP): Buffer {
   const source = PNG.sync.read(png);
@@ -62,6 +65,16 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
     OTHER_OPPORTUNITIES_PHOTO_FILE,
     (file) => file,
   );
+  for (const file of Object.values(MANAGEMENT_SYSTEM_PHOTO_FILES)) {
+    write(`images/${file}`, file, (buffer) => buffer);
+  }
+  for (const icon of MANAGEMENT_SYSTEM_ICONS) {
+    write(`icons/${icon}.svg`, `seed-duniakimia-icon-${icon}.svg`, (file) =>
+      Buffer.from(
+        file.toString().replaceAll('fill="black"', `fill="${ICON_PAINT}"`),
+      ),
+    );
+  }
   write(`images/${LOCATION_MAP_FILE}`, LOCATION_MAP_FILE, (file) => file);
   write("brand/logo-indo-acid-contact.png", OTHER_CONTACT_LOGO_FILES[1], (f) =>
     cropFraction(f, { x: 0, y: 0, width: 1, height: 0.8 }),

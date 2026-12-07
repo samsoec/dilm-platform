@@ -65,7 +65,10 @@ export const cardEntries: GalleryEntry[] = [
   entry(
     "components/card/capability/default",
     "w-[18.75rem]",
-    <CapabilityCard icon={HelmetIcon} title="Environment & Stewardship">
+    <CapabilityCard
+      icon={<HelmetIcon size={32} />}
+      title="Environment & Stewardship"
+    >
       {SUSTAINABILITY}
     </CapabilityCard>,
   ),
