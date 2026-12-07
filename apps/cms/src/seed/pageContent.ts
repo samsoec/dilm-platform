@@ -1155,7 +1155,7 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
       markerStyle: "icon",
       cardStyle: "card",
       columns: "4",
-      appearance: MUTED,
+      appearance: { ...MUTED, anchorId: "management-system-approach" },
     },
     {
       blockType: "featureGrid",
@@ -1170,7 +1170,7 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
       markerStyle: "number",
       cardStyle: "card",
       columns: "4",
-      appearance: PLAIN,
+      appearance: { ...PLAIN, anchorId: "management-system-commitment" },
     },
     {
       blockType: "featureGrid",
@@ -1191,7 +1191,7 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
       markerStyle: "letter",
       cardStyle: "plain",
       columns: "4",
-      appearance: PLAIN,
+      appearance: { ...PLAIN, anchorId: "management-system-principles" },
     },
     {
       blockType: "featureGrid",
@@ -1231,7 +1231,10 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
           "text",
         ),
       ],
-      appearance: onImage(ctx.image),
+      appearance: {
+        ...onImage(ctx.image),
+        anchorId: "management-system-continuous-improvement",
+      },
     },
   ];
 }
