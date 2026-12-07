@@ -4,10 +4,7 @@ import { routes } from "@/content/fixtures/duniakimia.en";
 import { FeatureGridSection } from "@/rendering/FeatureGridSection";
 import type { RenderContext } from "@/rendering/types";
 
-import {
-  MANAGEMENT_SYSTEM_ICONS,
-  MANAGEMENT_SYSTEM_PHOTO_FILES,
-} from "./cardImages";
+import { MANAGEMENT_SYSTEM_PHOTO_FILES } from "./cardImages";
 import type { GalleryEntry } from "./registry";
 
 const PATH = "/about-us/management-system";
@@ -52,12 +49,7 @@ function section(
   };
 }
 
-const Approach = section(0, (block) => ({
-  items: block.items.map((item, index) => ({
-    ...item,
-    icon: image(`management-${MANAGEMENT_SYSTEM_ICONS[index]}.svg`, 32, 32),
-  })),
-}));
+const Approach = section(0);
 
 const Commitment = section(1, () => ({
   topImage: image(MANAGEMENT_SYSTEM_PHOTO_FILES.commitment, 1200, 800),

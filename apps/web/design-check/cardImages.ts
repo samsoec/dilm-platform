@@ -69,7 +69,7 @@ export function writeCardImages(assetsDir: string, outDir: string): void {
     write(`images/${file}`, file, (buffer) => buffer);
   }
   for (const icon of MANAGEMENT_SYSTEM_ICONS) {
-    write(`icons/${icon}.svg`, `management-${icon}.svg`, (file) =>
+    write(`icons/${icon}.svg`, `seed-duniakimia-icon-${icon}.svg`, (file) =>
       Buffer.from(
         file.toString().replaceAll('fill="black"', `fill="${ICON_PAINT}"`),
       ),

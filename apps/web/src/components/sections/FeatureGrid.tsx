@@ -258,7 +258,7 @@ function ListItem({ item, marker }: { item: Item; marker: string }) {
       {marker ? (
         <p
           aria-hidden
-          className={`shrink-0 self-start text-heading-3 text-text-disabled ${WHOLE_PIXEL_HEIGHT} ${WHOLE_PIXEL_WIDTH}`}
+          className={`shrink-0 self-start text-heading-3 text-text-subtle ${WHOLE_PIXEL_HEIGHT} ${WHOLE_PIXEL_WIDTH}`}
         >
           {marker}
         </p>
@@ -349,7 +349,7 @@ export function FeatureGrid({
             height={backdrop.height ?? 868}
             className="absolute inset-none -z-20 h-full w-full object-cover"
           />
-          <div className="absolute inset-none -z-10 bg-linear-to-b from-overlay-default/40 to-overlay-default" />
+          <div className="absolute inset-none -z-10 bg-linear-to-b from-overlay-default/50 to-overlay-default/70" />
         </>
       ) : null}
       <div

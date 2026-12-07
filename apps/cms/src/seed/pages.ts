@@ -44,6 +44,7 @@ import {
 import { ensureSlotImages } from "./figmaImages";
 import { ensureIrDocuments } from "./irDocuments";
 import { ensureJobs, ensurePosts } from "./records";
+import { ensureSeedIcons } from "./seedIcons";
 
 export const placeholderFilename = (slug: TenantSlug) =>
   `seed-placeholder-${slug}.png`;
@@ -967,6 +968,7 @@ export async function seedPages(payload: Payload): Promise<SeedPagesResult> {
   }
 
   const slots = await ensureSlotImages(payload, tenants, outcomes);
+  const icons = await ensureSeedIcons(payload, tenants, outcomes);
 
   const base = { tenants, categories };
   const sharedCtx: SeedContext = { ...base, image: images[TENANT_SLUGS[0]] };
@@ -1006,6 +1008,7 @@ export async function seedPages(payload: Payload): Promise<SeedPagesResult> {
       image: images[slug],
       tenant: slug,
       slots: slots[slug],
+      icons: icons[slug],
       posts,
     };
     const pages = await ensureTenantPages(payload, ctx, slug, outcomes);

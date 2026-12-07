@@ -13,6 +13,7 @@ import type {
   SiteMessage,
 } from "../payload-types";
 import type { ImageSlot, SlotImages } from "./figmaImages";
+import type { IconImages, SeedIcon } from "./seedIcons";
 import type { SeededPosts } from "./records";
 
 export type Lexical = NonNullable<RichTextBlock["body"]>;
@@ -39,6 +40,7 @@ export type SeedContext = {
   categories: Record<CategorySlug, number>;
   tenant?: TenantSlug;
   slots?: SlotImages;
+  icons?: IconImages;
   posts?: SeededPosts;
 };
 
@@ -1126,22 +1128,30 @@ export function managementLayout(ctx: SeedContext): PageBlock[] {
       },
       items: [
         [
+          "thumbs-up",
           "Clear Direction",
           "We align our people, processes, and priorities around clear business objectives.",
         ],
         [
+          "factory",
           "Consistent Execution",
           "We establish standards and processes that help us deliver reliable results across our operations.",
         ],
         [
+          "helmet",
           "Responsible Practices",
           "We consider quality, safety, compliance, and environmental responsibility in the way we operate.",
         ],
         [
+          "speed",
           "Cont. Improvement",
           "We continuously evaluate our performance and identify opportunities to improve how we work.",
         ],
-      ].map(([title, description]) => ({ title, description })),
+      ].map(([icon, title, description]) => ({
+        icon: ctx.icons?.[icon as SeedIcon],
+        title,
+        description,
+      })),
       markerStyle: "icon",
       cardStyle: "card",
       columns: "4",
