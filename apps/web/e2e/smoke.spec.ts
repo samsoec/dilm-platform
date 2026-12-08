@@ -14,6 +14,16 @@ function origin(label: string): string {
 }
 
 const LOCALES = ["en", "id"] as const;
+const INVESTOR_TABS = [
+  "investor-information",
+  "financial-highlights",
+  "dividend",
+  "bonds",
+  "stocks",
+  "shareholders",
+  "reports",
+  "contact",
+] as const;
 
 test("the component gallery is absent from a production build", async ({
   request,
@@ -296,6 +306,45 @@ for (const tenant of TENANTS) {
         .analyze();
       expectNoSeriousAxe(results);
     });
+  }
+
+  for (const locale of LOCALES) {
+    for (const width of [390, 1512]) {
+      test(`${tenant.slug} ${locale} investor tabs at ${width} are reachable from the menu with no serious axe violations`, async ({
+        page,
+      }) => {
+        test.slow();
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        const base = `${origin(tenant.slug)}/${locale}/investor-relations`;
+        await page.goto(base);
+        await expect(page).toHaveURL(`${base}/investor-information`);
+        const menu = page.locator(
+          'main nav:has(a[href$="/investor-relations/contact"])',
+        );
+        await expect(menu.locator("a")).toHaveCount(INVESTOR_TABS.length);
+        for (const slug of [...INVESTOR_TABS.slice(1), INVESTOR_TABS[0]]) {
+          const href = `/${locale}/investor-relations/${slug}`;
+          await menu.locator(`a[href="${href}"]`).click();
+          await expect(page).toHaveURL(`${base}/${slug}`);
+          await expect(menu.locator("[aria-current]")).toHaveAttribute(
+            "href",
+            href,
+          );
+          await expect(page.locator("main h1")).toHaveCount(1);
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth - window.innerWidth,
+            ),
+            slug,
+          ).toBeLessThanOrEqual(0);
+          const results = await new AxeBuilder({ page })
+            .exclude("[data-shell-overlay]")
+            .analyze();
+          expectNoSeriousAxe(results);
+        }
+      });
+    }
   }
 
   for (const locale of LOCALES) {

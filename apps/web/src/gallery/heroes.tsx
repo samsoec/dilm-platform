@@ -134,6 +134,17 @@ function PublicationWithHeader({ query }: { query?: string }) {
   );
 }
 
+const INVESTOR_TABS = [
+  ["investor-information", "investor-information"],
+  ["financial-highlights", "financial-highlights"],
+  ["dividend", "dividend"],
+  ["bonds", "bonds"],
+  ["stocks", "stocks"],
+  ["shareholders", "shareholders"],
+  ["reports", "reports"],
+  ["investor-relations", "contact"],
+] as const;
+
 export const heroEntries: GalleryEntry[] = [
   {
     id: "contact-us/contact-us/hero",
@@ -157,18 +168,15 @@ export const heroEntries: GalleryEntry[] = [
     frame: "full",
     render: () => <WithHeader loose block={journeyHero} />,
   },
-  {
-    id: "investor/investor-information/hero",
+  ...INVESTOR_TABS.map(([view, slug]): GalleryEntry => ({
+    id: `investor/${view}/hero`,
     frame: "full",
     render: () => (
       <WithHeader
-        block={heroOf(
-          "/investor-relations/investor-information",
-          HERO_IMAGE_FILES.investor,
-        )}
+        block={heroOf(`/investor-relations/${slug}`, HERO_IMAGE_FILES.investor)}
       />
     ),
-  },
+  })),
   {
     id: "about-us-management/management/hero",
     frame: "full",
