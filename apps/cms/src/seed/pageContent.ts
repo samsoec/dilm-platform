@@ -15,6 +15,7 @@ import type {
 import type { ImageSlot, SlotImages } from "./figmaImages";
 import type { IconImages, SeedIcon } from "./seedIcons";
 import type { SeededPosts } from "./records";
+import { INVESTOR_TABLES, type InvestorTableTab } from "./investorTables";
 
 export type Lexical = NonNullable<RichTextBlock["body"]>;
 
@@ -1368,10 +1369,6 @@ function investorHero(ctx: SeedContext): PageBlock {
   );
 }
 
-export function investorTabLayout(ctx: SeedContext): PageBlock[] {
-  return [investorHero(ctx)];
-}
-
 export function investorLayout(ctx: SeedContext): PageBlock[] {
   return [
     investorHero(ctx),
@@ -1388,6 +1385,22 @@ export function investorLayout(ctx: SeedContext): PageBlock[] {
       pageSize: DEFAULT_PAGE_SIZE,
     },
   ];
+}
+
+export function investorTableBlock(tab: InvestorTableTab): PageBlock {
+  const { eyebrow, title, description, tables } = INVESTOR_TABLES[tab];
+  return {
+    blockType: "dataTable",
+    heading: head(eyebrow, title, description, "left"),
+    tables: structuredClone(tables),
+  };
+}
+
+export function investorTableLayout(
+  ctx: SeedContext,
+  tab: InvestorTableTab,
+): PageBlock[] {
+  return [investorHero(ctx), investorTableBlock(tab)];
 }
 
 export function investorReportsBlock(): PageBlock {

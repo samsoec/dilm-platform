@@ -704,5 +704,66 @@ describe.skipIf(!database)(
         "/investor-relations/investor-information",
       );
     });
+
+    it("fills only the table tabs an editor has not touched", async () => {
+      type Hero = { blockType: string; heading: { eyebrow: string } };
+      type Table = {
+        columns: { header: string }[];
+        rows: { label: string }[];
+      };
+      const tab = (slug: string, locale = "en") =>
+        page("duniakimia", `/investor-relations/${slug}`, locale);
+      const save = (id: number, data: object, locale = "en") =>
+        payload.update({
+          collection: "pages",
+          id,
+          locale: locale as "en",
+          depth: 0,
+          draft: false,
+          data: { ...data, _status: "published" } as never,
+        });
+      const dividend = await tab("dividend");
+      await save(dividend.id, { layout: dividend.layout.slice(0, 1) });
+      const [hero] = (await tab("dividend", "id")).layout as unknown as Hero[];
+      await save(
+        dividend.id,
+        {
+          layout: [
+            { ...hero, heading: { ...hero!.heading, eyebrow: "DIEDIT" } },
+          ],
+        },
+        "id",
+      );
+      const bonds = await tab("bonds");
+      await save(bonds.id, { layout: bonds.layout.slice(1) });
+      const stocks = await tab("stocks");
+      await save(stocks.id, { layout: stocks.layout.slice(0, 1) });
+      await payload.update({
+        collection: "pages",
+        id: stocks.id,
+        depth: 0,
+        draft: true,
+        data: { deletedAt: new Date().toISOString() },
+      });
+
+      await seedPages(payload);
+
+      expect(blockTypes(await tab("dividend"))).toEqual([
+        "pageHero",
+        "dataTable",
+      ]);
+      const indonesian = (await tab("dividend", "id")).layout as unknown as [
+        Hero,
+        { tables: Table[] },
+      ];
+      expect(indonesian[0].heading.eyebrow).toBe("DIEDIT");
+      const [table] = indonesian[1].tables;
+      expect(table!.columns[0]!.header).toBe("Payment Year");
+      expect(table!.columns.every(({ header }) => header)).toBe(true);
+      expect(table!.rows[0]!.label).toBe("2026");
+      expect(table!.rows.every(({ label }) => label)).toBe(true);
+      expect(blockTypes(await tab("bonds"))).toEqual(["dataTable"]);
+      expect(blockTypes(await tab("stocks"))).toEqual(["pageHero"]);
+    });
   },
 );

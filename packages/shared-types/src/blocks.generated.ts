@@ -4087,10 +4087,23 @@ export interface DataTableBlock {
   tables: {
     title?: string | null;
     /**
-     * The first column is the row label; the others hold the figures.
+     * Shades the first column and sets it bold.
+     */
+    highlightLabels?: boolean | null;
+    /**
+     * For tables with long figures.
+     */
+    compact?: boolean | null;
+    /**
+     * The first column is the row label and may have a blank header; the others hold the figures.
      */
     columns: {
-      header: string;
+      header?: string | null;
+      /**
+       * Optional, in pixels. Left empty, the first column is 250 and the others 117.
+       */
+      width?: number | null;
+      alignRight?: boolean | null;
       id?: string | null;
     }[];
     rows: {
@@ -4110,7 +4123,7 @@ export interface DataTableBlock {
       id?: string | null;
     }[];
     /**
-     * Optional, for example "Total".
+     * Optional, for example "Total". With fewer cells than the rows have, the figures stay on the right and the label moves next to them.
      */
     footer?: {
       label?: string | null;

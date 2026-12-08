@@ -19,7 +19,8 @@ import {
   homeLayout,
   investorLayout,
   investorContactLayout,
-  investorTabLayout,
+  investorTableBlock,
+  investorTableLayout,
   investorReportsLayout,
   investorReportsBlock,
   jobTemplate,
@@ -41,6 +42,7 @@ import {
   type LegalPage,
   type SeedContext,
 } from "./pageContent";
+import { isInvestorTableTab } from "./investorTables";
 import { ensureSlotImages } from "./figmaImages";
 import { ensureIrDocuments } from "./irDocuments";
 import { ensureJobs, ensurePosts } from "./records";
@@ -351,7 +353,7 @@ async function convergeInvestorTabs(
   tenant: Ref | undefined,
   container: Doc,
   tabDocs: Doc[],
-  tabs: [string, string, boolean][],
+  tabs: [string, string][],
 ): Promise<void> {
   for (const locale of [EN, ID] as const) {
     await payload.update({
@@ -410,32 +412,43 @@ async function convergeInvestorTabs(
   }
 }
 
-async function addReportsGrid(payload: Payload, reports: Doc): Promise<void> {
-  for (const locale of [EN, ID] as const) {
+async function fillUntouchedTab(
+  payload: Payload,
+  tab: Doc,
+  block: () => unknown,
+): Promise<void> {
+  if (tab.deletedAt) return;
+  const read = async (locale: typeof EN | typeof ID) => {
     const current = await payload.findByID({
       collection: "pages",
-      id: reports.id,
+      id: tab.id,
       locale,
       depth: 0,
       draft: true,
       fallbackLocale: false,
     });
-    if (current._status !== "published") continue;
     const layout = (current.layout ?? []) as { blockType?: string }[];
-    const untouched = layout.every((block) => block.blockType === "pageHero");
-    if (!untouched || layout.length === 0) continue;
-    await payload.update({
+    const untouched =
+      current._status === "published" &&
+      layout.length > 0 &&
+      layout.every(({ blockType }) => blockType === "pageHero");
+    return { layout, untouched };
+  };
+  const english = await read(EN);
+  const indonesian = await read(ID);
+  if (!english.untouched || !indonesian.untouched) return;
+  const write = (locale: typeof EN | typeof ID, layout: unknown[]) =>
+    payload.update({
       collection: "pages",
-      id: reports.id,
+      id: tab.id,
       locale,
       depth: 0,
       draft: false,
-      data: {
-        layout: [...layout, investorReportsBlock()],
-        _status: "published",
-      } as never,
+      data: { layout, _status: "published" } as never,
     });
-  }
+  const updated = await write(EN, [...english.layout, block()]);
+  const added = (updated as unknown as { layout: unknown[] }).layout.at(-1);
+  await write(ID, [...indonesian.layout, added]);
 }
 
 async function ensureSharedPages(
@@ -584,18 +597,18 @@ async function ensureTenantPages(
     slug: "investor-relations",
     title: "Investor",
   });
-  const tabs: [string, string, boolean][] = [
-    ["investor-information", "Investor Information", true],
-    ["financial-highlights", "Financial Highlights", false],
-    ["dividend", "Dividend", false],
-    ["bonds", "Bonds", false],
-    ["stocks", "Stocks", false],
-    ["shareholders", "Shareholders", false],
-    ["reports", "Reports", false],
-    ["contact", "Investor Relations", false],
+  const tabs: [string, string][] = [
+    ["investor-information", "Investor Information"],
+    ["financial-highlights", "Financial Highlights"],
+    ["dividend", "Dividend"],
+    ["bonds", "Bonds"],
+    ["stocks", "Stocks"],
+    ["shareholders", "Shareholders"],
+    ["reports", "Reports"],
+    ["contact", "Investor Relations"],
   ];
   const tabDocs: Doc[] = [];
-  for (const [index, [slug, title, documents]] of tabs.entries()) {
+  for (const [index, [slug, title]] of tabs.entries()) {
     const last = slug === "contact";
     tabDocs.push(
       await make(`/investor-relations/${slug}`, {
@@ -605,18 +618,23 @@ async function ensureTenantPages(
         menuOrder: index + 1,
         layout: last
           ? investorContactLayout(ctx)
-          : documents
-            ? investorLayout(ctx)
+          : isInvestorTableTab(slug)
+            ? investorTableLayout(ctx, slug)
             : slug === "reports"
               ? investorReportsLayout(ctx)
-              : investorTabLayout(ctx),
+              : investorLayout(ctx),
       }),
     );
   }
-  await addReportsGrid(
-    payload,
-    tabDocs[tabs.findIndex(([s]) => s === "reports")],
-  );
+  for (const [index, [slug]] of tabs.entries()) {
+    if (slug === "reports") {
+      await fillUntouchedTab(payload, tabDocs[index], investorReportsBlock);
+    } else if (isInvestorTableTab(slug)) {
+      await fillUntouchedTab(payload, tabDocs[index], () =>
+        investorTableBlock(slug),
+      );
+    }
+  }
   if (legacyInvestor) {
     await convergeInvestorTabs(payload, tenant, investor, tabDocs, tabs);
   }

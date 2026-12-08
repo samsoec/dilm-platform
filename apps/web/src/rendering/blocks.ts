@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import { ContactInquirySection } from "./ContactInquirySection";
+import { DataTableSection } from "./DataTableSection";
 import { FeatureGridSection } from "./FeatureGridSection";
 import { EntityContactsSection } from "./EntityContactsSection";
 import { LocationMapSection } from "./LocationMapSection";
@@ -58,7 +59,7 @@ export const blockComponents = {
   postArticle: PostArticleSection,
   publicationHero: PublicationHeroSection,
   postListing: PostListingSection,
-  dataTable: StubBlock,
+  dataTable: DataTableSection,
   irContact: IrContactSection,
 } satisfies {
   [K in Block["blockType"]]: ComponentType<

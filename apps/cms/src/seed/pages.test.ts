@@ -1,3 +1,10 @@
+import type { DataTableBlock } from "@dilm/shared-types";
+
+import {
+  MAX_DATA_TABLE_COLUMNS,
+  MAX_DATA_TABLE_ROWS,
+} from "../blocks/dataTable";
+import { INVESTOR_TABLES } from "./investorTables";
 import {
   MAP_CARD_POSITIONS,
   MAX_LAYOUT_BLOCKS,
@@ -21,7 +28,7 @@ import {
   homeLayout,
   investorLayout,
   investorContactLayout,
-  investorTabLayout,
+  investorTableLayout,
   investorReportsLayout,
   jobTemplate,
   journeyLayout,
@@ -124,7 +131,10 @@ describe("seeded layouts follow the Figma section order", () => {
       "mediaText",
     ]);
     expect(types(investorLayout(c))).toEqual(["pageHero", "irDocuments"]);
-    expect(types(investorTabLayout(c))).toEqual(["pageHero"]);
+    expect(types(investorTableLayout(c, "dividend"))).toEqual([
+      "pageHero",
+      "dataTable",
+    ]);
     expect(types(investorReportsLayout(c))).toEqual([
       "pageHero",
       "irDocuments",
@@ -198,7 +208,9 @@ describe("seeded layouts follow the Figma section order", () => {
       managementLayout(c),
       sustainabilityLayout(c),
       investorLayout(c),
-      investorTabLayout(c),
+      ...Object.keys(INVESTOR_TABLES).map((tab) =>
+        investorTableLayout(c, tab as keyof typeof INVESTOR_TABLES),
+      ),
       investorContactLayout(c),
       careerLayout(c),
       contactLayout(c),
@@ -210,6 +222,30 @@ describe("seeded layouts follow the Figma section order", () => {
       for (const { blockType } of layout) {
         expect(registered.has(blockType)).toBe(true);
       }
+    }
+  });
+});
+
+describe("investor table seed", () => {
+  it("gives the five tabs tables that fit the block's limits", () => {
+    expect(Object.keys(INVESTOR_TABLES)).toEqual([
+      "financial-highlights",
+      "dividend",
+      "bonds",
+      "stocks",
+      "shareholders",
+    ]);
+    const tables = Object.values(INVESTOR_TABLES).flatMap(
+      (tab) => tab.tables as DataTableBlock["tables"],
+    );
+    expect(Math.max(...tables.map((table) => table.columns.length))).toBe(
+      MAX_DATA_TABLE_COLUMNS,
+    );
+    for (const table of tables) {
+      for (const row of table.rows) {
+        expect(row.cells).toHaveLength(table.columns.length - 1);
+      }
+      expect(table.rows.length).toBeLessThanOrEqual(MAX_DATA_TABLE_ROWS);
     }
   });
 });

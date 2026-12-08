@@ -1,4 +1,4 @@
-import type { ArrayField, Field } from "payload";
+import type { ArrayField, Field, TextFieldSingleValidation } from "payload";
 
 import { withSameAsEnTag } from "../fields/layoutEditor";
 import { headingField, tableNamed } from "./factories";
@@ -6,7 +6,7 @@ import { sectionBlock } from "./sectionBlock";
 
 export const MAX_DATA_TABLES = 6;
 
-export const MAX_DATA_TABLE_COLUMNS = 8;
+export const MAX_DATA_TABLE_COLUMNS = 7;
 
 export const MAX_DATA_TABLE_ROWS = 40;
 
@@ -24,7 +24,7 @@ const cells = (name: string): ArrayField => ({
   fields: [
     {
       name: "value",
-      type: "text",
+      type: "textarea",
       required: true,
       admin: {
         description:
@@ -36,10 +36,18 @@ const cells = (name: string): ArrayField => ({
 
 const rowLabel: Field = withSameAsEnTag({
   name: "label",
-  type: "text",
+  type: "textarea",
   required: true,
   localized: true,
 });
+
+export const validateColumnHeader: TextFieldSingleValidation = (
+  value,
+  { path },
+) => {
+  const index = Number(path?.[path.length - 2]);
+  return index === 0 || Boolean(value?.trim()) || "This field is required.";
+};
 
 export const dataTable = sectionBlock({
   slug: "dataTable",
@@ -66,6 +74,18 @@ export const dataTable = sectionBlock({
       fields: [
         withSameAsEnTag({ name: "title", type: "text", localized: true }),
         {
+          name: "highlightLabels",
+          type: "checkbox",
+          label: "Highlight the row labels",
+          admin: { description: "Shades the first column and sets it bold." },
+        },
+        {
+          name: "compact",
+          type: "checkbox",
+          label: "Smaller text",
+          admin: { description: "For tables with long figures." },
+        },
+        {
           name: "columns",
           type: "array",
           dbName: tableNamed("col"),
@@ -75,15 +95,26 @@ export const dataTable = sectionBlock({
           labels: { singular: "Column", plural: "Columns" },
           admin: {
             description:
-              "The first column is the row label; the others hold the figures.",
+              "The first column is the row label and may have a blank header; the others hold the figures.",
           },
           fields: [
             withSameAsEnTag({
               name: "header",
               type: "text",
-              required: true,
               localized: true,
+              validate: validateColumnHeader,
             }),
+            {
+              name: "width",
+              type: "number",
+              min: 60,
+              max: 640,
+              admin: {
+                description:
+                  "Optional, in pixels. Left empty, the first column is 250 and the others 117.",
+              },
+            },
+            { name: "alignRight", type: "checkbox", label: "Align right" },
           ],
         },
         {
@@ -100,7 +131,10 @@ export const dataTable = sectionBlock({
           name: "footer",
           type: "group",
           label: "Footer row",
-          admin: { description: 'Optional, for example "Total".' },
+          admin: {
+            description:
+              'Optional, for example "Total". With fewer cells than the rows have, the figures stay on the right and the label moves next to them.',
+          },
           fields: [
             withSameAsEnTag({ name: "label", type: "text", localized: true }),
             cells("footerCells"),
