@@ -128,7 +128,7 @@ function DataTable({ table, name }: { table: Table; name?: string }) {
               <tfoot>
                 <tr>
                   {columns.map((_, index) => {
-                    const className = `${CELL} ${bodyPadding} ${text} bg-surface-brand-subtle text-text-subtle ${align(index)}`;
+                    const className = `${CELL} ${bodyPadding} ${text} bg-surface-brand-subtle text-text-default ${align(index)}`;
                     return index === labelAt && footer?.label ? (
                       <th key={index} scope="row" className={className}>
                         <span className={MEDIUM}>{footer.label}</span>
