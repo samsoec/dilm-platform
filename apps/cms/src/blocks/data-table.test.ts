@@ -5,6 +5,7 @@ import {
   MAX_DATA_TABLES,
   MAX_DATA_TABLE_COLUMNS,
   dataTable,
+  validateColumnHeader,
 } from "./dataTable";
 
 const find = (fields: Field[], name: string): Field => {
@@ -26,6 +27,17 @@ describe("dataTable", () => {
     const columns = find(tables.fields, "columns") as ArrayField;
     expect(columns.minRows).toBe(2);
     expect(columns.maxRows).toBe(MAX_DATA_TABLE_COLUMNS);
+    expect(MAX_DATA_TABLE_COLUMNS).toBe(7);
+  });
+
+  it("lets only the row label column have a blank header", () => {
+    const at = (index: number, value: string) =>
+      validateColumnHeader(value, {
+        path: ["layout", 1, "tables", 0, "columns", index, "header"],
+      } as never);
+    expect(at(0, "")).toBe(true);
+    expect(at(1, "2025")).toBe(true);
+    expect(at(1, " ")).toBe("This field is required.");
   });
 
   it("localises headers and labels but not the figures", () => {
