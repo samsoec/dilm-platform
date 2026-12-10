@@ -48,6 +48,41 @@ describe("Block", () => {
     expect(html({ type: "upload", value: null }).innerHTML).toBe("");
   });
 
+  it("renders the media block nodes the post body editor stores", () => {
+    const media = {
+      filename: "a.jpg",
+      alt: "An image",
+      width: 100,
+      height: 50,
+    };
+    const block = (fields: object): LexicalNode => ({
+      type: "block",
+      fields: { id: "x", ...fields },
+    });
+    const image = html(
+      block({ blockType: "image", image: media, caption: "Caption" }),
+    );
+    expect(image.querySelector("img")).not.toBeNull();
+    expect(image.querySelector("figcaption")?.textContent).toBe("Caption");
+    expect(html(block({ blockType: "image", image: 7 })).innerHTML).toBe("");
+    const video = html(
+      block({ blockType: "video", url: "https://youtu.be/dQw4w9WgXcQ" }),
+    );
+    expect(video.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    );
+    expect(html(block({ blockType: "video", url: "nope" })).innerHTML).toBe("");
+    const pdf = html(
+      block({
+        blockType: "attachment",
+        document: { filename: "r.pdf", title: "Report" },
+      }),
+    );
+    expect(pdf.querySelector("a")?.textContent).toBe("Report");
+    expect(pdf.querySelector("a")?.getAttribute("href")).toContain("r.pdf");
+    expect(html(block({ blockType: "mystery" })).innerHTML).toBe("");
+  });
+
   it("renders nothing for an unknown node type", () => {
     expect(html({ type: "mystery", children: [text("x")] }).innerHTML).toBe("");
   });

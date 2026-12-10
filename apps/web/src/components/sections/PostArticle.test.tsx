@@ -13,6 +13,12 @@ const h2 = (text: string) => ({
   children: [{ type: "text", text }],
 });
 const up = { type: "upload", value: null };
+const imageBlock = {
+  type: "block",
+  version: 2,
+  format: "",
+  fields: { id: "a1", blockType: "image", image: null },
+};
 
 describe("groupPostBody", () => {
   it("keeps an image with the heading that follows it", () => {
@@ -22,6 +28,13 @@ describe("groupPostBody", () => {
       [1, 1],
     ]);
     expect(groups[1]!.heading?.children?.[0]?.text).toBe("B");
+  });
+
+  it("treats body media blocks as media and other blocks as text", () => {
+    const groups = groupPostBody([h2("A"), imageBlock, h2("B"), p("b")]);
+    expect(groups.map((g) => g.media.length)).toEqual([0, 1]);
+    const other = { type: "block", fields: { blockType: "mystery" } };
+    expect(groupPostBody([other])[0]!.media).toHaveLength(0);
   });
 
   it("starts with loose paragraphs when there is no heading", () => {
