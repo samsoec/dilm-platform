@@ -18,7 +18,7 @@
     "migrate:create": "pnpm payload migrate:create",
     "migrate:status": "pnpm payload migrate:status",
     "qa:shots": "node --env-file-if-exists=../../.env scripts/qa-shots.mjs",
-    "payload": "node --env-file-if-exists=../../.env node_modules/payload/bin.js",
+    "payload": "node --conditions=production --env-file-if-exists=../../.env node_modules/payload/bin.js",
     "seed:admin": "pnpm payload run src/seed/seed-admin.ts",
     "seed:cv-samples": "pnpm payload run src/seed/seed-cv-samples.ts",
     "seed:layout": "pnpm payload run src/seed/seed-layout.ts",
