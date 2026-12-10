@@ -80,6 +80,10 @@ describe("Block", () => {
     );
     expect(pdf.querySelector("a")?.textContent).toBe("Report");
     expect(pdf.querySelector("a")?.getAttribute("href")).toContain("r.pdf");
+    expect(
+      html(block({ blockType: "attachment", document: { title: "x" } }))
+        .innerHTML,
+    ).toBe("");
     expect(html(block({ blockType: "mystery" })).innerHTML).toBe("");
   });
 

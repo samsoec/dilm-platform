@@ -21,6 +21,7 @@ export type LexicalNode = {
   fields?: {
     url?: string;
     newTab?: boolean;
+    id?: string;
     blockType?: string;
     image?: unknown;
     caption?: string;
@@ -186,14 +187,14 @@ function BodyImage({ media, caption }: { media: unknown; caption?: string }) {
   );
 }
 
-function BodyVideo({ url }: { url?: string }) {
+function BodyVideo({ url, caption }: { url?: string; caption?: string }) {
   const src = videoEmbedUrl(url);
   if (!src) return null;
   return (
     <div className="aspect-video w-full overflow-hidden rounded-xxxlarge">
       <iframe
         src={src}
-        title="Video"
+        title={caption || "Video"}
         loading="lazy"
         allowFullScreen
         referrerPolicy="strict-origin-when-cross-origin"
@@ -225,7 +226,7 @@ function MediaBlock({ node }: { node: LexicalNode }) {
     case "image":
       return <BodyImage media={fields.image} caption={fields.caption} />;
     case "video":
-      return <BodyVideo url={fields.url} />;
+      return <BodyVideo url={fields.url} caption={fields.caption} />;
     case "attachment":
       return <BodyAttachment document={fields.document} />;
     default:
