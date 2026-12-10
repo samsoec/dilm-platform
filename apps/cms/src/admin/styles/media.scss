@@ -418,6 +418,12 @@
     font-family: var(--dil-font-sans);
   }
 
+  .dil-media-field__box--compact {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
   .dil-media-field__preview {
     display: flex;
     flex: none;
