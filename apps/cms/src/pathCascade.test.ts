@@ -455,6 +455,23 @@ describe("rejectOversizedCascade", () => {
     });
   });
 
+  it.each([
+    ["a parent change", { parent: 1 }],
+    ["an EN slug change", { slug: { en: "journey", id: "perjalanan" } }],
+  ])("does not mark a never-live page after %s", async (_name, change) => {
+    const { payload, tables } = tree();
+    addPage(tables, "pages", { id: 9, slug: "journey", status: "draft" });
+    const context: Record<string, unknown> = {};
+    await rejectOversizedCascade({
+      collection: { slug: "pages" },
+      data: { ...change, _status: "published" },
+      operation: "update",
+      originalDoc: { id: 9 },
+      req: { payload, context, locale: "en" },
+    } as never);
+    expect(context.pathCascadeRoot).toBeUndefined();
+  });
+
   it("is registered on pages and shared pages", () => {
     expect(Pages.hooks?.beforeChange).toContain(rejectOversizedCascade);
     expect(SharedPages.hooks?.beforeChange).toContain(rejectOversizedCascade);
@@ -776,6 +793,18 @@ describe("cascadePathChange hook", () => {
     expect(
       tables.redirects.filter((row) => (row.from as string).endsWith("/k")),
     ).toHaveLength(0);
+  });
+
+  it("treats a first publish with no earlier route as success", async () => {
+    const { payload, tables } = tree();
+    addPage(tables, "pages", { id: 9, slug: "journey", status: "draft" });
+    const page = tables.pages.find((row) => row.id === 9)!;
+    page.path = { en: "/company/journey", id: "/company/journey" };
+    page._status = "published";
+    await expect(
+      run(payload, 9, { pathCascadeRoot: "9" }),
+    ).resolves.toBeDefined();
+    expect(tables.redirects).toEqual([]);
   });
 
   it("fails loudly when the saving page's move did not persist", async () => {
