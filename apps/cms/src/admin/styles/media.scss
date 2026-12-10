@@ -446,6 +446,16 @@
     }
   }
 
+  .dil-media-field__preview--light {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px var(--dil-line);
+  }
+
+  .dil-media-field__preview--dark {
+    background: #111c2a;
+    color: #ccddf2;
+  }
+
   .dil-media-field__preview--empty {
     color: var(--dil-muted);
   }

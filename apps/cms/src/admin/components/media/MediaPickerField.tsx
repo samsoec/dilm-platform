@@ -105,11 +105,6 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
               disabled={readOnly}
               id={buttonId}
               onClick={() => openModal(slug)}
-              style={
-                previewSize
-                  ? { width: previewSize, height: previewSize, padding: 0 }
-                  : undefined
-              }
               type="button"
             >
               {media ? (
@@ -157,7 +152,7 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
           >
             {media ? (
               <span
-                className="dil-media-field__preview"
+                className={`dil-media-field__preview${previewSize && preview ? ` dil-media-field__preview--${preview}` : ""}`}
                 style={previewSize ? compactSize : undefined}
               >
                 {media.thumbnail ? (
@@ -168,7 +163,7 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
               </span>
             ) : (
               <span
-                className="dil-media-field__preview dil-media-field__preview--empty"
+                className={`dil-media-field__preview dil-media-field__preview--empty${previewSize && preview ? ` dil-media-field__preview--${preview}` : ""}`}
                 style={previewSize ? compactSize : undefined}
               >
                 <MaterialIcon name="add_photo_alternate" />
