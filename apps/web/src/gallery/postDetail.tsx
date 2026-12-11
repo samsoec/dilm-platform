@@ -37,11 +37,13 @@ type Node = { type?: string; tag?: string };
 
 function withPhotos(nodes: Node[]): Node[] {
   let next = 1;
-  return nodes.flatMap((node, at) =>
-    node.type === "heading" && node.tag === "h2" && at > 0 && next <= 3
-      ? [upload(next++), node]
-      : [node],
-  );
+  return nodes
+    .filter((node) => node.type !== "block")
+    .flatMap((node, at) =>
+      node.type === "heading" && node.tag === "h2" && at > 0 && next <= 3
+        ? [upload(next++), node]
+        : [node],
+    );
 }
 
 const doc = route.doc as unknown as {
