@@ -41,6 +41,7 @@ import {
   type CategorySlug,
   type LegalPage,
   type SeedContext,
+  IR_EMPTY_STATE_ID,
 } from "./pageContent";
 import { isInvestorTableTab } from "./investorTables";
 import { ensureSlotImages } from "./figmaImages";
@@ -206,12 +207,14 @@ function indonesianLayout(layout: unknown): unknown {
   return (layout as { form?: object; blockType?: string }[]).map((block) =>
     block.blockType === "entityContacts"
       ? { ...block, visitLabel: "Kunjungi {company}" }
-      : block.form
-        ? {
-            ...block,
-            form: { ...block.form, messages: FORM_MESSAGE_DEFAULTS.id },
-          }
-        : block,
+      : block.blockType === "irDocuments"
+        ? { ...block, emptyState: IR_EMPTY_STATE_ID }
+        : block.form
+          ? {
+              ...block,
+              form: { ...block.form, messages: FORM_MESSAGE_DEFAULTS.id },
+            }
+          : block,
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type { SiteMedia } from "@dilm/shared-types";
+import type { IrDocumentsBlock, SiteMedia } from "@dilm/shared-types";
 import {
   useEffect,
   useId,
@@ -16,6 +16,7 @@ import { ReportDownloadCard } from "../cards/IndustryCards";
 import { Pagination } from "../Pagination";
 import { Tabs } from "../Tabs";
 import { tabPanelProps } from "../tabIds";
+import { IrEmptyState } from "./IrEmptyState";
 
 const URL_EVENT = "dilm:ir-documents";
 
@@ -54,12 +55,14 @@ export function IrDocumentGrid({
   heading,
   tabs,
   pageSize,
+  emptyState,
 }: {
   locale: Locale;
   path: string;
   heading: ReactNode;
   tabs: IrDocumentTab[];
   pageSize: number;
+  emptyState?: IrDocumentsBlock["emptyState"];
 }) {
   const copy = getDictionary(locale).documents;
   const idBase = useId();
@@ -162,17 +165,21 @@ export function IrDocumentGrid({
                   </li>
                 ))}
             </ul>
-          ) : null}
+          ) : (
+            <IrEmptyState emptyState={emptyState} />
+          )}
           <div ref={pages} data-reveal className="empty:hidden">
-            <Pagination
-              locale={locale}
-              current={page}
-              total={pageCount}
-              hrefForPage={(next) =>
-                `${path}${searchWith(search, typeParam(active.id), next)}`
-              }
-              roomy
-            />
+            {pageCount > 1 ? (
+              <Pagination
+                locale={locale}
+                current={page}
+                total={pageCount}
+                hrefForPage={(next) =>
+                  `${path}${searchWith(search, typeParam(active.id), next)}`
+                }
+                roomy
+              />
+            ) : null}
           </div>
         </div>
       ) : null}

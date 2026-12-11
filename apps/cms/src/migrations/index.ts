@@ -65,6 +65,7 @@ import * as migration_20261206_153602_ir_documents_layout from './20261206_15360
 import * as migration_20261207_163357_ir_child_tabs from './20261207_163357_ir_child_tabs';
 import * as migration_20261207_214515_data_table_layout from './20261207_214515_data_table_layout';
 import * as migration_20261211_060000_no_posts_state_copy from './20261211_060000_no_posts_state_copy';
+import * as migration_20261211_063000_ir_documents_empty_state from './20261211_063000_ir_documents_empty_state';
 
 export const migrations = [
   {
@@ -395,11 +396,16 @@ export const migrations = [
   {
     up: migration_20261207_214515_data_table_layout.up,
     down: migration_20261207_214515_data_table_layout.down,
-    name: '20261207_214515_data_table_layout'
+    name: '20261207_214515_data_table_layout',
   },
   {
     up: migration_20261211_060000_no_posts_state_copy.up,
     down: migration_20261211_060000_no_posts_state_copy.down,
     name: '20261211_060000_no_posts_state_copy',
+  },
+  {
+    up: migration_20261211_063000_ir_documents_empty_state.up,
+    down: migration_20261211_063000_ir_documents_empty_state.down,
+    name: '20261211_063000_ir_documents_empty_state'
   },
 ];

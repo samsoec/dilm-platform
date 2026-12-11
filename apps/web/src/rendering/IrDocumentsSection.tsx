@@ -30,6 +30,7 @@ export async function IrDocumentsSection({
           heading={<JobListingHeading heading={block.heading} fullWidth />}
           tabs={irDocumentTabs(items, types, locale)}
           pageSize={pageSize}
+          emptyState={block.emptyState}
         />
       </section>
     );
@@ -44,6 +45,7 @@ export async function IrDocumentsSection({
         heading={block.heading}
         items={cards.slice((page - 1) * pageSize, page * pageSize)}
         page={page}
+        emptyState={block.emptyState}
         pageCount={pageCount}
         hrefForPage={(next) => listingPageHref(context.path, "", next)}
       />

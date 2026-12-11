@@ -82,7 +82,7 @@ const withoutMessages = (layout: Block[] = []) =>
   layout.map(({ form, ...block }) =>
     form
       ? { ...block, form: { ...form, messages: undefined } }
-      : { ...block, visitLabel: undefined },
+      : { ...block, visitLabel: undefined, emptyState: undefined },
   );
 
 describe.skipIf(!database)(
@@ -374,6 +374,28 @@ describe.skipIf(!database)(
       const [en] = await find("shared-pages", { path: { equals: "/" } });
       const [id] = await find("shared-pages", { path: { equals: "/" } }, "id");
       expect(id!.layout).toEqual(en!.layout);
+    });
+
+    it("seeds the investor documents empty state in both languages", async () => {
+      for (const [locale, title] of [
+        ["en", "No documents yet"],
+        ["id", "Belum ada dokumen"],
+      ] as const) {
+        const titles: (string | undefined)[] = [];
+        for (const path of TENANT_PAGES) {
+          const { layout } = await page("duniakimia", path, locale);
+          for (const row of layout ?? []) {
+            if (row.blockType === "irDocuments") {
+              titles.push(
+                (row as unknown as { emptyState?: { title?: string } })
+                  .emptyState?.title,
+              );
+            }
+          }
+        }
+        expect(titles.length).toBeGreaterThan(0);
+        expect(titles.every((found) => found === title)).toBe(true);
+      }
     });
 
     it("seeds the visit label with {company} on a normal page in both languages", async () => {
