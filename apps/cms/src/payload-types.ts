@@ -3317,6 +3317,13 @@ export interface IrDocumentsBlock {
    * How many documents show per page. Leave empty for 5 in the list and 12 in the grid.
    */
   pageSize?: number | null;
+  /**
+   * Shown when the list, or the active grid sub-tab, has no documents. Leave the title empty to show nothing.
+   */
+  emptyState?: {
+    title?: string | null;
+    description?: string | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'irDocuments';
@@ -7282,6 +7289,12 @@ export interface IrDocumentsBlockSelect<T extends boolean = true> {
   layout?: T;
   documentTypes?: T;
   pageSize?: T;
+  emptyState?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   id?: T;
   blockName?: T;
 }

@@ -25,6 +25,10 @@ const block = route.layout.find(
   (candidate) => candidate.blockType === "irDocuments",
 ) as IrDocumentsBlock;
 
+const EMPTY = {
+  emptyState: { title: "No documents yet", description: "Soon." },
+};
+
 async function show(page?: string, over: Partial<IrDocumentsBlock> = {}) {
   vi.stubEnv("CONTENT_TRANSPORT", "fixture");
   const context = {
@@ -81,9 +85,23 @@ describe("investor documents list", () => {
       types: ["public-disclosure"],
       items: [],
     });
-    await show();
+    await show(undefined, { emptyState: { title: "", description: "" } });
     expect(screen.getByRole("heading", { level: 2 })).toBeTruthy();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.queryByText("No documents yet")).toBeNull();
+  });
+
+  it("shows the empty state and no pagination without documents", async () => {
+    vi.mocked(getIrDocuments).mockResolvedValueOnce({
+      tenant: "duniakimia",
+      locale: "en",
+      types: ["public-disclosure"],
+      items: [],
+    });
+    await show(undefined, EMPTY);
+    expect(screen.getByText("No documents yet")).toBeTruthy();
+    expect(screen.getByText("Soon.")).toBeTruthy();
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 
   it("asks for the same types in any order", async () => {
@@ -200,8 +218,10 @@ describe("investor documents grid", () => {
       types: ["news"],
       items: [],
     });
-    await showGrid();
+    await showGrid(EMPTY);
     expect(screen.getAllByRole("tab")).toHaveLength(5);
     expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(screen.getByText("No documents yet")).toBeTruthy();
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 });

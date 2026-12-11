@@ -4,6 +4,7 @@ import type { Locale } from "@/tenant/locales";
 
 import { ArticleCard } from "../cards/ContentCards";
 import { Pagination } from "../Pagination";
+import { IrEmptyState } from "./IrEmptyState";
 import { JobListingHeading } from "./JobListingHeading";
 import type { ListingCard } from "./PostListing";
 
@@ -14,6 +15,7 @@ export function IrDocumentList({
   page,
   pageCount,
   hrefForPage,
+  emptyState,
 }: {
   locale: Locale;
   heading: IrDocumentsBlock["heading"];
@@ -21,6 +23,7 @@ export function IrDocumentList({
   page: number;
   pageCount: number;
   hrefForPage: (page: number) => string;
+  emptyState?: IrDocumentsBlock["emptyState"];
 }) {
   return (
     <div className="flex flex-col gap-[2rem] layout:gap-[2.5rem]">
@@ -45,7 +48,9 @@ export function IrDocumentList({
             />
           ))}
         </div>
-      ) : null}
+      ) : (
+        <IrEmptyState emptyState={emptyState} />
+      )}
       {pageCount > 1 ? (
         <div data-reveal>
           <Pagination

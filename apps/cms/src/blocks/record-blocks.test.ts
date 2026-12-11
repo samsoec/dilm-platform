@@ -612,6 +612,7 @@ describe("irDocuments (§4.5.25)", () => {
       "layout",
       "documentTypes",
       "pageSize",
+      "emptyState",
     ]);
     expect(
       (named(fields, "heading", "align") as SelectField).defaultValue,

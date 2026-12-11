@@ -1369,6 +1369,16 @@ function investorHero(ctx: SeedContext): PageBlock {
   );
 }
 
+export const IR_EMPTY_STATE = {
+  title: "No documents yet",
+  description: "Documents will be published here soon.",
+};
+
+export const IR_EMPTY_STATE_ID = {
+  title: "Belum ada dokumen",
+  description: "Dokumen akan segera diterbitkan di sini.",
+};
+
 export function investorLayout(ctx: SeedContext): PageBlock[] {
   return [
     investorHero(ctx),
@@ -1383,6 +1393,7 @@ export function investorLayout(ctx: SeedContext): PageBlock[] {
       layout: "list",
       documentTypes: ["public-disclosure"],
       pageSize: DEFAULT_PAGE_SIZE,
+      emptyState: IR_EMPTY_STATE,
     },
   ];
 }
@@ -1414,6 +1425,7 @@ export function investorReportsBlock(): PageBlock {
     ),
     layout: "grid",
     documentTypes: [...REPORT_DOCUMENT_TYPES],
+    emptyState: IR_EMPTY_STATE,
   };
 }
 

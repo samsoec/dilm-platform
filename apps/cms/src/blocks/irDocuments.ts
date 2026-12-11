@@ -1,4 +1,5 @@
 import { IR_DOCUMENT_TYPE_OPTIONS } from "../irDocumentTypes";
+import { withSameAsEnTag } from "../fields/layoutEditor";
 import { headingField } from "./factories";
 import { sectionBlock } from "./sectionBlock";
 
@@ -52,6 +53,29 @@ export const irDocuments = sectionBlock({
         description:
           "How many documents show per page. Leave empty for 5 in the list and 12 in the grid.",
       },
+    },
+    {
+      name: "emptyState",
+      label: "No documents yet",
+      type: "group",
+      admin: {
+        description:
+          "Shown when the list, or the active grid sub-tab, has no documents. Leave the title empty to show nothing.",
+      },
+      fields: [
+        withSameAsEnTag({
+          name: "title",
+          label: "Title",
+          type: "text",
+          localized: true,
+        }),
+        withSameAsEnTag({
+          name: "description",
+          label: "Description",
+          type: "textarea",
+          localized: true,
+        }),
+      ],
     },
   ],
 });
