@@ -224,4 +224,34 @@ describe("investor documents grid", () => {
     expect(screen.getByText("No documents yet")).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
   });
+
+  it("shows nothing extra for an empty tab when the title is blank", async () => {
+    vi.mocked(getIrDocuments).mockResolvedValueOnce({
+      tenant: "duniakimia",
+      locale: "en",
+      types: ["news"],
+      items: [],
+    });
+    await showGrid({ emptyState: { title: " ", description: "Soon." } });
+    expect(screen.queryByText("Soon.")).toBeNull();
+    expect(document.querySelector("[data-empty-state]")).toBeNull();
+  });
+
+  it("swaps the message for cards when switching from an empty tab", async () => {
+    const saved = await getIrDocuments(
+      { tenant: "duniakimia", locale: "en", types: grid.documentTypes },
+      { transport: fixtureTransport(defaultFixtures()) },
+    );
+    vi.mocked(getIrDocuments).mockResolvedValueOnce({
+      ...saved,
+      items: saved.items.filter((item) => item.documentType === "news"),
+    });
+    await showGrid({ ...EMPTY, pageSize: 4 });
+    expect(document.querySelector("[data-empty-state]")).not.toBeNull();
+    expect(cards()).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("tab", { name: "News" }));
+    expect(document.querySelector("[data-empty-state]")).toBeNull();
+    expect(cards().length).toBeGreaterThan(0);
+  });
 });
