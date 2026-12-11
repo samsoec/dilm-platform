@@ -9,6 +9,7 @@ import {
   randomiseUploadName,
   stampFirstPublished,
 } from "../uploads/irFiles";
+import { generateCover } from "../uploads/irCover";
 import { localization } from "../localization";
 import {
   captureLiveRow,
@@ -49,6 +50,7 @@ export const IrDocuments = withTenantAccess(
           beforeChange: [
             stampFirstPublished,
             keepPublishedFile,
+            generateCover,
             captureLiveRow,
           ],
           afterChange: [purgeOnLiveChange(sitePurger(siteRevalidator))],
@@ -196,6 +198,13 @@ export const IrDocuments = withTenantAccess(
             name: "coverFallback",
             type: "ui",
             admin: { components: { Field: `${IR_PARTS}#CoverFallback` } },
+          },
+          {
+            name: "coverGenerated",
+            type: "checkbox",
+            defaultValue: false,
+            access: systemManagedField,
+            admin: { readOnly: true, hidden: true },
           },
           {
             name: "summary",

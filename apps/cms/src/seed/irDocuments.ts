@@ -5,6 +5,7 @@ import {
   IR_DOCUMENT_TYPE_OPTIONS,
   type IrDocumentType,
 } from "../irDocumentTypes";
+import { SKIP_COVER_GENERATION } from "../uploads/irCover";
 import { legalName } from "./pageContent";
 
 type Outcomes = Record<string, "created" | "skipped">;
@@ -93,6 +94,7 @@ export async function ensureIrDocuments(
           collection: "ir-documents",
           depth: 0,
           draft: false,
+          context: { [SKIP_COVER_GENERATION]: true },
           data: {
             tenant,
             title,

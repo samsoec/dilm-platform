@@ -55,6 +55,9 @@ importers:
       '@dilm/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
+      '@hyzyla/pdfium':
+        specifier: ^3.0.1
+        version: 3.0.1
       '@payloadcms/db-postgres':
         specifier: 3.90.2
         version: 3.90.2(patch_hash=11ba1f4fe028e086f4345ab67b4b95bde7da7cbe69e68e9c33a2cda2b0d9b7d4)(payload@3.90.2(graphql@16.14.2)(typescript@5.9.3))
@@ -1621,6 +1624,10 @@ packages:
   '@humanwhocodes/retry@0.4.3':
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
+
+  '@hyzyla/pdfium@3.0.1':
+    resolution: {integrity: sha512-/SyNGvZh/XVIKRrKtLpAzowo8nLKWXRz3bQ2yJxoHrYsvhkIuW1q2MlmvMqekMtfy7+eAHp5gOHlp2xwGj9niQ==}
+    engines: {node: '>=22'}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -7201,6 +7208,8 @@ snapshots:
   '@humanwhocodes/module-importer@1.0.1': {}
 
   '@humanwhocodes/retry@0.4.3': {}
+
+  '@hyzyla/pdfium@3.0.1': {}
 
   '@img/colour@1.1.0': {}
 

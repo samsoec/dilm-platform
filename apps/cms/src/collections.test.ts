@@ -560,6 +560,7 @@ describe("ir-documents", () => {
       "locale",
       "publishedDate",
       "coverImage",
+      "coverGenerated",
       "summary",
       "filesize",
       "_status",
