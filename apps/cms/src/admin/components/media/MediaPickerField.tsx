@@ -57,6 +57,7 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
   const [media, setMedia] = useState<PickedMedia>();
   const isLogo = /logo/i.test(field.name);
   const buttonId = `field-${fieldPath.replace(/\./g, "__")}`;
+  const compactSize = { width: previewSize, height: previewSize };
   const missing = launchRequired && id === undefined;
 
   useEffect(() => {
@@ -92,7 +93,7 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
       />
       <div className="field-type__wrap">
         <FieldError path={fieldPath} showError={showError} />
-        {preview ? (
+        {preview && !previewSize ? (
           <>
             <button
               aria-label={
@@ -104,11 +105,6 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
               disabled={readOnly}
               id={buttonId}
               onClick={() => openModal(slug)}
-              style={
-                previewSize
-                  ? { width: previewSize, height: previewSize, padding: 0 }
-                  : undefined
-              }
               type="button"
             >
               {media ? (
@@ -151,9 +147,14 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
             )}
           </>
         ) : (
-          <div className="dil-media-field__box">
+          <div
+            className={`dil-media-field__box${previewSize ? " dil-media-field__box--compact" : ""}`}
+          >
             {media ? (
-              <span className="dil-media-field__preview">
+              <span
+                className={`dil-media-field__preview${previewSize && preview ? ` dil-media-field__preview--${preview}` : ""}`}
+                style={previewSize ? compactSize : undefined}
+              >
                 {media.thumbnail ? (
                   <img alt={media.alt ?? ""} src={media.thumbnail} />
                 ) : (
@@ -161,20 +162,25 @@ export const MediaPickerField: UploadFieldClientComponent = (props) => {
                 )}
               </span>
             ) : (
-              <span className="dil-media-field__preview dil-media-field__preview--empty">
+              <span
+                className={`dil-media-field__preview dil-media-field__preview--empty${previewSize && preview ? ` dil-media-field__preview--${preview}` : ""}`}
+                style={previewSize ? compactSize : undefined}
+              >
                 <MaterialIcon name="add_photo_alternate" />
               </span>
             )}
-            <span className="dil-media-field__text">
-              <b>
-                {media?.filename ??
-                  (id === undefined
-                    ? (emptyLabel ??
-                      (isLogo ? "No logo chosen" : "No image chosen"))
-                    : "Image")}
-              </b>
-              {media?.alt && <span>{media.alt}</span>}
-            </span>
+            {!previewSize && (
+              <span className="dil-media-field__text">
+                <b>
+                  {media?.filename ??
+                    (id === undefined
+                      ? (emptyLabel ??
+                        (isLogo ? "No logo chosen" : "No image chosen"))
+                      : "Image")}
+                </b>
+                {media?.alt && <span>{media.alt}</span>}
+              </span>
+            )}
             {!readOnly && (
               <span className="dil-media-field__actions">
                 <ActionButton

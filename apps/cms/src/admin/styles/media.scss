@@ -418,6 +418,12 @@
     font-family: var(--dil-font-sans);
   }
 
+  .dil-media-field__box--compact {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
   .dil-media-field__preview {
     display: flex;
     flex: none;
@@ -438,6 +444,16 @@
       max-height: 100%;
       object-fit: contain;
     }
+  }
+
+  .dil-media-field__preview--light {
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px var(--dil-line);
+  }
+
+  .dil-media-field__preview--dark {
+    background: #111c2a;
+    color: #ccddf2;
   }
 
   .dil-media-field__preview--empty {
