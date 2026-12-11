@@ -350,7 +350,10 @@ export const rejectOversizedCascade: CollectionBeforeChangeHook = async ({
   if (impact.overLimit) {
     throw new APIError(impact.message!, 400, undefined, true);
   }
-  if (impact.urls.some((url) => url.from !== url.to)) {
+  const live = await storedRoutes(req.payload, req, {
+    doc: { equals: { relationTo: collection.slug, value: id } },
+  });
+  if (live.length > 0 && impact.urls.some((url) => url.from !== url.to)) {
     req.context.pathCascadeChecked = true;
     req.context.pathCascadeRoot = String(id);
   }
@@ -495,6 +498,7 @@ export const cascadePathChange: CollectionAfterChangeHook = async ({
   const before = await storedRoutes(payload, req, {
     doc: { equals: { relationTo: slug, value: id } },
   });
+  if (before.length === 0) return doc;
   const moves = rows.flatMap((row) => {
     const old = before.find((entry) => entry.locale === row.locale);
     return old && old.path !== row.path
