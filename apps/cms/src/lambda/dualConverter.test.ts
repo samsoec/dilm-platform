@@ -69,4 +69,28 @@ describe("dual converter", () => {
     expect(forV2).toHaveProperty("cookies");
     expect(forV2).not.toHaveProperty("multiValueHeaders");
   });
+
+  it("keeps + & and % encoded in the query so the app decodes them once", async () => {
+    const raw = "q=a%2Bb%26c%25d&q=e%20f&flag";
+    const event = (await converter.convertFrom({
+      ...v2Event,
+      rawQueryString: raw,
+    })) as { url: string; query: Record<string, unknown> };
+    expect(event.query).toEqual({ q: ["a%2Bb%26c%25d", "e%20f"], flag: "" });
+    const rebuilt = `?${Object.entries(event.query)
+      .flatMap(([k, v]) => (Array.isArray(v) ? v : [v]).map((x) => `${k}=${x}`))
+      .join("&")}`;
+    expect(new URLSearchParams(rebuilt).getAll("q")).toEqual([
+      "a+b&c%d",
+      "e f",
+    ]);
+  });
+
+  it("re-encodes REST (v1) multi-value parameters once", async () => {
+    const event = (await converter.convertFrom({
+      ...v1Event,
+      multiValueQueryStringParameters: { q: ["a+b&c%d"] },
+    })) as { query: Record<string, unknown> };
+    expect(event.query).toEqual({ q: "a%2Bb%26c%25d" });
+  });
 });
