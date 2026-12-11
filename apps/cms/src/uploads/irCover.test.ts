@@ -30,6 +30,19 @@ describe("renderFirstPage", () => {
 });
 
 describe("generateCover", () => {
+  it("leaves a data-only update with the skip flag untouched", async () => {
+    const { result, create } = run({
+      data: { coverImage: 11, coverGenerated: true },
+      originalDoc: { coverImage: null },
+      req: { context: { skipCoverGeneration: true }, file: undefined },
+    });
+    expect(await result).toMatchObject({
+      coverImage: 11,
+      coverGenerated: true,
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it("stores the render as the cover and marks it generated", async () => {
     const create = vi.fn().mockResolvedValue({ id: 7 });
     const { result } = run({ data: { title: "T", tenant: 3 } }, create);

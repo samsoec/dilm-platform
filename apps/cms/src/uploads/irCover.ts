@@ -1,4 +1,3 @@
-import { PDFiumLibrary } from "@hyzyla/pdfium/inline";
 import sharp from "sharp";
 import type {
   CollectionBeforeChangeHook,
@@ -7,8 +6,22 @@ import type {
 } from "payload";
 
 export const COVER_WIDTH = 800;
+export const RENDER_TIMEOUT_MS = 15_000;
+export const SKIP_COVER_GENERATION = "skipCoverGeneration";
+
+function withinTimeLimit<T>(work: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`Render took over ${RENDER_TIMEOUT_MS} ms`)),
+      RENDER_TIMEOUT_MS,
+    );
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
 
 export async function renderFirstPage(pdf: Uint8Array): Promise<Buffer> {
+  const { PDFiumLibrary } = await import("@hyzyla/pdfium/inline");
   const library = await PDFiumLibrary.init({ disableBase64Warning: true });
   try {
     const document = await library.loadDocument(pdf);
@@ -55,7 +68,7 @@ export async function createCoverMedia(
     req?: Partial<PayloadRequest>;
   },
 ): Promise<number> {
-  const image = await renderFirstPage(options.pdf);
+  const image = await withinTimeLimit(renderFirstPage(options.pdf));
   const base = options.filename.replace(/\.pdf$/i, "");
   const media = await payload.create({
     collection: "media",
@@ -67,6 +80,7 @@ export async function createCoverMedia(
       size: image.length,
     },
     overrideAccess: true,
+    ...(options.req && { req: options.req as PayloadRequest }),
   });
   return media.id;
 }
@@ -77,6 +91,7 @@ export const generateCover: CollectionBeforeChangeHook = async ({
   req,
 }) => {
   const next = { ...data };
+  if (req.context?.[SKIP_COVER_GENERATION]) return next;
   const chosen = refId(next.coverImage);
   const previous = refId(originalDoc?.coverImage);
   if (next.coverImage !== undefined && chosen !== previous) {
@@ -94,6 +109,7 @@ export const generateCover: CollectionBeforeChangeHook = async ({
       title: next.title ?? originalDoc?.title ?? "Report",
       filename: file.name,
       tenant: next.tenant ?? originalDoc?.tenant,
+      req,
     });
     next.coverImage = id;
     next.coverGenerated = true;
