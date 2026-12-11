@@ -1,6 +1,8 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { routes } from "@/content/fixtures/duniakimia.en";
+
 import { Breadcrumb } from "../Breadcrumb";
 import { Block, type LexicalNode } from "./lexical";
 
@@ -10,6 +12,15 @@ const cell = (value: string, extra: LexicalNode = {}): LexicalNode => ({
   ...extra,
   children: [{ type: "paragraph", children: [text(value)] }],
 });
+
+const exportedImageBlocks = (
+  routes as unknown as { body?: unknown }[] as never as {
+    kind: string;
+    doc?: { body?: { root?: { children?: LexicalNode[] } } };
+  }[]
+)
+  .flatMap((route) => route.doc?.body?.root?.children ?? [])
+  .filter((node) => node.type === "block");
 
 afterEach(cleanup);
 
@@ -46,6 +57,53 @@ describe("Block", () => {
     ).not.toBeNull();
     expect(html({ type: "upload", value: 7 }).innerHTML).toBe("");
     expect(html({ type: "upload", value: null }).innerHTML).toBe("");
+  });
+
+  it("renders the media block nodes the post body editor stores", () => {
+    const media = {
+      filename: "a.jpg",
+      alt: "An image",
+      width: 100,
+      height: 50,
+    };
+    const block = (fields: object): LexicalNode => ({
+      type: "block",
+      fields: { id: "x", ...fields },
+    });
+    const image = html(
+      block({ blockType: "image", image: media, caption: "Caption" }),
+    );
+    expect(image.querySelector("img")).not.toBeNull();
+    expect(image.querySelector("figcaption")?.textContent).toBe("Caption");
+    expect(html(block({ blockType: "image", image: 7 })).innerHTML).toBe("");
+    const video = html(
+      block({ blockType: "video", url: "https://youtu.be/dQw4w9WgXcQ" }),
+    );
+    expect(video.querySelector("iframe")?.getAttribute("src")).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    );
+    expect(html(block({ blockType: "video", url: "nope" })).innerHTML).toBe("");
+    const pdf = html(
+      block({
+        blockType: "attachment",
+        document: { filename: "r.pdf", title: "Report" },
+      }),
+    );
+    expect(pdf.querySelector("a")?.textContent).toBe("Report");
+    expect(pdf.querySelector("a")?.getAttribute("href")).toContain("r.pdf");
+    expect(
+      html(block({ blockType: "attachment", document: { title: "x" } }))
+        .innerHTML,
+    ).toBe("");
+    expect(html(block({ blockType: "mystery" })).innerHTML).toBe("");
+  });
+
+  it("renders the image blocks of a real CMS export as images", () => {
+    expect(exportedImageBlocks.length).toBeGreaterThanOrEqual(3);
+    for (const node of exportedImageBlocks) {
+      expect(node.fields?.blockType ?? "image").toBe("image");
+      expect(html(node).querySelector("img")).not.toBeNull();
+    }
   });
 
   it("renders nothing for an unknown node type", () => {

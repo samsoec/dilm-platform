@@ -6,7 +6,12 @@ import { mediaImageProps, type MediaDoc } from "@/images/mediaImage";
 import { siteHref } from "@/rendering/hrefs";
 import type { Locale } from "@/tenant/locales";
 
-import { Block, rootChildren, type LexicalNode } from "../article/lexical";
+import {
+  Block,
+  isMediaNode,
+  rootChildren,
+  type LexicalNode,
+} from "../article/lexical";
 import { IconButton } from "../Button";
 import { RelatedArticleItem } from "../cards/ContentCards";
 import { WHOLE_PIXEL_HEIGHT } from "../classes";
@@ -36,7 +41,7 @@ export function groupPostBody(nodes: LexicalNode[]): Group[] {
   for (const node of nodes) {
     const last = groups[groups.length - 1];
     const bare = last && !last.heading && last.nodes.length === 0;
-    if (node.type === "upload") {
+    if (isMediaNode(node)) {
       (last && bare ? last : fresh()).media.push(node);
     } else if (node.type === "heading" && node.tag === "h2") {
       (last && bare && last.media.length > 0 ? last : fresh()).heading = node;

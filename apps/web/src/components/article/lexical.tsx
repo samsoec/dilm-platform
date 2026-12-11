@@ -1,7 +1,13 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
-import { mediaImageProps, type MediaDoc } from "@/images/mediaImage";
+import { videoEmbedUrl } from "@dilm/shared-types";
+
+import {
+  documentHref,
+  mediaImageProps,
+  type MediaDoc,
+} from "@/images/mediaImage";
 
 export type LexicalNode = {
   type?: string;
@@ -12,7 +18,15 @@ export type LexicalNode = {
   headerState?: number;
   colSpan?: number;
   rowSpan?: number;
-  fields?: { url?: string; newTab?: boolean };
+  fields?: {
+    url?: string;
+    newTab?: boolean;
+    id?: string;
+    blockType?: string;
+    image?: unknown;
+    caption?: string;
+    document?: unknown;
+  };
   value?: unknown;
   children?: LexicalNode[];
 };
@@ -139,6 +153,87 @@ function Upload({ node }: { node: LexicalNode }) {
   );
 }
 
+export const MEDIA_BLOCK_TYPES = ["image", "video", "attachment"];
+
+export function isMediaNode(node: LexicalNode): boolean {
+  if (node.type === "upload") return true;
+  return (
+    node.type === "block" &&
+    MEDIA_BLOCK_TYPES.includes(node.fields?.blockType ?? "")
+  );
+}
+
+function BodyImage({ media, caption }: { media: unknown; caption?: string }) {
+  const props =
+    typeof media === "object" && media !== null
+      ? mediaImageProps(media as MediaDoc)
+      : null;
+  if (props === null) return null;
+  const image = (
+    <Image
+      {...props}
+      sizes="(min-width: 80rem) 760px, 100vw"
+      className="h-auto w-full rounded-xlarge"
+    />
+  );
+  if (!caption) return image;
+  return (
+    <figure className="flex flex-col gap-xlarge">
+      {image}
+      <figcaption className="text-body-3 text-text-subtle">
+        {caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+function BodyVideo({ url, caption }: { url?: string; caption?: string }) {
+  const src = videoEmbedUrl(url);
+  if (!src) return null;
+  return (
+    <div className="aspect-video w-full overflow-hidden rounded-xxxlarge">
+      <iframe
+        src={src}
+        title={caption || "Video"}
+        loading="lazy"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        className="h-full w-full border-0"
+      />
+    </div>
+  );
+}
+
+function BodyAttachment({ document }: { document: unknown }) {
+  if (typeof document !== "object" || document === null) return null;
+  const doc = document as { filename?: string | null; title?: string | null };
+  if (!doc.filename) return null;
+  return (
+    <a
+      href={documentHref(doc.filename)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${BODY_CLASS} text-text-action underline underline-offset-2`}
+    >
+      {doc.title || doc.filename}
+    </a>
+  );
+}
+
+function MediaBlock({ node }: { node: LexicalNode }) {
+  const fields = node.fields ?? {};
+  switch (fields.blockType) {
+    case "image":
+      return <BodyImage media={fields.image} caption={fields.caption} />;
+    case "video":
+      return <BodyVideo url={fields.url} caption={fields.caption} />;
+    case "attachment":
+      return <BodyAttachment document={fields.document} />;
+    default:
+      return null;
+  }
+}
+
 export function Block({ node }: { node: LexicalNode }) {
   switch (node.type) {
     case "paragraph": {
@@ -168,6 +263,8 @@ export function Block({ node }: { node: LexicalNode }) {
       );
     case "upload":
       return <Upload node={node} />;
+    case "block":
+      return <MediaBlock node={node} />;
     case "table":
       return <Table node={node} />;
     default:
