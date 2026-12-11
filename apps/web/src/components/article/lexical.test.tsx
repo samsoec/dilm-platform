@@ -1,6 +1,8 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { routes } from "@/content/fixtures/duniakimia.en";
+
 import { Breadcrumb } from "../Breadcrumb";
 import { Block, type LexicalNode } from "./lexical";
 
@@ -10,6 +12,15 @@ const cell = (value: string, extra: LexicalNode = {}): LexicalNode => ({
   ...extra,
   children: [{ type: "paragraph", children: [text(value)] }],
 });
+
+const exportedImageBlocks = (
+  routes as unknown as { body?: unknown }[] as never as {
+    kind: string;
+    doc?: { body?: { root?: { children?: LexicalNode[] } } };
+  }[]
+)
+  .flatMap((route) => route.doc?.body?.root?.children ?? [])
+  .filter((node) => node.type === "block");
 
 afterEach(cleanup);
 
@@ -85,6 +96,14 @@ describe("Block", () => {
         .innerHTML,
     ).toBe("");
     expect(html(block({ blockType: "mystery" })).innerHTML).toBe("");
+  });
+
+  it("renders the image blocks of a real CMS export as images", () => {
+    expect(exportedImageBlocks.length).toBeGreaterThanOrEqual(3);
+    for (const node of exportedImageBlocks) {
+      expect(node.fields?.blockType ?? "image").toBe("image");
+      expect(html(node).querySelector("img")).not.toBeNull();
+    }
   });
 
   it("renders nothing for an unknown node type", () => {
