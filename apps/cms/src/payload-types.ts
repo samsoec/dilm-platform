@@ -4575,6 +4575,7 @@ export interface IrDocument {
    * No cover: the list shows this document-type icon.
    */
   coverImage?: (number | null) | Media;
+  coverGenerated?: boolean | null;
   /**
    * Shown under the title in the Investor list.
    */
@@ -5959,6 +5960,7 @@ export interface IrDocumentsSelect<T extends boolean = true> {
   locale?: T;
   publishedDate?: T;
   coverImage?: T;
+  coverGenerated?: T;
   summary?: T;
   updatedBy?: T;
   uploadedBy?: T;
